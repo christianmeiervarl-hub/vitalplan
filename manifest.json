@@ -1,12 +1,12 @@
 {
-  "name": "VitalPlan Offline – Nahrungsergänzung & Check",
+  "name": "VitalPlan – Auto-Scan, Web-Suche & Analyse",
   "short_name": "VitalPlan",
-  "description": "100% netzwerkunabhängige App für Nahrungsergänzungsmittel, Inhaltsstoffe, Einnahme-Check nach Robert Franz und Videosuche.",
+  "description": "Nahrungsergänzungsmittel-App für Christian & Elke mit automatischer Internet-Suche per Scan/Foto, Nährwerten, Dosierung, Analyse und Robert-Franz-Check.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f8fafc",
+  "background_color": "#f1f5f9",
   "theme_color": "#0f766e",
   "lang": "de",
   "icons": [

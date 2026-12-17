@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalplan-offline-v1';
+const CACHE_NAME = 'vitalplan-v4-autoweb';
 const ASSETS = [
   './',
   './index.html',
@@ -27,16 +27,31 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  // Only cache same-origin app assets; let optional external requests (like Open Food Facts) fail gracefully
-  if (url.origin === self.location.origin) {
+  if (url.origin !== self.location.origin) return;
+
+  // Network-First for index.html / root so updates deploy immediately, fallback to cache offline
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith(
-      caches.match(event.request).then((cached) => {
-        return cached || fetch(event.request).then((resp) => {
+      fetch(event.request)
+        .then((resp) => {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           return resp;
-        }).catch(() => caches.match('./index.html'));
-      })
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
     );
+    return;
   }
+
+  // Cache-First with network update for static icons & manifest
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      const fetchPromise = fetch(event.request).then((resp) => {
+        const copy = resp.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return resp;
+      }).catch(() => cached);
+      return cached || fetchPromise;
+    })
+  );
 });

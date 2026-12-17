@@ -1,0 +1,28 @@
+VITALPLAN v4 – AUTO-SCAN, LIVE-WEBSUCHE & ANALYSE
+=================================================
+
+NEU IN VERSION 4:
+1. Automatisches Auslesen & Live-Internetsuche bei Barcode-Scan oder Foto:
+   - Liest Barcodes/QR-Codes live über die Kamera oder direkt aus dem Foto.
+   - Ohne API-Key: Automatische OCR-Texterkennung am Foto + automatische Suche
+     in Open Food Facts (DE) und Open Products Facts.
+   - Mit kostenlosem Gemini API-Key (lokal in der App unter "Auto-Scan ->
+     Live-Websuche & KI-Foto-Analyse" eintragbar): Erkennt jedes Etikett per KI
+     und durchsucht automatisch Google nach exaktem Produktnamen, allen
+     Inhaltsstoffen, vollständigen Nährwertangaben und der Dosierung.
+2. Automatisches Abspeichern aller Daten (Name, Marke, Inhaltsstoffe, Nährwerte,
+   Dosierung, Quellen, Foto, Zuordnung für Christian/Elke/Beide).
+3. Erweiterter Analyse-Bereich:
+   - Abfrage nach Wirkstoffen, Nährwerten, Dosierungen oder Produktnamen
+   - Vergleich Christian vs. Elke
+   - Robert-Franz-Kompatibilitätsprüfung mit 1-Klick-Verschieben
+   - Optionale KI-Tiefenanalyse über den gesamten Bestand
+4. Verbesserter Service Worker (sw.js v4): Lädt neue Updates auf vitalplan.pages.dev
+   automatisch (Network-First für index.html) und bleibt trotzdem offline nutzbar.
+
+UPDATE AUF GITHUB / CLOUDFLARE PAGES:
+1. Alle Dateien aus dieser ZIP entpacken.
+2. In deinem GitHub-Repository "christianmeiervarl-hub/vitalplan" hochladen
+   (wichtig: sowohl index.html ALS AUCH sw.js überschreiben!).
+3. Kurz warten bis Cloudflare Pages aktualisiert hat und https://vitalplan.pages.dev/
+   einmal neu laden – oben im Titel erscheint dann "VitalPlan v4".
