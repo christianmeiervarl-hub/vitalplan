@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan AI v8.6 – Auto Cloud-Sync (PC ↔ Handy)</title>
+  <title>VitalPlan AI v8.7 – Druck & PDF (Robert Franz)</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -261,6 +261,94 @@
     .form-opt.selected-capsule { border-color: var(--capsule); background: var(--capsule-bg); color: var(--capsule); }
     .form-opt.selected-liquid { border-color: var(--liquid); background: var(--liquid-bg); color: var(--liquid); }
     .form-opt.selected-powder { border-color: var(--powder); background: var(--powder-bg); color: var(--powder); }
+
+    /* Print & PDF Export Styles */
+    .print-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 8px 0 12px; }
+    @media (max-width: 520px) { .print-opt-grid { grid-template-columns: 1fr; } }
+    .print-check-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border-radius: 10px; border: 1.5px solid var(--border); background: #f8fafc;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; margin: 0; color: var(--text);
+    }
+    .print-check-item input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var(--primary); flex-shrink: 0; }
+    .print-preview-wrap {
+      display: none; margin-top: 12px; border: 2px solid #cbd5e1; border-radius: 12px;
+      background: #e2e8f0; padding: 10px; max-height: 50vh; overflow-y: auto;
+    }
+    .print-preview-wrap.open { display: block; }
+    .ps-page {
+      background: #ffffff; color: #0f172a; padding: 18px 20px; border-radius: 8px;
+      margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11.5px; line-height: 1.42;
+    }
+    .ps-header {
+      background: #0f766e; color: #ffffff; padding: 12px 15px; border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .ps-header h2 { margin: 0; font-size: 16px; letter-spacing: -0.2px; }
+    .ps-header small { display: block; font-size: 10.5px; opacity: 0.92; margin-top: 2px; }
+    .ps-sec {
+      font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+      color: #0f766e; border-bottom: 2px solid #ccfbf1; padding-bottom: 3px; margin: 12px 0 6px;
+    }
+    .ps-slot-banner {
+      font-weight: 800; font-size: 11.5px; padding: 5px 9px; border-radius: 6px; margin: 8px 0 5px;
+    }
+    .ps-slot-morning { background: #fef3c7; color: #92400e; }
+    .ps-slot-evening { background: #e0e7ff; color: #3730a3; }
+    .ps-table { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 10.8px; }
+    .ps-table th, .ps-table td {
+      border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; vertical-align: top;
+    }
+    .ps-table th { background: #f1f5f9; font-weight: 800; color: #334155; font-size: 10px; }
+    .ps-cb-cell { text-align: center !important; width: 22px; padding: 4px 2px !important; }
+    .ps-cb-box { display: inline-block; width: 12px; height: 12px; border: 1.4px solid #64748b; border-radius: 2px; }
+    .ps-info-box {
+      background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
+      font-size: 10.8px;
+    }
+    .ps-rf-box {
+      background: #fffbeb; border: 1px solid #fcd34d; border-left: 4px solid #d97706;
+      border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 10.8px;
+    }
+    .ps-alert-box {
+      background: #fef2f2; border: 1px solid #fca5a5; border-left: 4px solid #dc2626;
+      border-radius: 8px; padding: 7px 10px; margin-bottom: 6px; font-size: 10.8px; color: #7f1d1d;
+    }
+    .ps-pill {
+      display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 800;
+      margin-right: 3px; margin-bottom: 2px; border: 1px solid #cbd5e1; background: #f8fafc;
+    }
+    .ps-pill-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .ps-pill-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .ps-pill-miss { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .ps-totals { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .ps-total-chip {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 7px; font-size: 10px;
+    }
+    .ps-footer {
+      margin-top: 12px; padding-top: 6px; border-top: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; font-size: 9.5px; color: #64748b;
+    }
+
+    #printSheetRoot { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 11mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      header, .top-bar, main, nav.bottom-nav, .modal-backdrop, #toast { display: none !important; }
+      #printSheetRoot { display: block !important; width: 100% !important; }
+      #printSheetRoot .ps-page {
+        box-shadow: none !important; border-radius: 0 !important; padding: 0 !important;
+        margin: 0 !important; page-break-after: always; break-after: page;
+      }
+      #printSheetRoot .ps-page:last-child { page-break-after: auto; break-after: auto; }
+      #printSheetRoot tr, #printSheetRoot .ps-rf-box, #printSheetRoot .ps-info-box, #printSheetRoot .ps-alert-box {
+        page-break-inside: avoid; break-inside: avoid;
+      }
+    }
 
     /* Cloud-Sync Pill & Modal */
     .status-pill { cursor: pointer; transition: background 0.15s; }
@@ -515,7 +603,7 @@
     <div class="brand">
       <div class="brand-logo">💊💧</div>
       <div>
-        <h1>VitalPlan AI <span class="ver-pill">v8.6 · Cloud-Sync</span></h1>
+        <h1>VitalPlan AI <span class="ver-pill">v8.7 · Druck &amp; PDF</span></h1>
         <small>Kapseln · Tropfen · Pulver (Fülllöffel) · Christian &amp; Elke</small>
       </div>
     </div>
@@ -566,6 +654,7 @@
         <button type="button" class="chip chip-btn" id="todayFilter-liquid" onclick="setTodayFormFilter('liquid')">💧 Flüssigkeiten</button>
         <button type="button" class="chip chip-btn" id="todayFilter-powder" onclick="setTodayFormFilter('powder')">🥄 Pulver</button>
         <button type="button" class="chip chip-btn" id="todayFilter-capsule" onclick="setTodayFormFilter('capsule')">💊 Kapseln</button>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="openPrintPdfModal()">🖨️ Drucken / PDF</button>
       </div>
     </div>
 
@@ -618,6 +707,7 @@
         <button type="button" class="btn btn-amber btn-sm" onclick="scrollToRFEval()">🦁 Robert-Franz-Urteil</button>
         <button type="button" class="btn btn-primary btn-sm" onclick="generateSmartAIPlan(false)">⚡ Neu bewerten</button>
         <button type="button" class="btn btn-amz btn-sm" onclick="generateRobertFranzAIGutachten()">✨ KI-Gutachten</button>
+        <button type="button" class="btn btn-ok btn-sm" onclick="openPrintPdfModal()">🖨️ Drucken / PDF</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="toggleCompareMode()" id="btnToggleCompare">💑 Vergleich</button>
       </div>
     </div>
@@ -1310,6 +1400,72 @@
     </details>
   </div>
 </div>
+
+
+<!-- ======================================================== -->
+<!-- DRUCK- & PDF-EXPORT MODAL (ROBERT-FRANZ-EINNAHMEPLAN)    -->
+<!-- ======================================================== -->
+<div class="modal-backdrop" id="printPdfModal" onclick="if(event.target===this)closePrintPdfModal()">
+  <div class="modal-sheet" style="max-width:640px;">
+    <div class="modal-head">
+      <div>
+        <div style="font-size:16px;font-weight:900;color:var(--primary);">🖨️ Drucken &amp; PDF speichern (Robert Franz)</div>
+        <div class="small-muted">Sauberes DIN-A4-Format für Drucker &amp; direkten Offline-PDF-Download</div>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm" onclick="closePrintPdfModal()">✕</button>
+    </div>
+
+    <label style="margin-top:0;">👤 Für wen soll der Einnahmeplan erstellt werden?</label>
+    <select id="printPersonScope" onchange="refreshPrintPreviewIfOpen()">
+      <option value="both">💑 Christian &amp; Elke (je eine eigene A4-Seite)</option>
+      <option value="christian">👨 Nur Christian</option>
+      <option value="elke">👩 Nur Elke</option>
+    </select>
+
+    <label style="margin-top:10px;">📋 Inhalte auswählen:</label>
+    <div class="print-opt-grid">
+      <label class="print-check-item">
+        <input type="checkbox" id="poPlan" checked onchange="refreshPrintPreviewIfOpen()" />
+        <span>📅 Optimierter Einnahmeplan (Morgens / Abends)</span>
+      </label>
+      <label class="print-check-item">
+        <input type="checkbox" id="poWeekGrid" checked onchange="refreshPrintPreviewIfOpen()" />
+        <span>☑️ Wochen-Abhakliste (Mo–So Kästchen)</span>
+      </label>
+      <label class="print-check-item">
+        <input type="checkbox" id="poRfEval" checked onchange="refreshPrintPreviewIfOpen()" />
+        <span>🦁 Robert-Franz-Bewertung &amp; Optimierungen</span>
+      </label>
+      <label class="print-check-item">
+        <input type="checkbox" id="poInfoBoard" checked onchange="refreshPrintPreviewIfOpen()" />
+        <span>📋 Persönliche Infotafel (Gewicht, Diabetes, Med.)</span>
+      </label>
+      <label class="print-check-item">
+        <input type="checkbox" id="poTotals" checked onchange="refreshPrintPreviewIfOpen()" />
+        <span>📊 Tages-Gesamtmengen &amp; I.E.</span>
+      </label>
+      <label class="print-check-item">
+        <input type="checkbox" id="poAiText" checked onchange="refreshPrintPreviewIfOpen()" />
+        <span>✨ Gespeichertes KI-Gutachten (falls vorhanden)</span>
+      </label>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+      <button type="button" class="btn btn-primary btn-lg" onclick="printRobertFranzPlan()">🖨️ Jetzt drucken</button>
+      <button type="button" class="btn btn-amz btn-lg" onclick="downloadRobertFranzPDF()">📄 Als PDF speichern (.pdf)</button>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="togglePrintPreview()" id="btnTogglePrintPreview">👁️ A4-Druckvorschau anzeigen</button>
+      <span class="small-muted">Tipp: „Jetzt drucken“ nutzt den System-Druckdialog (auch für Browser-PDF). „Als PDF speichern“ lädt direkt eine fertige .pdf-Datei herunter.</span>
+    </div>
+
+    <div id="printPreviewWrap" class="print-preview-wrap"></div>
+  </div>
+</div>
+
+<!-- Dedizierter DIN-A4-Druckbereich (nur beim Drucken sichtbar) -->
+<div id="printSheetRoot" aria-hidden="true"></div>
 
 <nav class="bottom-nav">
   <button class="nav-btn active" data-view="today" onclick="switchView('today')">
@@ -3796,7 +3952,10 @@ function renderRobertFranzEvaluation() {
     <div class="card rf-hero-card">
       <div class="card-title">
         <span>🦁 Robert-Franz-Bewertung (inkl. Infotafel)</span>
-        <span class="chip chip-amber">Individueller Check</span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="openPrintPdfModal()">🖨️ Drucken / PDF</button>
+          <span class="chip chip-amber">Individueller Check</span>
+        </div>
       </div>
 
       <div class="rf-score-grid">
@@ -5058,6 +5217,680 @@ document.addEventListener('visibilitychange', () => {
     syncNow({ silent: true });
   }
 });
+
+
+// ============================================================
+// 9. DRUCK- & PDF-SPEICHERFUNKTION (ROBERT-FRANZ-EINNAHMEPLAN)
+// ============================================================
+function getPrintOptionsFromUI() {
+  const scopeEl = document.getElementById('printPersonScope');
+  return {
+    scope: scopeEl ? scopeEl.value : 'both',
+    includePlan: document.getElementById('poPlan') ? document.getElementById('poPlan').checked : true,
+    includeWeekGrid: document.getElementById('poWeekGrid') ? document.getElementById('poWeekGrid').checked : true,
+    includeRfEval: document.getElementById('poRfEval') ? document.getElementById('poRfEval').checked : true,
+    includeInfoBoard: document.getElementById('poInfoBoard') ? document.getElementById('poInfoBoard').checked : true,
+    includeTotals: document.getElementById('poTotals') ? document.getElementById('poTotals').checked : true,
+    includeAiText: document.getElementById('poAiText') ? document.getElementById('poAiText').checked : true
+  };
+}
+
+function openPrintPdfModal() {
+  saveProfilesFromUI(false);
+  const modal = document.getElementById('printPdfModal');
+  if (!modal) return;
+  modal.classList.add('open');
+  refreshPrintPreviewIfOpen();
+}
+
+function closePrintPdfModal() {
+  const modal = document.getElementById('printPdfModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function togglePrintPreview() {
+  const wrap = document.getElementById('printPreviewWrap');
+  const btn = document.getElementById('btnTogglePrintPreview');
+  if (!wrap) return;
+  const willOpen = !wrap.classList.contains('open');
+  wrap.classList.toggle('open', willOpen);
+  if (btn) btn.textContent = willOpen ? '🙈 Druckvorschau schließen' : '👁️ A4-Druckvorschau anzeigen';
+  if (willOpen) {
+    wrap.innerHTML = buildPrintableDocumentHTML(getPrintOptionsFromUI());
+  }
+}
+
+function refreshPrintPreviewIfOpen() {
+  const wrap = document.getElementById('printPreviewWrap');
+  if (wrap && wrap.classList.contains('open')) {
+    wrap.innerHTML = buildPrintableDocumentHTML(getPrintOptionsFromUI());
+  }
+}
+
+function getStructuredPlanForPerson(person) {
+  const list = getActiveProductsFor(person);
+  const buckets = {
+    m1_pre: { slot: 'morning', title: 'Morgens getrennt von Milch (ca. 30 Min. vor Frühstück, mit Wasser)', items: [] },
+    m2_liq: { slot: 'morning', title: 'Morgens zum Frühstück – Flüssigkeiten / Tropfen', items: [] },
+    m2b_pow: { slot: 'morning', title: 'Morgens zum Frühstück – Pulver (Fülllöffel)', items: [] },
+    m3_cap: { slot: 'morning', title: 'Morgens zum Frühstück – Kapseln / Tabletten', items: [] },
+    e1_liq: { slot: 'evening', title: 'Abends zur Mahlzeit – Flüssigkeiten / Öle', items: [] },
+    e1b_pow: { slot: 'evening', title: 'Abends – Pulver (Fülllöffel)', items: [] },
+    e2_cap: { slot: 'evening', title: 'Abends – Kapseln / Tabletten', items: [] }
+  };
+
+  list.forEach(p => {
+    const rec = getPersonIntake(p, person);
+    if (rec.morning > 0) {
+      const c = classifyStepForProduct(p, 'morning');
+      buckets[c.bucket].items.push({ prod: p, rec, amt: rec.morning, slot: 'morning', hint: c.hint });
+    }
+    if (rec.evening > 0) {
+      const c = classifyStepForProduct(p, 'evening');
+      buckets[c.bucket].items.push({ prod: p, rec, amt: rec.evening, slot: 'evening', hint: c.hint });
+    }
+  });
+
+  // Compute active daily totals (including IE)
+  const totalsMap = {};
+  const ieMap = {};
+  list.forEach(p => {
+    const rec = getPersonIntake(p, person);
+    const mult = ((rec.morning > 0 ? 1 : 0) + (rec.evening > 0 ? 1 : 0)) || 1;
+    (p.ingredients || []).forEach(i => {
+      const k = i.name.trim().toLowerCase() + '|' + (i.unit || 'mg').trim().toLowerCase();
+      if (!totalsMap[k]) totalsMap[k] = { name: i.name.trim(), unit: (i.unit || 'mg').trim(), sum: 0, weekly: rec.freq === 'weekly' };
+      totalsMap[k].sum += (parseFloat(i.amount) || 0) * mult;
+      const ieNum = parseFloat(i.ie || (i.unit === 'IE' ? i.amount : 0));
+      if (ieNum > 0) {
+        const ik = i.name.trim().toLowerCase();
+        if (!ieMap[ik]) ieMap[ik] = { name: i.name.trim(), sum: 0 };
+        ieMap[ik].sum += ieNum * mult;
+      }
+    });
+  });
+
+  const morningGroups = [buckets.m1_pre, buckets.m2_liq, buckets.m2b_pow, buckets.m3_cap].filter(g => g.items.length);
+  const eveningGroups = [buckets.e1_liq, buckets.e1b_pow, buckets.e2_cap].filter(g => g.items.length);
+
+  return {
+    list,
+    morningGroups,
+    eveningGroups,
+    totals: Object.values(totalsMap).sort((a, b) => a.name.localeCompare(b.name)),
+    ieTotals: Object.values(ieMap)
+  };
+}
+
+function stripHtmlTags(s) {
+  return String(s || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+}
+
+function buildPrintablePersonPageHTML(person, opts, dateStr) {
+  const plan = getStructuredPlanForPerson(person);
+  const ev = evaluatePersonRF(person);
+  const prof = ev.prof || {};
+  const goal = calcWeightBasedD3Goal(prof.weight);
+  const pName = personLabel(person);
+
+  const renderGroupTable = (groups, slotClass, slotHeading) => {
+    if (!groups.length) return '';
+    const daysHead = opts.includeWeekGrid
+      ? ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => `<th class="ps-cb-cell">${d}</th>`).join('')
+      : '';
+    const rowsHtml = groups.map(g => {
+      const colSpan = opts.includeWeekGrid ? 10 : 3;
+      const groupRow = `<tr><td colspan="${colSpan}" style="background:#f8fafc;font-weight:800;color:#0f766e;padding:4px 6px;">${esc(g.title)}</td></tr>`;
+      const itemRows = g.items.map(({ prod, rec, amt, hint }) => {
+        const amtLbl = formatIntakeAmountLabel(amt, rec.unit);
+        const freqTxt = rec.freq === 'weekly' ? `1×/Woche (${WEEKDAY_NAMES[rec.weekday]})` : 'Täglich';
+        const formTxt = prod.form === 'liquid' ? 'Flüssig' : (prod.form === 'powder' ? 'Pulver' : 'Kapseln');
+        const ings = (prod.ingredients || []).map(i => `${esc(i.name)} ${i.amount} ${esc(i.unit)}${i.ie && i.unit !== 'IE' ? ` (${formatNum(Number(i.ie))} I.E.)` : ''}`).join(' · ');
+        const ieTxt = prod.ieAmount ? ` · <strong>${formatNum(Number(prod.ieAmount))} I.E.</strong>` : '';
+        const cbCells = opts.includeWeekGrid
+          ? [1, 2, 3, 4, 5, 6, 0].map(wd => {
+              const showBox = rec.freq === 'daily' || rec.weekday === wd;
+              return `<td class="ps-cb-cell">${showBox ? '<span class="ps-cb-box"></span>' : '<span style="color:#cbd5e1;">–</span>'}</td>`;
+            }).join('')
+          : '';
+        return `<tr>
+          <td style="white-space:nowrap;font-weight:800;color:#0f766e;">${esc(amtLbl)}<br><span style="font-size:9px;font-weight:700;color:#64748b;">${esc(freqTxt)}</span></td>
+          <td><strong>${esc(prod.name)}</strong><br><span style="font-size:9.5px;color:#475569;">${esc(formTxt)}${prod.brand ? ' · ' + esc(prod.brand) : ''}${ieTxt}</span></td>
+          <td>${ings ? `<div>${ings}</div>` : ''}<div style="color:#0f766e;margin-top:2px;">→ ${esc(hint)}</div></td>
+          ${cbCells}
+        </tr>`;
+      }).join('');
+      return groupRow + itemRows;
+    }).join('');
+
+    return `
+      <div class="ps-slot-banner ${slotClass}">${slotHeading}</div>
+      <table class="ps-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">Menge</th>
+            <th style="width:30%;">Präparat &amp; Form</th>
+            <th>Inhaltsstoffe &amp; Robert-Franz-Hinweis</th>
+            ${daysHead}
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>`;
+  };
+
+  let infoHtml = '';
+  if (opts.includeInfoBoard) {
+    const diabLbl = prof.diabetesType2 === 'ja' ? 'Ja (Diabetes Typ 2)' : (prof.diabetesType2 === 'praediabetes' ? 'Prädiabetes' : 'Nein');
+    infoHtml = `
+      <div class="ps-sec">Persönliche Infotafel (${esc(pName)})</div>
+      <div class="ps-info-box">
+        <strong>Alter:</strong> ${esc(prof.age || '–')} Jahre &nbsp;·&nbsp;
+        <strong>Geschlecht:</strong> ${esc(prof.gender || '–')} &nbsp;·&nbsp;
+        <strong>Gewicht:</strong> ${prof.weight ? esc(prof.weight) + ' kg' : '–'}
+        ${goal ? ` &nbsp;·&nbsp; <strong>D3-Richtwert:</strong> ca. ${formatNum(goal.low)}–${formatNum(goal.high)} I.E./Tag` : ''}
+        &nbsp;·&nbsp; <strong>Diabetes Typ 2:</strong> ${esc(diabLbl)}
+        ${prof.medications ? `<br><strong>Medikamente:</strong> ${esc(prof.medications)}` : ''}
+        ${prof.conditions ? `<br><strong>Weitere Erkrankungen:</strong> ${esc(prof.conditions)}` : ''}
+      </div>`;
+  }
+
+  let planHtml = '';
+  if (opts.includePlan) {
+    planHtml = `
+      <div class="ps-sec">Optimierter Einnahmeplan nach Robert Franz (${plan.list.length} aktive Präparate)</div>
+      ${renderGroupTable(plan.morningGroups, 'ps-slot-morning', '☀️ MORGENS (vor / zum Frühstück)')}
+      ${renderGroupTable(plan.eveningGroups, 'ps-slot-evening', '🌙 ABENDS (zur Mahlzeit / vor dem Schlafen)')}
+      ${(!plan.morningGroups.length && !plan.eveningGroups.length) ? '<div style="color:#64748b;margin:6px 0;">Keine aktiven Präparate hinterlegt.</div>' : ''}`;
+  }
+
+  let totalsHtml = '';
+  if (opts.includeTotals && (plan.totals.length || plan.ieTotals.length)) {
+    const ieChips = plan.ieTotals.map(e => `<span class="ps-total-chip" style="background:#fef3c7;border-color:#fcd34d;color:#92400e;"><strong>${esc(e.name)}:</strong> ${formatNum(e.sum)} I.E.</span>`).join('');
+    const stdChips = plan.totals.map(e => `<span class="ps-total-chip"><strong>${esc(e.name)}:</strong> ${formatNum(e.sum)} ${esc(e.unit)}${e.weekly ? ' (1×/W)' : ''}</span>`).join('');
+    totalsHtml = `
+      <div class="ps-sec">Aktive Tages-Gesamtmengen &amp; I.E.</div>
+      <div class="ps-totals">${ieChips}${stdChips}</div>`;
+  }
+
+  let rfHtml = '';
+  if (opts.includeRfEval) {
+    const medAlertsHtml = ev.medicalAlerts.map(m => `<div class="ps-alert-box">${m}</div>`).join('');
+    const pillarsHtml = ev.pillars.map(pl => `<span class="ps-pill ps-pill-${pl.status}">${pl.status === 'ok' ? '✓ ' : (pl.status === 'warn' ? '! ' : '✕ ')}${esc(pl.label)}</span>`).join('');
+    const optListHtml = ev.optimizations.length
+      ? `<ul style="margin:4px 0 0;padding-left:16px;">${ev.optimizations.map(o => `<li style="margin-bottom:3px;"><strong>${stripHtmlTags(o.title)}:</strong> ${esc(o.text)}</li>`).join('')}</ul>`
+      : '<div>Alle vorhandenen Produkte sind bereits optimal aufeinander abgestimmt.</div>';
+    rfHtml = `
+      <div class="ps-sec">Robert-Franz-Bewertung &amp; Optimierung vorhandener Produkte</div>
+      ${medAlertsHtml}
+      <div class="ps-rf-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong>Gesamtbewertung für ${esc(pName)}: ${ev.score} / 100 Punkte</strong>
+          <span style="color:#92400e;font-weight:700;">${esc(ev.verdict)}</span>
+        </div>
+        <div style="margin-bottom:5px;">${pillarsHtml}</div>
+        ${ev.strengths.length ? `<div><strong>Stärken:</strong> ${esc(ev.strengths.join(' '))}</div>` : ''}
+        ${ev.critiques.length ? `<div style="margin-top:3px;"><strong>Hinweise / Nachschärfen:</strong> ${esc(ev.critiques.join(' '))}</div>` : ''}
+        <div style="margin-top:5px;"><strong>Vorhandene Produkte optimaler einsetzen:</strong>${optListHtml}</div>
+      </div>`;
+  }
+
+  return `
+    <div class="ps-page">
+      <div class="ps-header">
+        <div>
+          <h2>VitalPlan AI – Einnahmeplan nach Robert Franz</h2>
+          <small>Persönlicher Plan für <strong>${esc(pName)}</strong> · Kapseln, Tropfen &amp; Pulver (Fülllöffel)</small>
+        </div>
+        <div style="text-align:right;font-size:10.5px;">
+          <div><strong>Stand:</strong> ${esc(dateStr)}</div>
+          <div>Robert-Franz-Score: <strong>${ev.score}/100</strong></div>
+        </div>
+      </div>
+      ${infoHtml}
+      ${planHtml}
+      ${totalsHtml}
+      ${rfHtml}
+      <div class="ps-footer">
+        <span>VitalPlan AI v8.7 · Erstellt für ${esc(pName)}</span>
+        <span>Stand: ${esc(dateStr)}</span>
+      </div>
+    </div>`;
+}
+
+function buildPrintableDocumentHTML(opts) {
+  const dateStr = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const persons = opts.scope === 'both' ? ['christian', 'elke'] : [opts.scope];
+  let out = persons.map(p => buildPrintablePersonPageHTML(p, opts, dateStr)).join('');
+
+  if (opts.includeAiText) {
+    const cached = (rfAiCache && rfAiCache.text)
+      ? { title: 'KI-Gutachten nach Robert-Franz-Prinzipien', text: rfAiCache.text, date: rfAiCache.date }
+      : ((aiPlanCache && aiPlanCache.text) ? { title: 'Gemini KI-Tiefenplan', text: aiPlanCache.text, date: aiPlanCache.date } : null);
+    if (cached) {
+      out += `
+        <div class="ps-page">
+          <div class="ps-header">
+            <div>
+              <h2>${esc(cached.title)}</h2>
+              <small>Christian &amp; Elke · Erstellt am ${esc(cached.date || dateStr)}</small>
+            </div>
+            <div style="text-align:right;font-size:10.5px;"><strong>Stand:</strong> ${esc(dateStr)}</div>
+          </div>
+          <div style="white-space:pre-wrap;font-size:11px;line-height:1.5;">${esc(cached.text)}</div>
+          <div class="ps-footer">
+            <span>VitalPlan AI v8.7 · KI-Gutachten</span>
+            <span>Stand: ${esc(dateStr)}</span>
+          </div>
+        </div>`;
+    }
+  }
+  return out;
+}
+
+function printRobertFranzPlan() {
+  saveProfilesFromUI(false);
+  const opts = getPrintOptionsFromUI();
+  const root = document.getElementById('printSheetRoot');
+  if (!root) return;
+  root.innerHTML = buildPrintableDocumentHTML(opts);
+  closePrintPdfModal();
+  setTimeout(() => {
+    window.print();
+  }, 140);
+}
+
+// ---------- NATIVE 100% OFFLINE DIN-A4 PDF-1.4 WRITER (WINANSI UMLAUTS) ----------
+const WINANSI_MAP = {
+  0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85,
+  0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A,
+  0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92,
+  0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
+  0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C,
+  0x017E: 0x9E, 0x0178: 0x9F, 0x03BC: 0xB5, 0x2192: 0x3E
+};
+
+function cleanForPdfText(str) {
+  return String(str || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/☀️/g, '[Morgens] ').replace(/🌙/g, '[Abends] ')
+    .replace(/💧/g, '[Flüssig] ').replace(/🥄/g, '[Pulver] ').replace(/💊/g, '[Kapseln] ')
+    .replace(/✅|✓/g, '[OK] ').replace(/⚠️/g, '[!] ').replace(/📅/g, '').replace(/🏠/g, '[Im Haus] ')
+    .replace(/🍇|🥑|🩸|🦋|🔥|⚡|⚖️|🦁|📋|📦|👨|👩|💑|🎯|🔎|👍|🔍|✨/g, '')
+    .replace(/→/g, '->')
+    .replace(/×/g, 'x')
+    .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\uFE0F]/gu, '')
+    .replace(/[ \t]+/g, ' ')
+    .trim();
+}
+
+function pdfHexWinAnsi(text) {
+  const s = cleanForPdfText(text);
+  let hex = '<';
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    let b = 0x20;
+    if (code >= 0x20 && code <= 0x7E) b = code;
+    else if (code >= 0xA0 && code <= 0xFF) b = code;
+    else if (WINANSI_MAP[code] !== undefined) b = WINANSI_MAP[code];
+    else b = 0x20;
+    hex += b.toString(16).toUpperCase().padStart(2, '0');
+  }
+  return hex + '>';
+}
+
+function pdfEstTextWidth(text, fontSize, isBold) {
+  const s = cleanForPdfText(text);
+  let units = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if ('ilI1|.,:;\'!`()[]'.includes(ch)) units += 0.29;
+    else if ('fjrt- /'.includes(ch)) units += 0.36;
+    else if ('mwMW@%'.includes(ch)) units += 0.84;
+    else if (ch >= 'A' && ch <= 'Z') units += 0.67;
+    else units += 0.54;
+  }
+  return units * fontSize * (isBold ? 1.07 : 1.0);
+}
+
+function pdfWrapLines(text, maxWidth, fontSize, isBold = false) {
+  const paragraphs = String(text || '').split(/\r?\n/);
+  const lines = [];
+  paragraphs.forEach(para => {
+    const clean = cleanForPdfText(para);
+    if (!clean) { lines.push(''); return; }
+    const words = clean.split(' ');
+    let cur = '';
+    words.forEach(w => {
+      const cand = cur ? (cur + ' ' + w) : w;
+      if (pdfEstTextWidth(cand, fontSize, isBold) <= maxWidth) {
+        cur = cand;
+      } else {
+        if (cur) lines.push(cur);
+        // Handle single very long word
+        if (pdfEstTextWidth(w, fontSize, isBold) > maxWidth) {
+          let part = '';
+          for (let i = 0; i < w.length; i++) {
+            if (pdfEstTextWidth(part + w[i], fontSize, isBold) > maxWidth && part) {
+              lines.push(part); part = w[i];
+            } else { part += w[i]; }
+          }
+          cur = part;
+        } else {
+          cur = w;
+        }
+      }
+    });
+    if (cur) lines.push(cur);
+  });
+  return lines.length ? lines : [''];
+}
+
+function createVitalPlanPdfBytes(opts) {
+  const W = 595, H = 842, M = 38, CW = W - 2 * M;
+  const dateStr = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const pages = [];
+  let ops = [];
+  let y = H - M;
+
+  const newPage = () => {
+    if (ops.length) pages.push(ops);
+    ops = [];
+    y = H - M;
+  };
+  const ensureSpace = (needed) => {
+    if (y - needed < 46) newPage();
+  };
+  const drawRect = (x, yTop, w, h, fillRgb, strokeRgb, lw = 0.6) => {
+    const yBot = yTop - h;
+    ops.push('q');
+    if (fillRgb) ops.push(`${fillRgb} rg`);
+    if (strokeRgb) ops.push(`${strokeRgb} RG ${lw} w`);
+    ops.push(`${x.toFixed(1)} ${yBot.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re ${fillRgb && strokeRgb ? 'B' : (fillRgb ? 'f' : 'S')}`);
+    ops.push('Q');
+  };
+  const drawText = (text, x, yBase, size = 10, bold = false, rgb = '0.06 0.09 0.16') => {
+    ops.push(`q ${rgb} rg BT /${bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(1)} ${yBase.toFixed(1)} Td ${pdfHexWinAnsi(text)} Tj ET Q`);
+  };
+  const drawSectionHead = (title) => {
+    ensureSpace(26);
+    y -= 6;
+    drawText(title.toUpperCase(), M, y - 10, 9.5, true, '0.059 0.463 0.431');
+    drawRect(M, y - 14, CW, 1.3, '0.6 0.96 0.89', null);
+    y -= 20;
+  };
+  const drawBoxParagraph = (title, bodyLines, fillRgb, borderRgb, accentRgb, textRgb = '0.1 0.14 0.22') => {
+    const lineH = 12.2;
+    const pad = 8;
+    const allLines = [];
+    if (title) allLines.push({ t: title, b: true });
+    bodyLines.forEach(bl => {
+      const wrapped = pdfWrapLines(bl.t, CW - pad * 2 - 4, 8.8, !!bl.b);
+      wrapped.forEach((wl, idx) => allLines.push({ t: wl, b: !!bl.b && idx === 0 && bl.firstBoldOnly ? true : !!bl.b }));
+    });
+    const boxH = pad * 2 + allLines.length * lineH;
+    ensureSpace(Math.min(boxH + 6, 260));
+    // If very tall, split cleanly line-by-line
+    if (y - boxH < 46) {
+      allLines.forEach(ln => {
+        ensureSpace(lineH + 4);
+        drawText(ln.t, M + 6, y - 10, 8.8, ln.b, textRgb);
+        y -= lineH;
+      });
+      y -= 4;
+      return;
+    }
+    drawRect(M, y, CW, boxH, fillRgb, borderRgb, 0.7);
+    if (accentRgb) drawRect(M, y, 3.5, boxH, accentRgb, null);
+    let cy = y - pad - 9;
+    allLines.forEach(ln => {
+      drawText(ln.t, M + pad + 3, cy, 8.8, ln.b, textRgb);
+      cy -= lineH;
+    });
+    y -= (boxH + 7);
+  };
+
+  const renderPersonSection = (person, isFirst) => {
+    if (!isFirst) newPage();
+    const pName = personLabel(person);
+    const plan = getStructuredPlanForPerson(person);
+    const ev = evaluatePersonRF(person);
+    const prof = ev.prof || {};
+    const goal = calcWeightBasedD3Goal(prof.weight);
+
+    // Header Banner
+    drawRect(M, y, CW, 46, '0.059 0.463 0.431', null);
+    drawText('VitalPlan AI - Einnahmeplan nach Robert Franz', M + 12, y - 19, 13.5, true, '1 1 1');
+    drawText(`Persönlicher Plan für ${pName}  |  Stand: ${dateStr}  |  Robert-Franz-Score: ${ev.score}/100`, M + 12, y - 35, 9, false, '0.92 0.99 0.97');
+    y -= 54;
+
+    // 1. Infotafel
+    if (opts.includeInfoBoard) {
+      drawSectionHead(`Persönliche Infotafel (${pName})`);
+      const diabLbl = prof.diabetesType2 === 'ja' ? 'Ja (Diabetes Typ 2)' : (prof.diabetesType2 === 'praediabetes' ? 'Prädiabetes' : 'Nein');
+      const infoLines = [
+        { t: `Alter: ${prof.age || '-'} J.  |  Geschlecht: ${prof.gender || '-'}  |  Gewicht: ${prof.weight ? prof.weight + ' kg' : '-'}${goal ? `  |  D3-Richtwert: ca. ${formatNum(goal.low)}-${formatNum(goal.high)} I.E.` : ''}  |  Diabetes Typ 2: ${diabLbl}`, b: false }
+      ];
+      if (prof.medications) infoLines.push({ t: `Medikamente: ${prof.medications}`, b: false });
+      if (prof.conditions) infoLines.push({ t: `Weitere Erkrankungen: ${prof.conditions}`, b: false });
+      drawBoxParagraph('', infoLines, '0.94 0.98 1', '0.73 0.90 0.99', '0.008 0.518 0.78');
+    }
+
+    // 2. Einnahmeplan Table
+    if (opts.includePlan) {
+      drawSectionHead(`Optimierter Einnahmeplan (${plan.list.length} aktive Präparate)`);
+
+      const drawSlotTable = (groups, slotLabel, bannerFill, bannerText) => {
+        if (!groups.length) return;
+        ensureSpace(44);
+        drawRect(M, y, CW, 18, bannerFill, null);
+        drawText(slotLabel, M + 7, y - 12.5, 9.5, true, bannerText);
+        y -= 21;
+
+        const wGrid = opts.includeWeekGrid ? 126 : 0; // 7 * 18pt
+        const col1 = 88;
+        const col2 = 152;
+        const col3 = CW - col1 - col2 - wGrid;
+
+        const drawTableHead = () => {
+          drawRect(M, y, CW, 16, '0.95 0.96 0.98', '0.8 0.84 0.88', 0.5);
+          drawText('Menge / Rhythmus', M + 4, y - 11, 8, true, '0.2 0.25 0.33');
+          drawText('Präparat & Form', M + col1 + 4, y - 11, 8, true, '0.2 0.25 0.33');
+          drawText('Wirkstoffe & Hinweis', M + col1 + col2 + 4, y - 11, 8, true, '0.2 0.25 0.33');
+          if (opts.includeWeekGrid) {
+            ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((d, idx) => {
+              drawText(d, M + col1 + col2 + col3 + idx * 18 + 3, y - 11, 7.5, true, '0.2 0.25 0.33');
+            });
+          }
+          y -= 16;
+        };
+        drawTableHead();
+
+        groups.forEach(g => {
+          ensureSpace(34);
+          drawRect(M, y, CW, 14, '0.94 0.99 0.98', '0.8 0.84 0.88', 0.4);
+          drawText(g.title, M + 4, y - 10, 8, true, '0.059 0.463 0.431');
+          y -= 14;
+
+          g.items.forEach(({ prod, rec, amt, hint }) => {
+            const amtLbl = formatIntakeAmountLabel(amt, rec.unit);
+            const freqTxt = rec.freq === 'weekly' ? `1x/Woche (${WEEKDAY_SHORT[rec.weekday]})` : 'Täglich';
+            const formTxt = prod.form === 'liquid' ? 'Flüssig' : (prod.form === 'powder' ? 'Pulver' : 'Kapseln');
+            const ings = (prod.ingredients || []).map(i => `${i.name} ${i.amount} ${i.unit}${i.ie && i.unit !== 'IE' ? ` (${formatNum(Number(i.ie))} I.E.)` : ''}`).join(', ');
+            const ieNote = prod.ieAmount ? ` | ${formatNum(Number(prod.ieAmount))} I.E.` : '';
+
+            const c1Lines = [...pdfWrapLines(amtLbl, col1 - 8, 8.5, true), ...pdfWrapLines(freqTxt, col1 - 8, 7.5, false)];
+            const c2Lines = [...pdfWrapLines(prod.name, col2 - 8, 8.5, true), ...pdfWrapLines(`${formTxt}${prod.brand ? ' | ' + prod.brand : ''}${ieNote}`, col2 - 8, 7.5, false)];
+            const c3Lines = [
+              ...(ings ? pdfWrapLines(ings, col3 - 8, 7.8, false) : []),
+              ...pdfWrapLines('-> ' + hint, col3 - 8, 7.8, false)
+            ];
+            const maxLines = Math.max(c1Lines.length, c2Lines.length, c3Lines.length, 2);
+            const rowH = Math.max(22, maxLines * 10.2 + 8);
+
+            if (y - rowH < 46) {
+              newPage();
+              drawTableHead();
+            }
+
+            drawRect(M, y, CW, rowH, '1 1 1', '0.8 0.84 0.88', 0.45);
+            // Vertical dividers
+            drawRect(M + col1, y, 0.4, rowH, '0.82 0.86 0.90', null);
+            drawRect(M + col1 + col2, y, 0.4, rowH, '0.82 0.86 0.90', null);
+            if (opts.includeWeekGrid) drawRect(M + col1 + col2 + col3, y, 0.4, rowH, '0.82 0.86 0.90', null);
+
+            c1Lines.forEach((ln, idx) => drawText(ln, M + 4, y - 10.5 - idx * 10.2, idx === 0 ? 8.5 : 7.5, idx === 0, idx === 0 ? '0.059 0.463 0.431' : '0.39 0.45 0.55'));
+            const nameLineCount = pdfWrapLines(prod.name, col2 - 8, 8.5, true).length;
+            c2Lines.forEach((ln, idx) => drawText(ln, M + col1 + 4, y - 10.5 - idx * 10.2, idx < nameLineCount ? 8.4 : 7.4, idx < nameLineCount, idx < nameLineCount ? '0.06 0.09 0.16' : '0.35 0.42 0.52'));
+            const ingLineCount = ings ? pdfWrapLines(ings, col3 - 8, 7.8, false).length : 0;
+            c3Lines.forEach((ln, idx) => drawText(ln, M + col1 + col2 + 4, y - 10.5 - idx * 10.2, 7.8, false, idx >= ingLineCount ? '0.059 0.463 0.431' : '0.15 0.2 0.28'));
+
+            if (opts.includeWeekGrid) {
+              [1, 2, 3, 4, 5, 6, 0].forEach((wd, idx) => {
+                const bx = M + col1 + col2 + col3 + idx * 18 + 4;
+                const by = y - (rowH / 2) + 5;
+                if (rec.freq === 'daily' || rec.weekday === wd) {
+                  drawRect(bx, by, 10, 10, null, '0.45 0.52 0.6', 0.8);
+                } else {
+                  drawText('-', bx + 3, by - 8, 8, false, '0.75 0.8 0.85');
+                }
+              });
+            }
+            y -= rowH;
+          });
+        });
+        y -= 7;
+      };
+
+      drawSlotTable(plan.morningGroups, 'MORGENS (vor / zum Frühstück)', '0.996 0.953 0.78', '0.57 0.25 0.055');
+      drawSlotTable(plan.eveningGroups, 'ABENDS (zur Mahlzeit / vor dem Schlafen)', '0.88 0.906 1', '0.215 0.188 0.64');
+    }
+
+    // 3. Tages-Gesamtmengen & I.E.
+    if (opts.includeTotals && (plan.totals.length || plan.ieTotals.length)) {
+      drawSectionHead('Aktive Tages-Gesamtmengen & I.E.');
+      const parts = [
+        ...plan.ieTotals.map(e => `${e.name}: ${formatNum(e.sum)} I.E.`),
+        ...plan.totals.map(e => `${e.name}: ${formatNum(e.sum)} ${e.unit}${e.weekly ? ' (1x/W)' : ''}`)
+      ];
+      drawBoxParagraph('', [{ t: parts.join('   |   '), b: false }], '0.97 0.98 0.99', '0.85 0.88 0.92', '0.059 0.463 0.431');
+    }
+
+    // 4. Robert-Franz-Bewertung & Optimierung
+    if (opts.includeRfEval) {
+      drawSectionHead('Robert-Franz-Bewertung & Optimierung vorhandener Produkte');
+      ev.medicalAlerts.forEach(m => {
+        drawBoxParagraph('Wichtiger Medikamenten-/Gesundheitshinweis:', [{ t: stripHtmlTags(m), b: false }], '0.996 0.95 0.95', '0.98 0.65 0.65', '0.86 0.15 0.15', '0.5 0.11 0.11');
+      });
+
+      const pillarStr = ev.pillars.map(pl => `${pl.status === 'ok' ? '[OK]' : (pl.status === 'warn' ? '[!]' : '[Fehlt]')} ${pl.label}`).join('  |  ');
+      const rfLines = [
+        { t: `5-Säulen-Status: ${pillarStr}`, b: false }
+      ];
+      if (ev.strengths.length) rfLines.push({ t: `Stärken: ${ev.strengths.join(' ')}`, b: false });
+      if (ev.critiques.length) rfLines.push({ t: `Wo Robert Franz nachschärfen würde: ${ev.critiques.join(' ')}`, b: false });
+      drawBoxParagraph(`Gesamturteil für ${pName}: ${ev.score} / 100 Punkte - ${ev.verdict}`, rfLines, '1 0.984 0.92', '0.988 0.827 0.30', '0.85 0.47 0.02');
+
+      if (ev.optimizations.length) {
+        const optLines = ev.optimizations.map(o => ({ t: `* ${stripHtmlTags(o.title)}: ${o.text}`, b: false }));
+        drawBoxParagraph('Vorhandene Produkte optimaler einsetzen (ohne Neukauf):', optLines, '0.94 0.99 0.98', '0.6 0.96 0.89', '0.059 0.463 0.431');
+      }
+    }
+  };
+
+  const persons = opts.scope === 'both' ? ['christian', 'elke'] : [opts.scope];
+  persons.forEach((p, idx) => renderPersonSection(p, idx === 0));
+
+  // Optional AI Gutachten Page
+  if (opts.includeAiText) {
+    const cached = (rfAiCache && rfAiCache.text)
+      ? { title: 'KI-Gutachten nach Robert-Franz-Prinzipien', text: rfAiCache.text, date: rfAiCache.date }
+      : ((aiPlanCache && aiPlanCache.text) ? { title: 'Gemini KI-Tiefenplan', text: aiPlanCache.text, date: aiPlanCache.date } : null);
+    if (cached) {
+      newPage();
+      drawRect(M, y, CW, 42, '0.059 0.463 0.431', null);
+      drawText(cached.title, M + 12, y - 18, 13, true, '1 1 1');
+      drawText(`Christian & Elke  |  Erstellt: ${cached.date || dateStr}`, M + 12, y - 33, 9, false, '0.92 0.99 0.97');
+      y -= 52;
+      const aiLines = pdfWrapLines(cached.text, CW, 9.2, false);
+      aiLines.forEach(ln => {
+        ensureSpace(14);
+        if (ln) drawText(ln, M, y - 10, 9.2, false, '0.1 0.14 0.22');
+        y -= 12.6;
+      });
+    }
+  }
+
+  if (ops.length) pages.push(ops);
+
+  // Add footer with page numbers to every page
+  const totalPages = pages.length;
+  pages.forEach((pOps, idx) => {
+    pOps.push(`q 0.85 0.88 0.92 rg ${M} 32 ${CW} 0.6 re f Q`);
+    pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${M} 20 Td ${pdfHexWinAnsi(`VitalPlan AI v8.7 | Einnahmeplan nach Robert Franz | Stand: ${dateStr}`)} Tj ET Q`);
+    pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${W - M - 48} 20 Td ${pdfHexWinAnsi(`Seite ${idx + 1} / ${totalPages}`)} Tj ET Q`);
+  });
+
+  // Assemble PDF 1.4 object graph (pure ASCII -> 1 char == 1 byte)
+  const objects = [];
+  const addObj = (body) => { objects.push(body); return objects.length; };
+
+  const idCatalog = addObj(''); // 1
+  const idPages = addObj('');   // 2
+  const idF1 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const idF2 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+
+  const pageIds = [];
+  pages.forEach(pOps => {
+    const stream = pOps.join('\n');
+    const idContent = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    const idPage = addObj(`<< /Type /Page /Parent ${idPages} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${idF1} 0 R /F2 ${idF2} 0 R >> >> /Contents ${idContent} 0 R >>`);
+    pageIds.push(idPage);
+  });
+
+  objects[idCatalog - 1] = `<< /Type /Catalog /Pages ${idPages} 0 R >>`;
+  objects[idPages - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
+
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  objects.forEach((body, idx) => {
+    offsets.push(pdf.length);
+    pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`;
+  });
+
+  const xrefPos = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i++) {
+    pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${idCatalog} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+  const bytes = new Uint8Array(pdf.length);
+  for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xFF;
+  return bytes;
+}
+
+function downloadRobertFranzPDF() {
+  try {
+    saveProfilesFromUI(false);
+    const opts = getPrintOptionsFromUI();
+    const bytes = createVitalPlanPdfBytes(opts);
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const scopeSuffix = opts.scope === 'both' ? 'Christian_Elke' : (opts.scope === 'elke' ? 'Elke' : 'Christian');
+    const fname = `VitalPlan_Robert_Franz_${scopeSuffix}_${getDateKey(0)}.pdf`;
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`📄 PDF gespeichert: ${fname}`);
+  } catch (e) {
+    alert('PDF-Export-Hinweis: ' + e.message + '\nNutze alternativ "Jetzt drucken" -> "Als PDF speichern".');
+  }
+}
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').then(r => r.update().catch(() => {})).catch(() => {}); });

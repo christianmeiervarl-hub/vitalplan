@@ -1,7 +1,7 @@
 {
   "name": "VitalPlan AI – Christian & Elke",
   "short_name": "VitalPlan AI",
-  "description": "VitalPlan AI für Christian & Elke: Automatischer Cloud-Sync zwischen PC & Handy (verschlüsselt), Infotafel, Robert-Franz-Bewertung & Amazon-Transfer.",
+  "description": "VitalPlan AI für Christian & Elke: Druck- & PDF-Export für den Robert-Franz-Einnahmeplan, Auto Cloud-Sync, Infotafel & Amazon-Transfer.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
