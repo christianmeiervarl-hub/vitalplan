@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan AI v8.4 – Robert-Franz-Bewertung & KI-Plan</title>
+  <title>VitalPlan AI v8.5 – Infotafel & Robert-Franz-Bewertung</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -262,6 +262,28 @@
     .form-opt.selected-liquid { border-color: var(--liquid); background: var(--liquid-bg); color: var(--liquid); }
     .form-opt.selected-powder { border-color: var(--powder); background: var(--powder-bg); color: var(--powder); }
 
+    /* Personal Info Board (Infotafel Christian & Elke) */
+    .info-board-card {
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 35%);
+      border: 2px solid #93c5fd;
+    }
+    .info-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 680px) { .info-grid-2 { grid-template-columns: 1fr; } }
+    .info-person-box {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 12px;
+    }
+    .info-person-box.box-christian { border-color: #5eead4; background: #f0fdfa; }
+    .info-person-box.box-elke { border-color: #c4b5fd; background: #f5f3ff; }
+    .info-person-title {
+      font-weight: 800; font-size: 14px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .info-badge-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .rf-med-alert {
+      background: #fef2f2; border: 1.5px solid #fca5a5; border-left: 4px solid #dc2626;
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.48; color: #7f1d1d;
+    }
+
     /* Robert Franz Evaluation & Optimization Module */
     .rf-hero-card {
       background: linear-gradient(135deg, #fffbeb 0%, #f0fdfa 100%);
@@ -458,7 +480,7 @@
     <div class="brand">
       <div class="brand-logo">💊💧</div>
       <div>
-        <h1>VitalPlan AI <span class="ver-pill">v8.4 · RF-Bewertung</span></h1>
+        <h1>VitalPlan AI <span class="ver-pill">v8.5 · Infotafel &amp; RF</span></h1>
         <small>Kapseln · Tropfen · Pulver (Fülllöffel) · Christian &amp; Elke</small>
       </div>
     </div>
@@ -475,6 +497,7 @@
     <button type="button" class="seg-btn" id="btnPerson-elke" onclick="setPerson('elke')">👩 Elke</button>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button type="button" class="btn btn-secondary btn-sm" onclick="openInfoBoard()">📋 Infotafel</button>
     <button type="button" class="btn btn-amz btn-sm" onclick="openAddForm()">🛒 Amazon-Transfer</button>
   </div>
 </div>
@@ -555,11 +578,101 @@
         Bewertet eure Produkte und euren aktuellen Einnahmeplan nach den <strong>Robert-Franz-Prinzipien</strong> und zeigt konkret, wie ihr <strong>eure vorhandenen Produkte</strong> noch optimaler einsetzt.
       </p>
       <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-liquid btn-sm" onclick="scrollToInfoBoard()">📋 Infotafel</button>
         <button type="button" class="btn btn-amber btn-sm" onclick="scrollToRFEval()">🦁 Robert-Franz-Urteil</button>
         <button type="button" class="btn btn-primary btn-sm" onclick="generateSmartAIPlan(false)">⚡ Neu bewerten</button>
-        <button type="button" class="btn btn-amz btn-sm" onclick="generateRobertFranzAIGutachten()">✨ KI-Gutachten (Robert Franz)</button>
+        <button type="button" class="btn btn-amz btn-sm" onclick="generateRobertFranzAIGutachten()">✨ KI-Gutachten</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="toggleCompareMode()" id="btnToggleCompare">💑 Vergleich</button>
       </div>
+    </div>
+
+    <!-- PERSÖNLICHE INFOTAFEL FÜR CHRISTIAN & ELKE -->
+    <div class="card info-board-card" id="infoBoardCard">
+      <details id="infoBoardDetails" open>
+        <summary style="font-size:15px; color:#1e3a8a;">
+          📋 Persönliche Infotafel – Christian &amp; Elke <span class="small-muted" id="infoBoardSummaryTag" style="font-weight:600;">(fließt direkt in Robert-Franz-Bewertung ein)</span>
+        </summary>
+        <p class="small-muted" style="margin:6px 0 10px;">
+          Alle Angaben bleiben zu 100 % lokal auf deinem Gerät (und in deinem JSON-Backup) und steuern automatisch D3-Gewichtsbedarf, Diabetes-Hinweise, Medikamenten-Wechselwirkungen und die Robert-Franz-Beurteilung.
+        </p>
+        <div class="info-grid-2">
+          <!-- CHRISTIAN -->
+          <div class="info-person-box box-christian">
+            <div class="info-person-title" style="color:#0f766e;">
+              <span>👨 Christian</span>
+              <span class="chip chip-teal" id="infoD3Goal-christian">D3-Bedarf</span>
+            </div>
+            <div class="row-3">
+              <div>
+                <label style="margin-top:2px;">Alter (Jahre)</label>
+                <input type="number" min="1" max="120" id="profC_age" placeholder="z.B. 56" onchange="saveProfilesFromUI()" />
+              </div>
+              <div>
+                <label style="margin-top:2px;">Geschlecht</label>
+                <select id="profC_gender" onchange="saveProfilesFromUI()">
+                  <option value="männlich">Männlich</option>
+                  <option value="weiblich">Weiblich</option>
+                  <option value="divers">Divers</option>
+                </select>
+              </div>
+              <div>
+                <label style="margin-top:2px;">Gewicht (kg)</label>
+                <input type="number" step="0.5" min="25" max="250" id="profC_weight" placeholder="z.B. 85" onchange="saveProfilesFromUI()" />
+              </div>
+            </div>
+            <label>Diabetes Typ 2</label>
+            <select id="profC_diabetes" onchange="saveProfilesFromUI()">
+              <option value="nein">Nein</option>
+              <option value="ja">Ja (Diabetes Typ 2)</option>
+              <option value="praediabetes">Prädiabetes / Vorstufe</option>
+            </select>
+            <label>Medikamente</label>
+            <textarea id="profC_meds" rows="2" placeholder="z.B. Metformin, Ramipril, Statin, Blutverdünner, L-Thyroxin..." onchange="saveProfilesFromUI()"></textarea>
+            <label>Weitere Erkrankungen</label>
+            <textarea id="profC_conditions" rows="2" placeholder="z.B. Bluthochdruck, Arthrose/Gelenke, Schilddrüse, Niere..." onchange="saveProfilesFromUI()"></textarea>
+          </div>
+
+          <!-- ELKE -->
+          <div class="info-person-box box-elke">
+            <div class="info-person-title" style="color:#6d28d9;">
+              <span>👩 Elke</span>
+              <span class="chip chip-capsule" id="infoD3Goal-elke">D3-Bedarf</span>
+            </div>
+            <div class="row-3">
+              <div>
+                <label style="margin-top:2px;">Alter (Jahre)</label>
+                <input type="number" min="1" max="120" id="profE_age" placeholder="z.B. 56" onchange="saveProfilesFromUI()" />
+              </div>
+              <div>
+                <label style="margin-top:2px;">Geschlecht</label>
+                <select id="profE_gender" onchange="saveProfilesFromUI()">
+                  <option value="weiblich">Weiblich</option>
+                  <option value="männlich">Männlich</option>
+                  <option value="divers">Divers</option>
+                </select>
+              </div>
+              <div>
+                <label style="margin-top:2px;">Gewicht (kg)</label>
+                <input type="number" step="0.5" min="25" max="250" id="profE_weight" placeholder="z.B. 68" onchange="saveProfilesFromUI()" />
+              </div>
+            </div>
+            <label>Diabetes Typ 2</label>
+            <select id="profE_diabetes" onchange="saveProfilesFromUI()">
+              <option value="nein">Nein</option>
+              <option value="ja">Ja (Diabetes Typ 2)</option>
+              <option value="praediabetes">Prädiabetes / Vorstufe</option>
+            </select>
+            <label>Medikamente</label>
+            <textarea id="profE_meds" rows="2" placeholder="z.B. Metformin, L-Thyroxin, Blutdrucksenker, Blutverdünner..." onchange="saveProfilesFromUI()"></textarea>
+            <label>Weitere Erkrankungen</label>
+            <textarea id="profE_conditions" rows="2" placeholder="z.B. Schilddrüse/Hashimoto, Gelenke, Bluthochdruck..." onchange="saveProfilesFromUI()"></textarea>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveProfilesFromUI(true)">💾 Infotafel speichern &amp; Bewertung aktualisieren</button>
+          <span class="small-muted">Änderungen werden auch automatisch beim Verlassen eines Felds übernommen.</span>
+        </div>
+      </details>
     </div>
 
     <!-- Dedicated Robert-Franz Evaluation & Optimization Container -->
@@ -1111,6 +1224,12 @@ const LS_PERSON = 'vp_person_v8';
 const LS_SETTINGS = 'vp_settings_v8';
 const LS_AIPLAN_CACHE = 'vp_aiplan_cache_v8';
 const LS_RF_AI_CACHE = 'vp_rf_ai_cache_v8_4';
+const LS_PROFILES = 'vp_profiles_v8_5';
+
+const DEFAULT_PROFILES = {
+  christian: { age: 56, gender: 'männlich', weight: '', diabetesType2: 'nein', medications: '', conditions: '' },
+  elke: { age: 56, gender: 'weiblich', weight: '', diabetesType2: 'nein', medications: '', conditions: '' }
+};
 
 const WEEKDAY_NAMES = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const WEEKDAY_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -1481,6 +1600,22 @@ let logs = loadJSON(LS_LOGS, loadJSON('vp_logs_v7', {}));
 let bookmarks = loadJSON(LS_BOOKMARKS, loadJSON('vp_bookmarks_v7', []));
 let aiPlanCache = loadJSON(LS_AIPLAN_CACHE, loadJSON('vp_aiplan_cache_v7', null));
 let rfAiCache = loadJSON(LS_RF_AI_CACHE, null);
+let userProfiles = normalizeProfiles(loadJSON(LS_PROFILES, DEFAULT_PROFILES));
+
+function normalizeProfiles(raw) {
+  const mk = (src, def) => ({
+    age: src && src.age !== undefined ? src.age : def.age,
+    gender: (src && src.gender) || def.gender,
+    weight: src && src.weight !== undefined ? src.weight : '',
+    diabetesType2: (src && src.diabetesType2) || 'nein',
+    medications: (src && src.medications) || '',
+    conditions: (src && src.conditions) || ''
+  });
+  return {
+    christian: mk(raw && raw.christian, DEFAULT_PROFILES.christian),
+    elke: mk(raw && raw.elke, DEFAULT_PROFILES.elke)
+  };
+}
 
 let currentDateOffset = 0;
 let todayFormFilter = 'all';
@@ -1495,6 +1630,7 @@ function saveAll() {
   localStorage.setItem(LS_PRODUCTS, JSON.stringify(products));
   localStorage.setItem(LS_LOGS, JSON.stringify(logs));
   localStorage.setItem(LS_BOOKMARKS, JSON.stringify(bookmarks));
+  localStorage.setItem(LS_PROFILES, JSON.stringify(userProfiles));
 }
 function saveSettings() {
   settings.apiKey = document.getElementById('geminiApiKey').value.trim();
@@ -2141,6 +2277,7 @@ function runUniversalPasteImport() {
   if (raw.startsWith('VITALPLAN_SYNC_V8:')) {
     try {
       const data = JSON.parse(raw.slice('VITALPLAN_SYNC_V8:'.length));
+      if (data.userProfiles) { userProfiles = normalizeProfiles(data.userProfiles); populateProfileUI(); }
       importProductsMerge(data.products || []);
       return;
     } catch (e) { showToast('Transfer-Code ungültig.'); return; }
@@ -2192,6 +2329,7 @@ function handleAnyJsonFile(ev) {
       if (Array.isArray(d.products)) {
         if (d.logs) logs = { ...logs, ...d.logs };
         if (Array.isArray(d.bookmarks) && d.bookmarks.length) bookmarks = d.bookmarks;
+        if (d.userProfiles) { userProfiles = normalizeProfiles(d.userProfiles); populateProfileUI(); }
         importProductsMerge(d.products);
       } else if (d.name || d._vp) {
         importStructuredAmazonPayload(d, 'Aus Produkt-Datei (.json) geladen!');
@@ -2208,7 +2346,7 @@ function handleAnyJsonFile(ev) {
 async function copyFullSyncCode() {
   // Compact copy without bulky base64 photos so it fits cleanly in WhatsApp/Telegram!
   const slim = products.map(p => ({ ...p, photo: '' }));
-  const packet = 'VITALPLAN_SYNC_V8:' + JSON.stringify({ version: 8, products: slim });
+  const packet = 'VITALPLAN_SYNC_V8:' + JSON.stringify({ version: 8.5, products: slim, userProfiles });
   try {
     await navigator.clipboard.writeText(packet);
     showToast(`${slim.length} Produkte als Transfer-Code kopiert! Per WhatsApp ans Handy senden & dort einfügen.`);
@@ -2780,9 +2918,80 @@ function buildSmartPlanHTMLForPerson(person) {
     </div>`;
 }
 
+function openInfoBoard() {
+  switchView('aiplan');
+  const det = document.getElementById('infoBoardDetails');
+  if (det) det.open = true;
+  setTimeout(scrollToInfoBoard, 80);
+}
+
+function scrollToInfoBoard() {
+  const el = document.getElementById('infoBoardCard');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function scrollToRFEval() {
   const el = document.getElementById('rfEvaluationBox');
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function populateProfileUI() {
+  const setP = (pref, pr) => {
+    const a = document.getElementById(pref + '_age');
+    if (!a) return;
+    a.value = pr.age !== '' && pr.age !== null && pr.age !== undefined ? pr.age : '';
+    document.getElementById(pref + '_gender').value = pr.gender || 'männlich';
+    document.getElementById(pref + '_weight').value = pr.weight !== '' && pr.weight !== null && pr.weight !== undefined ? pr.weight : '';
+    document.getElementById(pref + '_diabetes').value = pr.diabetesType2 || 'nein';
+    document.getElementById(pref + '_meds').value = pr.medications || '';
+    document.getElementById(pref + '_conditions').value = pr.conditions || '';
+  };
+  setP('profC', userProfiles.christian);
+  setP('profE', userProfiles.elke);
+  updateProfileD3GoalBadges();
+}
+
+function calcWeightBasedD3Goal(weightKg) {
+  const w = parseFloat(weightKg);
+  if (!w || w < 25) return null;
+  // Common weight-based daily maintenance reference range (~50 to 70 IE/kg in Robert-Franz-oriented protocols)
+  const low = Math.round((w * 50) / 500) * 500;
+  const high = Math.round((w * 70) / 500) * 500;
+  return { low: Math.max(2000, low), high: Math.max(3000, high), mid: Math.round(((low + high) / 2) / 500) * 500 };
+}
+
+function updateProfileD3GoalBadges() {
+  ['christian', 'elke'].forEach(person => {
+    const el = document.getElementById('infoD3Goal-' + person);
+    if (!el) return;
+    const pr = userProfiles[person];
+    const goal = calcWeightBasedD3Goal(pr.weight);
+    el.textContent = goal
+      ? `D3-Richtwert: ca. ${formatNum(goal.low)}–${formatNum(goal.high)} I.E.`
+      : 'Gewicht für D3-Richtwert eintragen';
+  });
+}
+
+function saveProfilesFromUI(showMsg = false) {
+  const readP = (pref) => ({
+    age: document.getElementById(pref + '_age').value.trim(),
+    gender: document.getElementById(pref + '_gender').value,
+    weight: document.getElementById(pref + '_weight').value.trim(),
+    diabetesType2: document.getElementById(pref + '_diabetes').value,
+    medications: document.getElementById(pref + '_meds').value.trim(),
+    conditions: document.getElementById(pref + '_conditions').value.trim()
+  });
+  userProfiles = normalizeProfiles({
+    christian: readP('profC'),
+    elke: readP('profE')
+  });
+  saveAll();
+  updateProfileD3GoalBadges();
+  renderRobertFranzEvaluation();
+  if (showMsg) {
+    showToast('Infotafel gespeichert & Robert-Franz-Bewertung aktualisiert!');
+    setTimeout(scrollToRFEval, 150);
+  }
 }
 
 function getEffectiveDailyFactor(rec) {
@@ -2799,7 +3008,6 @@ function inspectProductQualityRF(p) {
   const warnings = [];
   let qualityPoints = 80;
 
-  // Check unwanted additives frequently criticized in natural supplement protocols
   const badAdditives = [
     { rx: /magnesiumstearat|magnesiumsalze\s*der\s*speisefettsäuren/, label: 'Magnesiumstearat / Trennmittel enthalten' },
     { rx: /titandioxid|e\s*171/, label: 'Titandioxid enthalten' },
@@ -2809,13 +3017,9 @@ function inspectProductQualityRF(p) {
     { rx: /magnesiumoxid\b/, label: 'Magnesiumoxid (geringere Bioverfügbarkeit als Citrat/Bisglycinat)' }
   ];
   badAdditives.forEach(b => {
-    if (b.rx.test(zut)) {
-      warnings.push(b.label);
-      qualityPoints -= 15;
-    }
+    if (b.rx.test(zut)) { warnings.push(b.label); qualityPoints -= 15; }
   });
 
-  // Positive quality markers
   if (/ohne\s*(?:zusätze|magnesiumstearat|trenn|farb|aromen)|100\s*%/.test(zut)) { positives.push('Reine Rezeptur ohne unnötige Zusätze'); qualityPoints += 8; }
   if (p.form === 'liquid' && /mct|kokos|öl|oel/.test(zut + ' ' + nameLow + ' ' + (p.liquidHint || '').toLowerCase())) {
     positives.push('Flüssig in Öl gelöst (sehr hohe Bioverfügbarkeit)'); qualityPoints += 8;
@@ -2826,7 +3030,6 @@ function inspectProductQualityRF(p) {
   if (/bisglycinat|citrat|malat|taurat/.test(zut + ' ' + nameLow)) { positives.push('Gut verwertbare organische Mineralform'); qualityPoints += 6; }
   if (/robert\s*franz/i.test((p.brand || '') + ' ' + (p.manufacturer || ''))) { positives.push('Original Robert-Franz-Rezeptur'); qualityPoints += 5; }
 
-  // Amazon rating check
   const ratNum = parseFloat(String(p.rating || '').replace(',', '.'));
   if (!isNaN(ratNum) && ratNum > 0) {
     if (ratNum >= 4.5) { positives.push(`Starke Kundenbewertung (⭐ ${p.rating})`); qualityPoints += 4; }
@@ -2847,6 +3050,14 @@ function inspectProductQualityRF(p) {
 
 function evaluatePersonRF(person) {
   const list = getActiveProductsFor(person);
+  const prof = userProfiles[person] || DEFAULT_PROFILES[person];
+  const age = parseInt(prof.age, 10) || 0;
+  const weight = parseFloat(prof.weight) || 0;
+  const gender = (prof.gender || '').toLowerCase();
+  const hasDiabetes = prof.diabetesType2 === 'ja' || prof.diabetesType2 === 'praediabetes';
+  const medsLow = (prof.medications || '').toLowerCase();
+  const condLow = (prof.conditions || '').toLowerCase();
+
   const hasMatch = (arr, rx) => arr.filter(p => rx.test(p.name) || (p.ingredients || []).some(i => rx.test(i.name)));
 
   const d3Prods = hasMatch(list, /vitamin\s*d3?|cholecalciferol|\bd3\b/i);
@@ -2858,8 +3069,12 @@ function evaluatePersonRF(person) {
   const q10Prods = hasMatch(list, /q10|ubiquinol|ubiquinon/i);
   const omegaProds = hasMatch(list, /omega-?3|\bepa\b|\bdha\b/i);
   const garlicProds = hasMatch(list, /knoblauch/i);
+  const b12Prods = hasMatch(list, /b12|cobalamin|b-komplex/i);
+  const zinkProds = hasMatch(list, /zink/i);
+  const nattoProds = hasMatch(list, /nattokinase/i);
+  const selenProds = hasMatch(list, /selen/i);
+  const jodProds = hasMatch(list, /\bjod\b|kaliumjodid/i);
 
-  // Sum daily D3 IE, K2 µg, Magnesium mg, Vitamin C mg, OPC mg
   const sumNutrient = (rx, targetField = 'amount') => {
     let total = 0;
     list.forEach(p => {
@@ -2880,7 +3095,6 @@ function evaluatePersonRF(person) {
     return Math.round(total);
   };
 
-  // Approximate D3 IE based on person's actual drops/capsules if product is D3+K2 liquid with per-drop IE or product ieAmount
   let d3IE = sumNutrient(/vitamin\s*d3?|d3/i, 'ie');
   if (!d3IE && d3Prods.length) {
     d3Prods.forEach(p => {
@@ -2894,31 +3108,45 @@ function evaluatePersonRF(person) {
   const vitCMg = sumNutrient(/vitamin\s*c|acerola|ascorbin/i);
   const opcMg = sumNutrient(/\bopc\b/i);
 
-  // Score calculation (0..100)
   let score = 0;
   const pillars = [];
   const strengths = [];
   const critiques = [];
+  const medicalAlerts = [];
   const optimizations = [];
 
-  // 1. D3 (22 pts)
+  // 1. Weight-aware Vitamin D3 evaluation (22 pts)
+  const d3Goal = calcWeightBasedD3Goal(weight);
+  const d3Threshold = d3Goal ? d3Goal.low : 3000;
   if (d3Prods.length) {
     const rec = getPersonIntake(d3Prods[0], person);
-    if (d3IE >= 3000) {
+    if (d3IE >= d3Threshold) {
       score += 22;
       pillars.push({ label: `D3 (${formatNum(d3IE)} I.E.)`, status: 'ok' });
-      strengths.push(`Vitamin D3 ist mit ca. ${formatNum(d3IE)} I.E./Tag als Erhaltungsdosis stark aufgestellt.`);
+      strengths.push(d3Goal
+        ? `Vitamin D3 (${formatNum(d3IE)} I.E./Tag) passt sehr gut zum Körpergewicht (${weight} kg · Richtbereich ca. ${formatNum(d3Goal.low)}–${formatNum(d3Goal.high)} I.E.).`
+        : `Vitamin D3 ist mit ca. ${formatNum(d3IE)} I.E./Tag als Erhaltungsdosis stark aufgestellt.`);
     } else {
       score += 14;
       pillars.push({ label: `D3 (${d3IE ? formatNum(d3IE) + ' I.E.' : 'aktiv'})`, status: 'warn' });
-      critiques.push(`Vitamin D3 liegt im Tagesschnitt eher niedrig (${d3IE ? formatNum(d3IE) + ' I.E.' : 'Menge prüfen'}). Robert Franz setzt bei Erwachsenen meist auf konstante tägliche Versorgung.`);
+      critiques.push(d3Goal
+        ? `Bei ${weight} kg Körpergewicht liegt der gewichtsbezogene D3-Orientierungsbereich bei ca. ${formatNum(d3Goal.low)}–${formatNum(d3Goal.high)} I.E./Tag – aktuell sind ${formatNum(d3IE)} I.E. hinterlegt.`
+        : `Vitamin D3 liegt im Tagesschnitt eher niedrig (${d3IE ? formatNum(d3IE) + ' I.E.' : 'Menge prüfen'}).`);
+      if (d3Goal && d3Prods[0].form === 'liquid') {
+        optimizations.push({
+          type: 'timing',
+          title: `⚖️ D3-Tropfenzahl ans Gewicht (${weight} kg) anpassen`,
+          text: `Bei ${weight} kg entspricht der Erhaltungs-Richtwert ca. ${formatNum(d3Goal.low)}–${formatNum(d3Goal.high)} I.E./Tag. Ihr könnt die Tropfenzahl bei "${d3Prods[0].name}" direkt in der Einnahmemenge feinjustieren (z. B. nach Blutwert 25-OH-Vitamin-D).`,
+          action: `<button class="btn btn-amber btn-sm" style="margin-top:5px;" onclick="editProduct('${d3Prods[0].id}', true)">Tropfenmenge prüfen</button>`
+        });
+      }
     }
     if (rec.freq === 'weekly') {
       score -= 4;
       optimizations.push({
         type: 'timing',
         title: `D3 lieber täglich statt 1×/Woche (${personLabel(person)})`,
-        text: `"${d3Prods[0].name}" steht aktuell auf 1× pro Woche. Nach Robert Franz hält eine gleichmäßige tägliche Tropfengabe zum Frühstück den Vitamin-D-Spiegel deutlich stabiler.`,
+        text: `"${d3Prods[0].name}" steht aktuell auf 1× pro Woche. Eine gleichmäßige tägliche Gabe zum Frühstück hält den Vitamin-D-Spiegel nach Robert Franz deutlich stabiler.`,
         action: `<button class="btn btn-amber btn-sm" style="margin-top:5px;" onclick="editProduct('${d3Prods[0].id}', true)">Rhythmus anpassen</button>`
       });
     }
@@ -2933,7 +3161,7 @@ function evaluatePersonRF(person) {
     pillars.push({ label: `K2${k2Ug ? ' (' + formatNum(k2Ug) + ' µg)' : ''}`, status: 'ok' });
   } else if (d3Prods.length) {
     pillars.push({ label: 'K2 fehlt!', status: 'miss' });
-    critiques.push('Zu Vitamin D3 fehlt Vitamin K2 (MK-7) – nach Robert Franz gehört K2 zwingend zu D3, damit Calcium in Knochen und nicht in Gefäße wandert.');
+    critiques.push('Zu Vitamin D3 fehlt Vitamin K2 (MK-7) – nach Robert Franz gehört K2 zu D3, um Calcium gezielt einzubauen.');
   } else {
     pillars.push({ label: 'K2 fehlt', status: 'miss' });
   }
@@ -2945,17 +3173,17 @@ function evaluatePersonRF(person) {
     strengths.push('Magnesium ist als essenzieller D3-Co-Faktor und für Muskeln/Nerven abgedeckt.');
   } else {
     pillars.push({ label: 'Magnesium fehlt', status: 'miss' });
-    critiques.push('Magnesium fehlt im Plan – ohne Magnesium kann Vitamin D3 im Körper nicht richtig aktiviert werden.');
+    critiques.push('Magnesium fehlt im Plan – ohne Magnesium kann Vitamin D3 nicht optimal aktiviert werden.');
   }
 
   // 4. OPC (18 pts)
   if (opcProds.length) {
     score += 18;
     pillars.push({ label: `OPC${opcMg ? ' (' + formatNum(opcMg) + ' mg)' : ''}`, status: 'ok' });
-    strengths.push('OPC (Traubenkernextrakt) ist dabei – das zentrale Robert-Franz-Präparat für Gefäße und Mikrozirkulation.');
+    strengths.push('OPC (Traubenkernextrakt) ist dabei – zentraler Robert-Franz-Baustein für Gefäße & Mikrozirkulation.');
   } else {
     pillars.push({ label: 'OPC fehlt', status: 'miss' });
-    critiques.push('OPC Traubenkernextrakt ist aktuell nicht aktiv – bei Robert Franz eine der wichtigsten Basissäulen.');
+    critiques.push('OPC Traubenkernextrakt ist nicht aktiv – bei Robert Franz eine der wichtigsten Basissäulen.');
   }
 
   // 5. Vitamin C (12 pts)
@@ -2967,14 +3195,14 @@ function evaluatePersonRF(person) {
     } else {
       score += 8;
       pillars.push({ label: `Vit. C (${vitCMg ? formatNum(vitCMg) + ' mg' : 'niedrig'})`, status: 'warn' });
-      critiques.push(`Vitamin C ist aktuell nur gering dosiert (${vitCMg ? formatNum(vitCMg) + ' mg' : 'wenig'} über Kombiprodukt). Robert Franz kombiniert OPC und MSM gern mit spürbar Vitamin C (z. B. Acerola oder etwas Zitronen-/Orangensaft zum MSM-Pulver).`);
+      critiques.push(`Vitamin C liegt aktuell eher niedrig (${vitCMg ? formatNum(vitCMg) + ' mg' : 'wenig'}). Robert Franz kombiniert OPC und MSM gern mit deutlich mehr Vitamin C.`);
     }
   } else {
     pillars.push({ label: 'Vit. C fehlt', status: 'miss' });
-    critiques.push('Vitamin C fehlt – es ist der direkte Wirkungsverstärker für OPC und MSM.');
+    critiques.push('Vitamin C fehlt – direkter Wirkungsverstärker für OPC und MSM.');
   }
 
-  // Bonus points for MSM / Q10 / Omega-3 / Schwarzer Knoblauch (max 12 pts)
+  // Bonus points
   const bonusItems = [
     msmProds.length ? 'MSM' : '',
     q10Prods.length ? 'Q10' : '',
@@ -2982,8 +3210,147 @@ function evaluatePersonRF(person) {
     garlicProds.length ? 'Schwarzer Knoblauch' : ''
   ].filter(Boolean);
   score += Math.min(12, bonusItems.length * 4);
-  if (bonusItems.length) {
-    strengths.push(`Sinnvolle Zusatzbausteine aktiv: ${bonusItems.join(', ')}.`);
+  if (bonusItems.length) strengths.push(`Sinnvolle Zusatzbausteine aktiv: ${bonusItems.join(', ')}.`);
+
+  // ============================================================
+  // PERSONAL INFOTAFEL LOGIC (AGE, SEX, WEIGHT, DIABETES, MEDS, CONDITIONS)
+  // ============================================================
+
+  // Age & Gender insights
+  if (age >= 50) {
+    if (q10Prods.length) {
+      strengths.push(`Altersgerecht (${age} J.): Q10 unterstützt die ab 50 sinkende körpereigene Zellenergie.`);
+    } else {
+      critiques.push(`Mit ${age} Jahren lässt die körpereigene Q10-Produktion nach – Robert Franz legt ab 50+ großen Wert auf Q10 Ubiquinol.`);
+    }
+    if (gender === 'weiblich' && d3Prods.length && k2Prods.length && magProds.length) {
+      strengths.push(`Für Frauen ab ${age}: D3 + K2 + Magnesium bilden ein starkes Fundament für die Knochendichte.`);
+    }
+  }
+
+  // Diabetes Typ 2 / Prädiabetes logic
+  if (hasDiabetes) {
+    const diabLabel = prof.diabetesType2 === 'praediabetes' ? 'Prädiabetes' : 'Diabetes Typ 2';
+    const dGood = [];
+    const dTips = [];
+    if (magProds.length) dGood.push('Magnesium (wichtig bei erhöhter Ausscheidung & Insulinsensitivität)');
+    else dTips.push('Magnesium fehlt – bei Diabetes Typ 2 oft erhöhter Bedarf');
+    if (opcProds.length) dGood.push('OPC (Gefäß- & Mikrozirkulationsschutz)');
+    else dTips.push('OPC wäre bei Diabetes Typ 2 laut Robert Franz besonders wertvoll für feine Blutgefäße');
+    if (d3Prods.length) dGood.push('Vitamin D3');
+    if (omegaProds.length) dGood.push('Omega-3');
+
+    optimizations.push({
+      type: 'synergy',
+      title: `🩸 Infotafel (${diabLabel} – ${personLabel(person)}): Gezielter Einsatz`,
+      text: `${dGood.length ? 'Bereits passend aktiv: ' + dGood.join(', ') + '. ' : ''}${dTips.length ? 'Lücke: ' + dTips.join('; ') + '. ' : ''}Wichtig bei ${diabLabel}: Keine gezuckerten Säfte als Einnahme-Träger (MSM-Pulver lieber in Wasser + Spritzer Zitrone statt Orangensaft), und bei Blutzuckermedikamenten regelmäßig Werte im Blick behalten.`
+    });
+    // Check if any product has notable sugar in nutrition
+    list.forEach(p => {
+      const sug = (p.nutritionObj && p.nutritionObj.sugar) || '';
+      const sugVal = parseFloat(String(sug).replace(',', '.'));
+      if (sugVal >= 2) {
+        medicalAlerts.push(`<strong>Zuckergehalt bei ${diabLabel}:</strong> "${esc(p.name)}" enthält ${esc(sug)} Zucker – ggf. zuckerfreie Alternative wählen.`);
+      }
+    });
+  }
+
+  // Medications interaction & nutrient-depleter analysis
+  if (medsLow) {
+    // 1. Vitamin-K-Antagonists (Marcumar / Warfarin / Phenprocoumon)
+    if (/marcumar|falithrom|phenprocoumon|warfarin/i.test(medsLow)) {
+      if (k2Prods.length) {
+        score -= 10;
+        medicalAlerts.push(`<strong>⚠️ Wichtige Wechselwirkung (Marcumar/Vitamin-K-Antagonist):</strong> "${esc(k2Prods[0].name)}" enthält <strong>Vitamin K2</strong>, das die Wirkung von Marcumar/Phenprocoumon direkt herabsetzen kann! Einnahme und INR-Wert unbedingt ärztlich abstimmen.`);
+      }
+    }
+    // 2. General Blood Thinners (Eliquis, Xarelto, ASS, Aspirin, Clopidogrel, Lixiana, Pradaxa)
+    if (/marcumar|falithrom|warfarin|eliquis|apixaban|xarelto|rivaroxaban|lixiana|pradaxa|ass\b|aspirin|clopidogrel|blutverdünner|gerinnungshemmer/i.test(medsLow)) {
+      const thinningSupps = [...opcProds, ...omegaProds, ...garlicProds, ...nattoProds].map(p => p.name);
+      if (thinningSupps.length) {
+        medicalAlerts.push(`<strong>🩸 Hinweis zu Blutverdünnern (${personLabel(person)}):</strong> Eure Produkte <em>${esc(thinningSupps.join(', '))}</em> können die Fließeigenschaft des Blutes zusätzlich beeinflussen (besonders Nattokinase, OPC, Schwarzer Knoblauch und hochdosiertes Omega-3). Kombination und Dosierung ärztlich abklären.`);
+      }
+    }
+    // 3. Metformin -> Vitamin B12 depleter
+    if (/metformin/i.test(medsLow)) {
+      if (!b12Prods.length) {
+        critiques.push('Medikament Metformin ist ein bekannter Vitamin-B12-Räuber – aktuell ist kein Vitamin B12 im Plan aktiv.');
+        optimizations.push({
+          type: 'partner',
+          title: `💊 Metformin-Hinweis (${personLabel(person)}): Vitamin B12 im Blick behalten`,
+          text: 'Dauerhafte Metformin-Einnahme senkt häufig die Vitamin-B12-Aufnahme im Darm. Ein gelegentlicher B12-Check (Holo-TC) und bei Bedarf Methylcobalamin-Tropfen passen gut zur Robert-Franz-Logik.'
+        });
+      } else {
+        strengths.push('Stark: Zu Metformin ist bereits Vitamin B12 im Plan berücksichtigt.');
+      }
+    }
+    // 4. Statins -> Q10 depleter!
+    if (/statin|atorvastatin|simvastatin|rosuvastatin|pravastatin|fluvastatin|cholesterin/i.test(medsLow)) {
+      if (!q10Prods.length) {
+        score -= 6;
+        critiques.push('Statine hemmen die körpereigene Q10-Bildung – Q10 Ubiquinol fehlt aktuell im Plan!');
+        const partnerQ10 = products.find(p => p.active && /q10|ubiquinol/i.test(p.name));
+        optimizations.push({
+          type: 'conflict',
+          title: `⚡ Statin-Nährstoffräuber (${personLabel(person)}): Coenzym Q10 ergänzen`,
+          text: partnerQ10
+            ? `Statine blockieren denselben Stoffwechselweg wie körpereigenes Q10. Ihr habt "${partnerQ10.name}" bereits im Haus – nach Robert Franz bei Statin-Einnahme ein extrem wichtiger Begleiter!`
+            : 'Statine reduzieren die körpereigene Q10-Synthese deutlich (häufige Ursache für Muskelmüdigkeit). Q10 Ubiquinol morgens zum Frühstück ist hier nach Robert Franz besonders relevant.',
+          action: partnerQ10 ? `<button class="btn btn-amber btn-sm" style="margin-top:5px;" onclick="editProduct('${partnerQ10.id}', true)">Vorhandenes Q10 aktivieren</button>` : ''
+        });
+      } else {
+        strengths.push('Sehr gut: Bei Statin-Einnahme ist Q10 Ubiquinol bereits fest im Plan.');
+      }
+    }
+    // 5. L-Thyroxin -> strict gap to minerals!
+    if (/thyroxin|euthyrox|levothyroxin|l-?thyrox/i.test(medsLow)) {
+      medicalAlerts.push(`<strong>🦋 Einnahme-Abstand zu L-Thyroxin (${personLabel(person)}):</strong> L-Thyroxin immer nüchtern nur mit Wasser (mind. 30–60 Min. vor dem Frühstück) einnehmen und mindestens <strong>2–4 Stunden Abstand</strong> zu Magnesium, Calcium, Eisen oder Zink halten, damit die Aufnahme nicht blockiert wird.`);
+    }
+    // 6. PPI / Magenschutz -> B12, Magnesium, Eisen depleter
+    if (/pantoprazol|omeprazol|esomeprazol|lansoprazol|magenschutz|\bppi\b/i.test(medsLow)) {
+      medicalAlerts.push(`<strong>🔥 Magenschutz/PPI (${personLabel(person)}):</strong> Säureblocker erschweren oft die Aufnahme von Magnesium, Vitamin B12, Eisen und Calcium. Organische/flüssige Formen (z. B. Tropfen, Citrat/Bisglycinat) werden deutlich besser verwertet.`);
+    }
+    // 7. Blood pressure / Diuretics
+    if (/ramipril|candesartan|valsartan|losartan|amlodipin|bisoprolol|metoprolol|hct|hydrochlorothiazid|torasemid|furosemid|blutdruck/i.test(medsLow)) {
+      if (/hct|hydrochlorothiazid|torasemid|furosemid|diuretik/i.test(medsLow)) {
+        optimizations.push({
+          type: 'synergy',
+          title: `💧 Wassertabletten/Diuretika (${personLabel(person)}): Mineralstoffe beachten`,
+          text: 'Entwässernde Medikamente schwemmen vermehrt Magnesium und Kalium aus – die regelmäßige Magnesium-Einnahme (ggf. aufgeteilt) ist daher besonders sinnvoll.'
+        });
+      }
+    }
+  }
+
+  // Additional conditions analysis
+  if (condLow) {
+    if (/niere|niereninsuff|renal/i.test(condLow)) {
+      medicalAlerts.push(`<strong>⚠️ Hinweis bei Nierenerkrankung (${personLabel(person)}):</strong> Bei eingeschränkter Nierenfunktion sollten insbesondere Magnesium, Kalium, hochdosiertes Vitamin D3 und Vitamin C nur nach ärztlicher Rücksprache und Laborwerten dosiert werden.`);
+    }
+    if (/hashimoto|schilddrüse/i.test(condLow)) {
+      if (jodProds.length) {
+        medicalAlerts.push(`<strong>🦋 Schilddrüse/Hashimoto (${personLabel(person)}):</strong> "${esc(jodProds[0].name)}" enthält Jod – bei Hashimoto bitte ärztlich prüfen, ob Jod vertragen wird.`);
+      }
+      if (!selenProds.length) {
+        optimizations.push({
+          type: 'synergy',
+          title: `🦋 Schilddrüse/Hashimoto (${personLabel(person)}): Fokus D3 & Selen`,
+          text: 'Bei Schilddrüsenthemen spielt neben gutem Vitamin-D3-Spiegel oft auch Selen (zeitlich getrennt von Vitamin C bei Natriumselenit) eine Rolle.'
+        });
+      }
+    }
+    if (/arthrose|gelenk|rheuma|entzündung|schmerz|rücken|knie/i.test(condLow)) {
+      const jointSupps = [...msmProds, ...omegaProds, ...opcProds].map(p => p.name);
+      if (jointSupps.length) {
+        strengths.push(`Passend bei Gelenk-/Entzündungsthemen: ${jointSupps.join(', ')} sind bereits aktiv.`);
+      }
+    }
+    if (/bluthochdruck|hypertonie|herz|gefäß|kardio/i.test(condLow)) {
+      const heartSupps = [...q10Prods, ...magProds, ...opcProds, ...omegaProds, ...garlicProds].map(p => p.name);
+      if (heartSupps.length) {
+        strengths.push(`Herz-/Gefäß-Schwerpunkt gut abgedeckt mit: ${heartSupps.join(', ')}.`);
+      }
+    }
   }
 
   // --- EXISTING-PRODUCTS OPTIMIZATIONS (NO NEW PURCHASES NEEDED!) ---
@@ -2998,12 +3365,12 @@ function evaluatePersonRF(person) {
       type: 'timing',
       autoFix: { prodId: p.id, person, newSlot: 'morning' },
       title: `☀️ "${p.name}" auf Morgens legen (${personLabel(person)})`,
-      text: 'Aktivierende Vitalstoffe (D3, Q10, MSM, B-Vitamine) gehören nach Robert Franz an den Morgen zum Frühstück, damit sie Energie für den Tag liefern und abends nicht den Schlaf stören.',
+      text: 'Aktivierende Vitalstoffe (D3, Q10, MSM, B-Vitamine) gehören nach Robert Franz an den Morgen zum Frühstück, damit sie Energie liefern und abends nicht den Schlaf stören.',
       action: `<button class="btn btn-amber btn-sm" style="margin-top:5px;" onclick="movePersonProductSlot('${p.id}','${person}','morning')">Jetzt auf Morgens umstellen</button>`
     });
   });
 
-  // B. Magnesium in the morning only -> suggest Evening or Split
+  // B. Magnesium timing / split
   magProds.forEach(p => {
     const rec = getPersonIntake(p, person);
     if (rec.morning > 0 && rec.evening === 0) {
@@ -3012,20 +3379,20 @@ function evaluatePersonRF(person) {
         type: 'timing',
         autoFix: { prodId: p.id, person, newSlot: 'evening' },
         title: `🌙 "${p.name}" lieber abends (oder aufteilen)`,
-        text: 'Magnesium wirkt beruhigend auf Muskeln und Nerven und passt abends optimal. Bei 2+ Kapseln kann alternativ 1 morgens (direkt zu D3) und 1 abends genommen werden.',
+        text: 'Magnesium wirkt beruhigend auf Muskeln und Nerven und passt abends optimal (besonders falls morgens L-Thyroxin genommen wird!).',
         action: `<button class="btn btn-primary btn-sm" style="margin-top:5px;" onclick="movePersonProductSlot('${p.id}','${person}','evening')">Auf Abends umstellen</button>`
       });
-    } else if (rec.evening >= 2 && rec.morning === 0 && d3Prods.length) {
+    } else if (rec.evening >= 2 && rec.morning === 0 && d3Prods.length && !/thyroxin|euthyrox/i.test(medsLow)) {
       optimizations.push({
         type: 'synergy',
         title: `⚖️ Optionaler Profi-Tipp bei "${p.name}": Aufteilen`,
-        text: `Aktuell nimmt ${personLabel(person)} abends ${formatIntakeAmountLabel(rec.evening, rec.unit)} auf einmal. Noch gleichmäßiger wird Magnesium aufgenommen, wenn 1 Teil morgens (als Co-Faktor direkt zu D3) und der Rest abends genommen wird.`,
+        text: `Aktuell nimmt ${personLabel(person)} abends ${formatIntakeAmountLabel(rec.evening, rec.unit)} auf einmal. Noch gleichmäßiger wird Magnesium aufgenommen, wenn 1 Teil morgens (als D3-Co-Faktor) und der Rest abends genommen wird.`,
         action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="splitPersonDoseMorningEvening('${p.id}','${person}')">Morgens &amp; Abends aufteilen</button>`
       });
     }
   });
 
-  // C. Conflicts: Zink & Eisen or Calcium & Magnesium in same slot
+  // C. Slot conflicts
   const checkSlotConflict = (slotArr, label, moveTarget) => {
     const z = hasMatch(slotArr, /zink/i);
     const fe = hasMatch(slotArr, /eisen|ferro/i);
@@ -3038,7 +3405,7 @@ function evaluatePersonRF(person) {
         autoFix: { prodId: z[0].id, person, newSlot: moveTarget },
         title: `⚠️ Aufnahme-Konflikt (${label}): Zink &amp; Eisen trennen`,
         text: `"${z[0].name}" und "${fe[0].name}" blockieren sich gleichzeitig im Darm. Eins morgens, eins abends!`,
-        action: `<button class="btn btn-danger btn-sm" style="margin-top:5px;" onclick="movePersonProductSlot('${z[0].id}','${person}','${moveTarget}')">${esc(z[0].name)} auf ${moveTarget === 'morning' ? 'Morgens' : 'Abends'} schieben</button>`
+        action: `<button class="btn btn-danger btn-sm" style="margin-top:5px;" onclick="movePersonProductSlot('${z[0].id}','${person}','${moveTarget}')">${esc(z[0].name)} verschieben</button>`
       });
     }
     if (ca.length && (mg.length || fe.length)) {
@@ -3047,7 +3414,7 @@ function evaluatePersonRF(person) {
         type: 'conflict',
         autoFix: { prodId: ca[0].id, person, newSlot: moveTarget },
         title: `⚠️ Mineralstoff-Konkurrenz (${label}): Calcium trennen`,
-        text: `Calcium konkurriert mit Magnesium/Eisen – zeitlich versetzt einnehmen.`,
+        text: 'Calcium konkurriert mit Magnesium/Eisen – zeitlich versetzt einnehmen.',
         action: `<button class="btn btn-amber btn-sm" style="margin-top:5px;" onclick="movePersonProductSlot('${ca[0].id}','${person}','${moveTarget}')">${esc(ca[0].name)} verschieben</button>`
       });
     }
@@ -3055,12 +3422,12 @@ function evaluatePersonRF(person) {
   checkSlotConflict(morningList, 'Morgens', 'evening');
   checkSlotConflict(eveningList, 'Abends', 'morning');
 
-  // D. Concrete synergy optimization with ALREADY EXISTING products
+  // D. Concrete synergies with existing products (diabetes-aware for MSM!)
   if (opcProds.length) {
     optimizations.push({
       type: 'synergy',
       title: `🍇 Vorhandenes OPC optimal timen (30-Min.-Regel)`,
-      text: `"${opcProds[0].name}" morgens ca. 30 Minuten VOR dem Frühstück mit einem großen Glas stillem Wasser einnehmen (oder erst nach milchfreiem Frühstück), damit Milcheiweiß (Kasein) das OPC nicht bindet.`
+      text: `"${opcProds[0].name}" morgens ca. 30 Minuten VOR dem Frühstück mit einem großen Glas stillem Wasser einnehmen, damit Milcheiweiß (Kasein) das OPC nicht bindet.`
     });
   }
   if (d3Prods.length && (q10Prods.length || omegaProds.length)) {
@@ -3068,80 +3435,76 @@ function evaluatePersonRF(person) {
     optimizations.push({
       type: 'synergy',
       title: `🥑 Fettlösliche Produkte gezielt bündeln`,
-      text: `${partners.join(' + ')} sind fettlöslich. Wenn sie direkt zusammen zur fettreichsten Mahlzeit genommen werden (Öl-Tropfen / Omega-3-Öl als Träger), steigt die Aufnahme im Körper deutlich.`
+      text: `${partners.join(' + ')} sind fettlöslich. Direkt zusammen zur fettreichsten Mahlzeit (mit Öl-Tropfen / Omega-3-Öl als Träger) steigt die Aufnahme deutlich.`
     });
   }
   if (msmProds.length) {
     optimizations.push({
       type: 'synergy',
       title: `🥄 MSM-Pulver mit Vitamin C boosten`,
-      text: `"${msmProds[0].name}" (Fülllöffel) idealerweise morgens in ein Glas Wasser mit einem Schuss frischem Zitronen- oder Orangensaft rühren – Vitamin C verstärkt die Schwefel-Verwertung nach Robert Franz.`
+      text: hasDiabetes
+        ? `"${msmProds[0].name}" (Fülllöffel) morgens in ein Glas stilles Wasser mit einem Spritzer reinem Zitronensaft (zuckerfrei wegen Diabetes-Hinweis!) einrühren – so verstärkt Vitamin C die Schwefel-Aufnahme ohne Blutzuckerspitze.`
+        : `"${msmProds[0].name}" (Fülllöffel) idealerweise morgens in ein Glas Wasser mit einem Schuss frischem Zitronen- oder Orangensaft rühren – Vitamin C verstärkt die Schwefel-Verwertung nach Robert Franz.`
     });
   }
 
-  // E. Check ALREADY IN HOUSE products (partner's active items OR deactivated archive items)
+  // E. Already-in-house products (Partner & Archive)
   const otherPerson = person === 'christian' ? 'elke' : 'christian';
   const partnerOnly = products.filter(p => p.active && isForPerson(p, otherPerson) && !isForPerson(p, person));
   partnerOnly.forEach(p => {
-    const isOmega = /omega-?3|\bepa\b|\bdha\b/i.test(p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' '));
-    const isQ10 = /q10|ubiquinol/i.test(p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' '));
-    const isGarlic = /knoblauch/i.test(p.name);
-    const isOpc = /\bopc\b|traubenkern/i.test(p.name);
-    const isMag = /magnesium/i.test(p.name);
-    const isVitC = /vitamin\s*c|acerola/i.test(p.name);
-    if (isOmega && !omegaProds.length) {
+    const pTxt = p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ');
+    if (/omega-?3|\bepa\b|\bdha\b/i.test(pTxt) && !omegaProds.length) {
       optimizations.push({
         type: 'partner',
         title: `🏠 Bereits im Haus (${personLabel(otherPerson)}): ${p.name}`,
-        text: `Ihr habt "${p.name}" bereits im Bestand, aber aktuell nur für ${personLabel(otherPerson)} aktiviert. Omega-3 ist laut Robert Franz eine starke Ergänzung für Herz, Gehirn und Entzündungsbalance – kann bei Bedarf direkt für ${personLabel(person)} mit aktiviert werden.`,
+        text: `"${p.name}" ist bereits im Bestand, aber aktuell nur für ${personLabel(otherPerson)} aktiviert. Omega-3 ist laut Robert Franz eine starke Ergänzung für Herz, Gehirn und Entzündungsbalance.`,
         action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="editProduct('${p.id}', true)">Für ${personLabel(person)} prüfen</button>`
       });
-    } else if (isQ10 && !q10Prods.length) {
+    } else if (/q10|ubiquinol/i.test(pTxt) && !q10Prods.length) {
       optimizations.push({
         type: 'partner',
         title: `🏠 Bereits im Haus (${personLabel(otherPerson)}): ${p.name}`,
-        text: `"${p.name}" steht bereits im Schrank (aktuell nur für ${personLabel(otherPerson)}). Ab 50+ empfiehlt Robert Franz Q10 oft beiden Partnern morgens für Zell- und Herzenergie.`,
+        text: `"${p.name}" steht bereits im Schrank (aktuell nur für ${personLabel(otherPerson)}). ${age >= 50 ? `Mit ${age} Jahren` : 'Ab 50+'} empfiehlt Robert Franz Q10 oft beiden Partnern morgens für Zell- und Herzenergie.`,
         action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="editProduct('${p.id}', true)">Für ${personLabel(person)} prüfen</button>`
       });
-    } else if ((isOpc && !opcProds.length) || (isMag && !magProds.length) || (isVitC && !vitCProds.length) || (isGarlic && !garlicProds.length)) {
+    } else if ((/\bopc\b|traubenkern/i.test(pTxt) && !opcProds.length) || (/magnesium/i.test(pTxt) && !magProds.length) || (/vitamin\s*c|acerola/i.test(pTxt) && !vitCProds.length)) {
       optimizations.push({
         type: 'partner',
         title: `🏠 Im gemeinsamen Bestand vorhanden: ${p.name}`,
-        text: `Ist bei ${personLabel(otherPerson)} bereits aktiv und könnte ohne Neukauf auch bei ${personLabel(person)} sinnvoll ergänzt werden.`,
+        text: `Ist bei ${personLabel(otherPerson)} bereits aktiv und könnte ohne Neukauf auch bei ${personLabel(person)} ergänzt werden.`,
         action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="editProduct('${p.id}', true)">Einnahmemenge öffnen</button>`
       });
     }
   });
 
-  // Check archived (deactivated) products that fill a missing RF pillar
   const archived = products.filter(p => !p.active);
   archived.forEach(p => {
     const txt = (p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ')).toLowerCase();
     if ((!vitCProds.length && /vitamin\s*c|acerola|ascorbin/.test(txt)) ||
         (!magProds.length && /magnesium/.test(txt)) ||
         (!opcProds.length && /\bopc\b|traubenkern/.test(txt)) ||
-        (!k2Prods.length && /k2|mk-?7/.test(txt))) {
+        (!k2Prods.length && /k2|mk-?7/.test(txt)) ||
+        (/metformin/i.test(medsLow) && !b12Prods.length && /b12|cobalamin/.test(txt))) {
       optimizations.push({
         type: 'partner',
         title: `📦 Im Archiv gefunden: "${p.name}"`,
-        text: `Dieses Präparat ist bei euch deaktiviert im Archiv, würde aber eine offene Robert-Franz-Lücke bei ${personLabel(person)} schließen.`,
+        text: `Dieses Präparat ist deaktiviert im Archiv, würde aber eine offene Lücke bei ${personLabel(person)} schließen.`,
         action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="editProduct('${p.id}', true)">Ansehen / Reaktivieren</button>`
       });
     }
   });
 
-  // Quality audit per product
   const prodAudits = list.map(p => ({ prod: p, q: inspectProductQualityRF(p) }));
   const badQualCount = prodAudits.filter(x => x.q.warnings.length > 0).length;
   score = Math.max(15, Math.min(100, score - badQualCount * 4));
 
   const verdict = score >= 85
-    ? 'Sehr starkes Robert-Franz-Fundament – nur noch Feinschliff beim Timing!'
+    ? 'Sehr starkes Robert-Franz-Fundament – abgestimmt auf dein Profil!'
     : (score >= 68
       ? 'Gute Basis – mit ein paar gezielten Anpassungen holt ihr deutlich mehr aus euren Produkten heraus.'
-      : 'Noch wichtige Grundbausteine oder Timing-Punkte offen – siehe konkrete Empfehlungen unten.');
+      : 'Wichtige Grundbausteine, Timing- oder Profil-Hinweise offen – siehe Empfehlungen unten.');
 
-  return { person, score, verdict, pillars, strengths, critiques, optimizations, prodAudits };
+  return { person, prof, score, verdict, pillars, strengths, critiques, medicalAlerts, optimizations, prodAudits };
 }
 
 function splitPersonDoseMorningEvening(prodId, person) {
@@ -3172,13 +3535,9 @@ function applyAllAutoTimingFixesRF() {
         if (p) {
           const rec = getPersonIntake(p, person);
           if (opt.autoFix.newSlot === 'morning' && rec.evening > 0) {
-            rec.morning = (rec.morning || 0) + rec.evening;
-            rec.evening = 0;
-            fixed++;
+            rec.morning = (rec.morning || 0) + rec.evening; rec.evening = 0; fixed++;
           } else if (opt.autoFix.newSlot === 'evening' && rec.morning > 0) {
-            rec.evening = (rec.evening || 0) + rec.morning;
-            rec.morning = 0;
-            fixed++;
+            rec.evening = (rec.evening || 0) + rec.morning; rec.morning = 0; fixed++;
           }
           const idx = products.findIndex(x => x.id === p.id);
           products[idx] = normalizeProduct(p);
@@ -3187,13 +3546,23 @@ function applyAllAutoTimingFixesRF() {
     });
   });
   if (fixed > 0) {
-    saveAll();
-    generateSmartAIPlan(true);
-    renderToday();
+    saveAll(); generateSmartAIPlan(true); renderToday();
     showToast(`${fixed} Timing-Optimierung(en) nach Robert Franz angewendet!`);
   } else {
     showToast('Euer Timing (Morgens/Abends) ist bereits optimal eingestellt!');
   }
+}
+
+function formatProfileBadgesHTML(prof) {
+  const b = [];
+  if (prof.age) b.push(`<span class="chip">${esc(prof.age)} J.</span>`);
+  if (prof.gender) b.push(`<span class="chip">${esc(prof.gender)}</span>`);
+  if (prof.weight) b.push(`<span class="chip chip-teal">${esc(prof.weight)} kg</span>`);
+  if (prof.diabetesType2 === 'ja') b.push(`<span class="chip chip-amz">🩸 Diabetes Typ 2</span>`);
+  else if (prof.diabetesType2 === 'praediabetes') b.push(`<span class="chip chip-amber">🩸 Prädiabetes</span>`);
+  if (prof.medications) b.push(`<span class="chip chip-capsule">💊 Medikamente hinterlegt</span>`);
+  if (prof.conditions) b.push(`<span class="chip chip-amber">🩺 Weitere Erkrankungen</span>`);
+  return b.length ? `<div class="info-badge-row">${b.join('')}</div>` : '';
 }
 
 function renderRobertFranzEvaluation() {
@@ -3211,6 +3580,7 @@ function renderRobertFranzEvaluation() {
         <strong>${ev.person === 'elke' ? '👩 Elke' : '👨 Christian'}</strong>
         <span class="rf-score-num ${scoreColor(ev.score)}">${ev.score}<span style="font-size:12px;color:var(--muted);font-weight:700;">/100</span></span>
       </div>
+      ${formatProfileBadgesHTML(ev.prof)}
       <div class="rf-bar-wrap"><div class="rf-bar-fill" style="width:${ev.score}%;background:${barBg(ev.score)};"></div></div>
       <div class="small-muted" style="line-height:1.35;">${esc(ev.verdict)}</div>
       <div class="rf-pillars">
@@ -3219,8 +3589,11 @@ function renderRobertFranzEvaluation() {
     </div>`;
 
   const allAutoFixCount = [...evalC.optimizations, ...evalE.optimizations].filter(o => o.autoFix).length;
+  const allMedAlerts = [
+    ...evalC.medicalAlerts.map(m => `<div class="rf-med-alert">👨 <strong>Christian:</strong> ${m}</div>`),
+    ...evalE.medicalAlerts.map(m => `<div class="rf-med-alert">👩 <strong>Elke:</strong> ${m}</div>`)
+  ].join('');
 
-  // Deduplicated active products quality audit
   const activeUnique = products.filter(p => p.active && (isForPerson(p, 'christian') || isForPerson(p, 'elke')));
   const prodAuditRows = activeUnique.map(p => {
     const q = inspectProductQualityRF(p);
@@ -3258,14 +3631,16 @@ function renderRobertFranzEvaluation() {
   box.innerHTML = `
     <div class="card rf-hero-card">
       <div class="card-title">
-        <span>🦁 Robert-Franz-Bewertung: Euer Plan &amp; Bestand</span>
-        <span class="chip chip-amber">Praxis-Check</span>
+        <span>🦁 Robert-Franz-Bewertung (inkl. Infotafel)</span>
+        <span class="chip chip-amber">Individueller Check</span>
       </div>
 
       <div class="rf-score-grid">
         ${renderScoreCard(evalC)}
         ${renderScoreCard(evalE)}
       </div>
+
+      ${allMedAlerts ? `<div style="margin-top:6px;">${allMedAlerts}</div>` : ''}
 
       ${renderCritiqueSummary(evalC)}
       ${renderCritiqueSummary(evalE)}
@@ -3298,8 +3673,9 @@ async function generateRobertFranzAIGutachten() {
     showToast('Bitte unter "🛒 Amazon → Produktbild & KI-Einstellungen" deinen Gemini API-Key hinterlegen');
     switchView('import'); return;
   }
+  saveProfilesFromUI(false);
   const box = document.getElementById('aiDeepResultBox');
-  box.innerHTML = '<div class="alert-box alert-info">🦁 KI erstellt ein ausführliches Gutachten nach Robert-Franz-Prinzipien für Christian &amp; Elke...</div>';
+  box.innerHTML = '<div class="alert-box alert-info">🦁 KI erstellt ein individuelles Robert-Franz-Gutachten inkl. eurer Infotafel-Daten...</div>';
 
   const packActive = (person) => getActiveProductsFor(person).map(p => {
     const rec = getPersonIntake(p, person);
@@ -3320,14 +3696,19 @@ async function generateRobertFranzAIGutachten() {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(settings.apiKey)}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `Beurteile die vorhandenen Nahrungsergänzungsmittel und den aktuellen Einnahmeplan von Christian und Elke aus der Perspektive und nach den bekannten Prinzipien von Robert Franz (Grundversorgung D3+K2+Magnesium+OPC+Vitamin C, Reinheit/Zusatzstoffe, Bioverfügbarkeit, Einnahmezeitpunkte & Abstände).
+        contents: [{ parts: [{ text: `Beurteile die vorhandenen Nahrungsergänzungsmittel und den aktuellen Einnahmeplan von Christian und Elke aus der Perspektive und nach den bekannten Prinzipien von Robert Franz (Grundversorgung D3+K2+Magnesium+OPC+Vitamin C, Reinheit/Zusatzstoffe, Bioverfügbarkeit, Einnahmezeitpunkte & Abstände) – unter AUSDRÜCKLICHER Berücksichtigung ihrer persönlichen Infotafel-Daten (Alter, Geschlecht, Gewicht, Diabetes Typ 2, Medikamente, weitere Erkrankungen).
 
 Gliedere deine Antwort klar auf Deutsch (Klartext ohne kompliziertes Markdown):
-1. GESAMTBEURTEILUNG FÜR CHRISTIAN UND ELKE: Was ist an den vorhandenen Produkten und dem aktuellen Plan schon stark, und wo gibt es Schwachstellen (Zusatzstoffe, Dosierungen, fehlende Co-Faktoren)?
-2. OPTIMALER EINSATZ DER BEREITS VORHANDENEN PRODUKTE (OHNE NEUKAUF): Wie lassen sich exakt die vorhandenen Produkte (inkl. sinnvoller Mitnutzung von Produkten, die beim Partner oder im Archiv bereits im Haus sind) durch besseres Timing, Reihenfolge, Aufteilung (Morgens/Abends, Kapseln/Tropfen/Fülllöffel) und Kombination noch wirksamer einsetzen?
-3. KONKRETER TAGESABLAUF FÜR CHRISTIAN & FÜR ELKE mit den exakten Mengen.
+1. INDIVIDUELLE GESAMTBEURTEILUNG FÜR CHRISTIAN UND ELKE: Beziehe Alter, Gewicht (z. B. Vitamin-D3-Bedarf), Diabetes Typ 2, Medikamenten-Wechselwirkungen / Nährstoffräuber (z. B. Metformin/B12, Statine/Q10, Blutverdünner/K2/OPC, L-Thyroxin-Abstand) und weitere Erkrankungen konkret mit ein.
+2. OPTIMALER EINSATZ DER BEREITS VORHANDENEN PRODUKTE (OHNE NEUKAUF): Wie lassen sich exakt die vorhandenen Produkte (inkl. sinnvoller Mitnutzung von Partner- oder Archiv-Produkten) durch besseres Timing, Aufteilung (Morgens/Abends, Kapseln/Tropfen/Fülllöffel) und Kombination noch sicherer und wirksamer einsetzen?
+3. KONKRETER TAGESABLAUF FÜR CHRISTIAN & FÜR ELKE mit den exakten Mengen und Abständen zu Medikamenten.
 
-Daten:\n${JSON.stringify({ christian: packActive('christian'), elke: packActive('elke'), imArchivDeaktiviert: archivedList })}` }] }]
+Infotafel & Produktdaten:\n${JSON.stringify({
+  infotafel: userProfiles,
+  christianProdukte: packActive('christian'),
+  elkeProdukte: packActive('elke'),
+  imArchivDeaktiviert: archivedList
+})}` }] }]
       })
     });
     const j = await r.json();
@@ -3381,7 +3762,7 @@ async function generateDeepGeminiPlan() {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(settings.apiKey)}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `Erstelle eine KI-optimierte Einnahmeliste für Christian und Elke auf Deutsch. Nenne für jedes Produkt die exakte Einnahmemenge (Kapseln, Tropfen, Fülllöffel), Morgens/Abends sowie Täglich vs. Einmal die Woche. Prüfe I.E.-Werte, Gesamtdosierungen, Zutaten, Anwendungshinweise, Robert-Franz-Regeln und Amazon-Kundenhinweise. Klartext ohne Markdown.\nDaten:\n${JSON.stringify({ christian: pack('christian'), elke: pack('elke') })}` }] }]
+        contents: [{ parts: [{ text: `Erstelle eine KI-optimierte Einnahmeliste für Christian und Elke auf Deutsch. Nenne für jedes Produkt die exakte Einnahmemenge (Kapseln, Tropfen, Fülllöffel), Morgens/Abends sowie Täglich vs. Einmal die Woche. Prüfe I.E.-Werte, Gesamtdosierungen, Zutaten, Anwendungshinweise, Robert-Franz-Regeln und Amazon-Kundenhinweise. Klartext ohne Markdown.\nDaten:\n${JSON.stringify({ infotafel: userProfiles, christian: pack('christian'), elke: pack('elke') })}` }] }]
       })
     });
     const j = await r.json();
@@ -3853,7 +4234,7 @@ function saveAndGoAIPlan() {
 }
 
 function exportBackup() {
-  const blob = new Blob([JSON.stringify({ version: 8, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ version: 8.5, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache, rfAiCache, userProfiles }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'VitalPlan_v8_Backup_' + getDateKey(0) + '.json'; a.click();
   showToast('Vollständiges Backup (.json) gespeichert');
 }
@@ -3910,6 +4291,7 @@ document.getElementById('btnInstall').addEventListener('click', async () => {
 
 // Init App
 document.getElementById('geminiApiKey').value = settings.apiKey || '';
+populateProfileUI();
 initBookmarklet();
 addIngredientRow();
 renderCommentsEditor();

@@ -1,7 +1,7 @@
 {
   "name": "VitalPlan AI – Christian & Elke",
   "short_name": "VitalPlan AI",
-  "description": "VitalPlan AI für Christian & Elke: Robert-Franz-Bewertung & Optimierung, individuelle Einnahmemengen (Kapseln, Tropfen, Fülllöffel) & Amazon-Transfer.",
+  "description": "VitalPlan AI für Christian & Elke: Persönliche Infotafel (Alter, Geschlecht, Gewicht, Diabetes Typ 2, Medikamente, Erkrankungen), Robert-Franz-Bewertung & Amazon-Transfer.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
