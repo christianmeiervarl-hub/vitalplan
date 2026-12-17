@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalplan-v4-autoweb';
+const CACHE_NAME = 'vitalplan-v5-amazon';
 const ASSETS = [
   './',
   './index.html',
@@ -29,7 +29,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-First for index.html / root so updates deploy immediately, fallback to cache offline
   if (event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith(
       fetch(event.request)
@@ -43,7 +42,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-First with network update for static icons & manifest
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request).then((resp) => {

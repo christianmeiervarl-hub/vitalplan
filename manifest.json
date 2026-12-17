@@ -1,7 +1,7 @@
 {
-  "name": "VitalPlan – Auto-Scan, Web-Suche & Analyse",
+  "name": "VitalPlan v5 – Amazon-Sync, Bewertungen & Analyse",
   "short_name": "VitalPlan",
-  "description": "Nahrungsergänzungsmittel-App für Christian & Elke mit automatischer Internet-Suche per Scan/Foto, Nährwerten, Dosierung, Analyse und Robert-Franz-Check.",
+  "description": "Supplement-App für Christian & Elke mit Amazon.de-Datenabruf, Bewertungen & Kundenkommentaren, Auto-Aktualisierung aller Produkte und Robert-Franz-Check.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

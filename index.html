@@ -10,12 +10,14 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan v4 – Auto-Scan, Web-Suche &amp; Analyse</title>
+  <title>VitalPlan v5 – Amazon-Sync, Bewertungen &amp; Analyse</title>
   <style>
     :root {
       --primary: #0f766e;
       --primary-light: #14b8a6;
       --primary-bg: #f0fdfa;
+      --amz: #ea580c;
+      --amz-bg: #fff7ed;
       --accent: #d97706;
       --accent-bg: #fffbeb;
       --danger: #dc2626;
@@ -49,7 +51,7 @@
     }
     .header-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      max-width: 780px; margin: 0 auto;
+      max-width: 800px; margin: 0 auto;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
@@ -58,7 +60,7 @@
       display: flex; align-items: center; justify-content: center; font-size: 20px;
     }
     .brand h1 { margin: 0; font-size: 17px; letter-spacing: -0.2px; }
-    .brand small { display: block; font-size: 11px; opacity: 0.9; }
+    .brand small { display: block; font-size: 11px; opacity: 0.92; }
 
     .status-pill {
       display: inline-flex; align-items: center; gap: 6px;
@@ -69,7 +71,7 @@
     .status-dot.offline { background: #fbbf24; }
 
     .person-bar {
-      max-width: 780px; margin: 10px auto 0; padding: 0 14px;
+      max-width: 800px; margin: 10px auto 0; padding: 0 14px;
       display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
     }
     .seg-group { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 12px; gap: 3px; }
@@ -79,7 +81,7 @@
     }
     .seg-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
-    main { max-width: 780px; margin: 0 auto; padding: 10px 14px calc(90px + var(--safe-bottom)); }
+    main { max-width: 800px; margin: 0 auto; padding: 10px 14px calc(92px + var(--safe-bottom)); }
     .view { display: none; animation: fadeIn 0.18s ease; }
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -131,6 +133,7 @@
     }
     .chip-teal { background: var(--primary-bg); color: var(--primary); border-color: #99f6e4; }
     .chip-amber { background: var(--accent-bg); color: #b45309; border-color: #fde68a; }
+    .chip-amz { background: var(--amz-bg); color: var(--amz); border-color: #fed7aa; }
     .chip-green { background: var(--ok-bg); color: var(--ok); border-color: #bbf7d0; }
     .chip-purple { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
     .chip-blue { background: var(--blue-bg); color: var(--blue); border-color: #bfdbfe; }
@@ -141,7 +144,9 @@
       font-size: 14px; font-weight: 700; cursor: pointer;
     }
     .btn:active { opacity: 0.85; transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
+    .btn-amz { background: #ea580c; color: #fff; }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
     .btn-amber { background: #f59e0b; color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
@@ -159,6 +164,7 @@
       outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .ing-row { display: grid; grid-template-columns: 1.5fr 0.75fr 0.65fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
 
     .scanner-box {
@@ -183,11 +189,21 @@
     .pipeline-step { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
     .pipeline-step:last-child { margin-bottom: 0; }
 
+    .sync-panel {
+      display: none; background: #fff7ed; border: 1px solid #fdba74;
+      border-radius: 14px; padding: 12px; margin-bottom: 12px; font-size: 13px;
+    }
+    .sync-log {
+      max-height: 180px; overflow-y: auto; background: #fff; border: 1px solid #fed7aa;
+      border-radius: 10px; padding: 8px; margin-top: 8px; font-size: 12px; line-height: 1.5;
+    }
+
     .alert-box { padding: 12px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid; font-size: 13px; line-height: 1.45; }
     .alert-ok { background: var(--ok-bg); border-color: var(--ok); color: #14532d; }
     .alert-warn { background: var(--accent-bg); border-color: var(--accent); color: #78350f; }
     .alert-err { background: var(--danger-bg); border-color: var(--danger); color: #7f1d1d; }
     .alert-info { background: var(--blue-bg); border-color: var(--blue); color: #1e3a8a; }
+    .alert-amz { background: var(--amz-bg); border-color: var(--amz); color: #7c2d12; }
     .alert-title { font-weight: 800; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .totals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
@@ -201,6 +217,20 @@
       width: 58px; height: 58px; border-radius: 10px; object-fit: cover;
       border: 1px solid var(--border); background: #f1f5f9; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+
+    .rating-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+    }
+    .review-box {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+      padding: 9px 10px; margin-top: 8px; font-size: 12.5px; line-height: 1.45;
+    }
+    .comment-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 9px; margin-top: 6px; font-size: 12px;
     }
 
     .plan-table, .nut-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -226,9 +256,9 @@
     .nav-btn .ico { font-size: 20px; line-height: 1; }
     .nav-btn.active { color: var(--primary); }
     .nav-btn.scan-center .ico {
-      background: var(--primary); color: #fff; width: 42px; height: 42px;
+      background: #ea580c; color: #fff; width: 42px; height: 42px;
       border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      margin-top: -16px; box-shadow: 0 4px 12px rgba(15,118,110,0.35); border: 3px solid #fff;
+      margin-top: -16px; box-shadow: 0 4px 12px rgba(234,88,12,0.35); border: 3px solid #fff;
     }
 
     #toast {
@@ -243,7 +273,7 @@
       border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
       align-items: center; justify-content: space-between; gap: 10px; font-size: 13px;
     }
-    details summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--primary); }
+    details summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--primary); }
     .yt-card {
       border: 1px solid var(--border); border-radius: 12px; padding: 11px;
       margin-bottom: 8px; background: #fff; display: flex; justify-content: space-between;
@@ -259,8 +289,8 @@
     <div class="brand">
       <div class="brand-logo">💊</div>
       <div>
-        <h1>VitalPlan <span style="font-size:11px;opacity:0.8;font-weight:600;">v4</span></h1>
-        <small>Auto-Web-Suche, Speicher &amp; Analyse · Christian &amp; Elke</small>
+        <h1>VitalPlan <span style="font-size:11px;opacity:0.85;font-weight:700;">v5 · Amazon</span></h1>
+        <small>Amazon-Sync, Bewertungen &amp; Analyse · Christian &amp; Elke</small>
       </div>
     </div>
     <div class="status-pill" id="netStatus">
@@ -275,7 +305,10 @@
     <button type="button" class="seg-btn active" id="btnPerson-christian" onclick="setPerson('christian')">👨 Christian</button>
     <button type="button" class="seg-btn" id="btnPerson-elke" onclick="setPerson('elke')">👩 Elke</button>
   </div>
-  <button type="button" class="btn btn-secondary btn-sm" onclick="openCouplePlanModal()">📋 Plan Christian &amp; Elke</button>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button type="button" class="btn btn-amz btn-sm" onclick="startBatchUpdateAll()" id="btnTopSync">🔄 Alle aktualisieren</button>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="openCouplePlanModal()">📋 Plan</button>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -285,6 +318,17 @@
     <span>📲 <strong>Als Handy-App installieren</strong></span>
     <button class="btn btn-primary btn-sm" id="btnInstall">Installieren</button>
   </div>
+
+  <!-- LIVE BATCH-UPDATE PANEL -->
+  <section id="syncPanel" class="sync-panel">
+    <div class="card-title" style="margin-bottom:6px;">
+      <span id="syncTitle">🔄 Aktualisiere alle gespeicherten Produkte über Amazon.de...</span>
+      <button type="button" class="btn btn-danger btn-sm" id="btnStopSync" onclick="stopBatchUpdate()">Abbrechen</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="syncBar" style="background:linear-gradient(90deg,#ea580c,#f59e0b);"></div></div>
+    <div class="small-muted" id="syncSubtitle">Vorbereitung...</div>
+    <div class="sync-log" id="syncLog"></div>
+  </section>
 
   <!-- COUPLE PLAN OVERVIEW -->
   <section id="couplePlanCard" class="card" style="display:none; border-color:#99f6e4; background:#f0fdfa;">
@@ -337,17 +381,17 @@
   <section id="view-products" class="view">
     <div class="card">
       <div class="card-title">
-        <span>📦 Produkt-Datenbank (<span id="prodCount">0</span>)</span>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-secondary btn-sm" onclick="toggleCouplePlanCard(true)">💑 Plan</button>
-          <button class="btn btn-primary btn-sm" onclick="openAddForm()">+ Scannen / Foto</button>
+        <span>📦 Produkte &amp; Amazon-Infos (<span id="prodCount">0</span>)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-amz btn-sm" onclick="startBatchUpdateAll()">🔄 Alle auf Amazon prüfen</button>
+          <button class="btn btn-primary btn-sm" onclick="openAddForm()">+ Neu</button>
         </div>
       </div>
       <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
         <button type="button" class="chip chip-teal" style="cursor:pointer;" id="filter-active" onclick="setProdFilter('active')">Aktive Person</button>
         <button type="button" class="chip" style="cursor:pointer;" id="filter-all" onclick="setProdFilter('all')">Alle Produkte</button>
       </div>
-      <input type="search" id="prodSearch" placeholder="Name, Inhaltsstoff, Nährwert, Dosierung oder EAN suchen..." oninput="renderProducts()" />
+      <input type="search" id="prodSearch" placeholder="Produkt, ASIN, Inhaltsstoff, Bewertung oder Kommentar suchen..." oninput="renderProducts()" />
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
         <button class="btn btn-secondary btn-sm" onclick="exportBackup()">💾 Backup (JSON)</button>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('importFile').click()">📂 Backup laden</button>
@@ -357,16 +401,25 @@
     <div id="productList"></div>
   </section>
 
-  <!-- VIEW 3: AUTO-SCAN / FOTO + INTERNET-RECHERCHE -->
+  <!-- VIEW 3: AMAZON-SYNC / SCAN / FOTO -->
   <section id="view-scan" class="view">
     <div class="card">
       <div class="card-title">
-        <span id="formTitle">📷 Scannen oder Foto → Automatische Web-Suche</span>
+        <span id="formTitle">🛒 Amazon-Import, Scan &amp; Foto</span>
         <button class="btn btn-secondary btn-sm" onclick="resetForm()">Neu / Leeren</button>
       </div>
       <p class="small-muted" style="margin:0 0 10px;">
-        Scanne einen Barcode/QR-Code oder fotografiere die Verpackung/das Etikett. Die App liest das Produkt aus, sucht automatisch im Internet nach <strong>Produktname, allen Inhaltsstoffen, Nährwertangaben und Dosierung</strong> und speichert alles sofort ab.
+        Füge einen <strong>Amazon-Link / ASIN</strong> ein, scanne den Barcode/QR-Code oder fotografiere das Produkt. Die App ruft automatisch alle <strong>Amazon.de-Produktdaten, Inhaltsstoffe, Nährwertangaben, Dosierung, Sternebewertungen &amp; Kundenkommentare</strong> ab und speichert sie.
       </p>
+
+      <!-- Direct Amazon Link / ASIN Quick-Bar -->
+      <div style="background:#fff7ed; border:1px solid #fdba74; border-radius:12px; padding:10px; margin-bottom:10px;">
+        <label style="margin-top:0;color:#9a3412;">🔗 Amazon.de-Link oder ASIN direkt einfügen (schnellster Weg):</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="fAmazonInput" placeholder="https://www.amazon.de/dp/B0... oder ASIN (z.B. B07...)" oninput="syncAsinFromInput()" />
+          <button type="button" class="btn btn-amz btn-sm" onclick="runAmazonPipeline({trigger:'amazon'})">🛒 Abrufen</button>
+        </div>
+      </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
         <button class="btn btn-primary" type="button" onclick="toggleScanner()">📷 Barcode / QR scannen</button>
@@ -379,18 +432,16 @@
         <div class="scan-frame"></div>
       </div>
 
-      <!-- Live Pipeline Status -->
       <div id="pipelineBox" class="pipeline-box"></div>
       <img id="photoPreview" class="photo-preview" alt="Foto-Vorschau" />
 
-      <!-- API Key & Web Search Setup -->
+      <!-- API Key Settings -->
       <details id="apiSettingsBox" style="margin:10px 0; background:#eff6ff; padding:10px 12px; border-radius:12px; border:1px solid #bfdbfe;">
-        <summary style="color:#1d4ed8;">🌐 Automatische Live-Websuche &amp; KI-Foto-Analyse (empfohlen)</summary>
+        <summary style="color:#1d4ed8;">🔑 Live-Amazon-Datenabruf (Gemini API-Key – für vollautomatische Suche &amp; Updates)</summary>
         <p class="small-muted" style="margin:6px 0;">
-          <strong>Ohne Key:</strong> Nutzt automatische Texterkennung (OCR) + Open Food Facts &amp; Open Products Facts (DE/Welt).<br>
-          <strong>Mit kostenlosem Gemini API-Key:</strong> Erkennt jedes Etikett/Foto direkt per KI <strong>und durchsucht automatisch Google</strong> nach exakten Inhaltsstoffen, Nährwertangaben und Dosierungen (auch für Produkte von Robert Franz, Amazon, Apotheke usw.).
+          Da Amazon direkte Browser-Abrufe technisch blockiert (CORS), nutzt VitalPlan die <strong>Live-Google-Suche auf Amazon.de</strong> über deinen kostenlosen Gemini API-Key. Damit werden automatisch Produktname, ASIN, Inhaltsstoffe, Nährwerte, Dosierung, Sternebewertungen &amp; Kundenkommentare geholt und bei <strong>„Alle aktualisieren“</strong> auf dem neuesten Stand gehalten.
         </p>
-        <label>Gemini API-Key (wird nur lokal auf deinem Handy gespeichert):</label>
+        <label>Gemini API-Key (bleibt lokal auf deinem Gerät):</label>
         <div style="display:flex;gap:6px;">
           <input type="password" id="geminiApiKey" placeholder="AIza..." onchange="saveApiKey()" />
           <button type="button" class="btn btn-blue btn-sm" onclick="saveApiKey()">Speichern</button>
@@ -400,12 +451,19 @@
         </div>
       </details>
 
-      <!-- Manual/Auto Form Fields -->
+      <!-- Optional Direct Copy/Paste Parser for Amazon Page / Reviews (works even without API Key) -->
+      <details style="margin:10px 0; background:#f8fafc; padding:10px 12px; border-radius:12px; border:1px solid var(--border);">
+        <summary>📋 Amazon-Text / Kundenbewertungen per Kopieren &amp; Einfügen auslesen (ohne API-Key)</summary>
+        <textarea id="rawAmazonText" rows="3" placeholder="Kopierten Text von der Amazon-Produktseite (Inhaltsstoffe, Verzehrempfehlung, Sterne, Bewertungen) hier einfügen..."></textarea>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:6px;" onclick="parseCopiedAmazonText()">⚡ Text automatisch in Felder &amp; Kommentare übernehmen</button>
+      </details>
+
+      <!-- Form Fields -->
       <input type="hidden" id="editId" />
       <label>Produktname *</label>
       <div style="display:flex;gap:6px;">
-        <input type="text" id="fName" placeholder="Wird automatisch per Scan/Foto ermittelt" />
-        <button type="button" class="btn btn-blue btn-sm" onclick="runAutomaticInternetPipeline({trigger:'manual'})">🌐 Im Web suchen</button>
+        <input type="text" id="fName" placeholder="Wird automatisch von Amazon.de abgerufen" />
+        <button type="button" class="btn btn-amz btn-sm" onclick="runAmazonPipeline({trigger:'manual'})">🔍 Amazon</button>
       </div>
 
       <div class="row-2">
@@ -430,34 +488,74 @@
       <div class="row-2">
         <div>
           <label>Hersteller / Marke</label>
-          <input type="text" id="fBrand" placeholder="z.B. Robert Franz" />
+          <input type="text" id="fBrand" placeholder="z.B. Robert Franz / Nature Love" />
         </div>
         <div>
           <label>Dosierung / Verzehrempfehlung</label>
-          <input type="text" id="fDose" placeholder="z.B. 5 Tropfen / 1 Kapsel täglich" />
+          <input type="text" id="fDose" placeholder="z.B. 1 Kapsel täglich zum Frühstück" />
         </div>
       </div>
 
-      <label>Barcode / QR-Code</label>
+      <div class="row-3">
+        <div>
+          <label>Amazon ASIN</label>
+          <input type="text" id="fAsin" placeholder="B0..." />
+        </div>
+        <div>
+          <label>Packung / Preis</label>
+          <input type="text" id="fPack" placeholder="z.B. 120 Kaps. · 19,90€" />
+        </div>
+        <div>
+          <label>EAN / Barcode</label>
+          <input type="text" id="fCode" placeholder="EAN-13" />
+        </div>
+      </div>
+
+      <label>Amazon-Link (zum schnellen Nachbestellen)</label>
       <div style="display:flex;gap:6px;">
-        <input type="text" id="fCode" placeholder="EAN / Barcode / QR" />
-        <button type="button" class="btn btn-secondary btn-sm" onclick="runAutomaticInternetPipeline({trigger:'code'})">🔍 Code suchen</button>
+        <input type="url" id="fAmazonUrl" placeholder="https://www.amazon.de/dp/..." />
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openCurrentAmazonLink()">↗ Öffnen</button>
       </div>
 
       <label>Inhaltsstoffe &amp; Konzentrationen (pro Portion)</label>
       <div id="ingContainer"></div>
       <button type="button" class="btn btn-secondary btn-sm" onclick="addIngredientRow()">+ Inhaltsstoff hinzufügen</button>
 
-      <label>Nährwertangaben (Brennwert, Fett, Kohlenhydrate, Eiweiß, Salz, % NRV)</label>
-      <textarea id="fNutrition" rows="3" placeholder="Werden automatisch aus dem Internet &amp; Etikett übernommen..."></textarea>
+      <label>Nährwertangaben (Brennwert, Fett, KH, Eiweiß, Salz, % NRV)</label>
+      <textarea id="fNutrition" rows="2" placeholder="Werden automatisch von Amazon.de übernommen..."></textarea>
 
-      <label>Vollständige Zutatenliste / Hinweise / Quellen</label>
-      <textarea id="fNotes" rows="3" placeholder="Zutatenliste, Einnahmehinweise und gefundene Web-Quellen..."></textarea>
+      <!-- Amazon Reviews & Comments Section -->
+      <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:10px; margin-top:12px;">
+        <div style="font-weight:800;font-size:13.5px;color:#92400e;margin-bottom:6px;">⭐ Amazon-Bewertungen &amp; Kundenkommentare</div>
+        <div class="row-2">
+          <div>
+            <label style="margin-top:2px;">Sterne (von 5)</label>
+            <input type="text" id="fRating" placeholder="z.B. 4,7" />
+          </div>
+          <div>
+            <label style="margin-top:2px;">Anzahl Bewertungen</label>
+            <input type="text" id="fReviewCount" placeholder="z.B. 3.420" />
+          </div>
+        </div>
+        <label>👍 Häufiges Lob (Pro aus Rezensionen)</label>
+        <textarea id="fReviewPros" rows="2" placeholder="z.B. Sehr gut verträglich, ohne Zusätze, schnelle Wirkung..."></textarea>
+        <label>👎 Häufige Kritik / Hinweise (Contra aus Rezensionen)</label>
+        <textarea id="fReviewCons" rows="2" placeholder="z.B. Große Kapseln, Geruch, Tropfer etwas schwergängig..."></textarea>
 
-      <div id="webSourcesBox" style="margin-top:8px;"></div>
+        <label>💬 Gespeicherte Einzelkommentare / Rezensionen</label>
+        <div id="commentsEditorList"></div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <input type="text" id="newCommentInput" placeholder="Eigenen Kommentar oder Amazon-Zitat hinzufügen..." />
+          <button type="button" class="btn btn-amber btn-sm" onclick="addCommentFromInput()">+ Kommentar</button>
+        </div>
+      </div>
+
+      <label>Zutatenliste / Einnahmehinweise / Quellen</label>
+      <textarea id="fNotes" rows="2" placeholder="Vollständige Zutaten &amp; Hinweise..."></textarea>
+      <div id="webSourcesBox" style="margin-top:6px;"></div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
-        <button type="button" class="btn btn-primary" onclick="saveProduct(false)">💾 Speichern</button>
+        <button type="button" class="btn btn-primary" onclick="saveProduct(false)">💾 Alles speichern</button>
         <button type="button" class="btn btn-blue" onclick="saveAndOpenAnalysis()">🔬 Speichern &amp; Analysieren</button>
       </div>
     </div>
@@ -467,24 +565,21 @@
   <section id="view-check" class="view">
     <div class="card">
       <div class="card-title">
-        <span>🔬 Analyse &amp; Abfrage (<span id="analysePersonLabel">Christian</span>)</span>
+        <span>🔬 Analyse &amp; Bewertungs-Check (<span id="analysePersonLabel">Christian</span>)</span>
         <select id="analysisScope" onchange="runAnalysis()" style="width:auto;padding:5px 8px;font-size:12px;">
           <option value="active">Aktive Person</option>
           <option value="both_compare">Christian &amp; Elke vergleichen</option>
-          <option value="all">Alle gespeicherten Produkte</option>
+          <option value="all">Alle Produkte</option>
         </select>
       </div>
-      <p class="small-muted" style="margin:0 0 8px;">
-        Frage alle gespeicherten Produktnamen, Inhaltsstoffe, Nährwertangaben und Dosierungen gezielt ab oder starte eine komplette Auswertung.
-      </p>
       <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <input type="search" id="analysisQuery" placeholder="Frage oder Suchbegriff (z.B. Vitamin D3, Dosierung, Nährwerte, Konflikte)..." onkeydown="if(event.key==='Enter')runAnalysis()" />
+        <input type="search" id="analysisQuery" placeholder="Wirkstoff, Nährwert, Bewertung, Kritik oder Produkt abfragen..." onkeydown="if(event.key==='Enter')runAnalysis()" />
         <button class="btn btn-primary" onclick="runAnalysis()">Abfragen</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
         <button class="chip chip-teal" style="cursor:pointer;" onclick="quickAnalysis('')">📊 Gesamt-Analyse</button>
-        <button class="chip chip-amber" style="cursor:pointer;" onclick="quickAnalysis('nährwerte')">🥗 Alle Nährwerte</button>
-        <button class="chip chip-blue" style="cursor:pointer;" onclick="quickAnalysis('dosierung')">📏 Alle Dosierungen</button>
+        <button class="chip chip-amz" style="cursor:pointer;" onclick="quickAnalysis('bewertungen')">⭐ Amazon-Bewertungen &amp; Kritik</button>
+        <button class="chip chip-amber" style="cursor:pointer;" onclick="quickAnalysis('nährwerte')">🥗 Nährwerte &amp; Dosierung</button>
         <button class="chip chip-green" style="cursor:pointer;" onclick="runDeepAIAnalysis()">🤖 KI-Tiefenanalyse</button>
       </div>
       <div id="aiAnalysisBox"></div>
@@ -531,7 +626,7 @@
     <span class="ico">📦</span><span>Produkte</span>
   </button>
   <button class="nav-btn scan-center" data-view="scan" onclick="switchView('scan')">
-    <span class="ico">📷</span><span>Auto-Scan</span>
+    <span class="ico">🛒</span><span>Amazon</span>
   </button>
   <button class="nav-btn" data-view="check" onclick="switchView('check')">
     <span class="ico">🔬</span><span>Analyse</span>
@@ -542,11 +637,11 @@
 </nav>
 
 <script>
-const LS_PRODUCTS = 'vp_products_v4';
-const LS_LOGS = 'vp_logs_v4';
-const LS_BOOKMARKS = 'vp_bookmarks_v4';
-const LS_PERSON = 'vp_person_v4';
-const LS_GEMINI_KEY = 'vp_gemini_key_v4';
+const LS_PRODUCTS = 'vp_products_v5';
+const LS_LOGS = 'vp_logs_v5';
+const LS_BOOKMARKS = 'vp_bookmarks_v5';
+const LS_PERSON = 'vp_person_v5';
+const LS_GEMINI_KEY = 'vp_gemini_key_v5';
 
 const DEFAULT_PRODUCTS = [
   {
@@ -556,12 +651,20 @@ const DEFAULT_PRODUCTS = [
     brand: 'Robert Franz',
     slot: 'morning',
     dose: '5 Tropfen morgens zum Frühstück',
+    asin: '',
+    amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+Vitamin+D3+K2+Tropfen',
+    packSize: '50 ml Tropfenflasche',
     code: '',
     photo: '',
     nutrition: 'Pro 5 Tropfen: Fett 0,15 g (gesättigte FS 0,14 g), Kohlenhydrate 0 g, Eiweiß 0 g, Salz 0 g.',
-    notes: 'Fettlöslich: Morgens zum Frühstück mit Fett einnehmen. K2 (MK-7) für die Calcium-Verwertung.',
+    rating: '',
+    reviewCount: '',
+    reviewPros: 'Noch nicht über Amazon synchronisiert – tippe auf "Alle aktualisieren".',
+    reviewCons: '',
+    reviewComments: [],
+    notes: 'Fettlöslich: Morgens zum Frühstück mit etwas Fett einnehmen.',
     sources: [],
-    updatedAt: new Date().toISOString(),
+    updatedAt: '',
     ingredients: [
       { name: 'Vitamin D3', amount: 5000, unit: 'IE' },
       { name: 'Vitamin K2 (MK-7)', amount: 200, unit: 'µg' }
@@ -574,12 +677,20 @@ const DEFAULT_PRODUCTS = [
     brand: 'Robert Franz',
     slot: 'morning',
     dose: '1 Kapsel morgens mit Wasser (30 Min. Abstand zu Milch)',
+    asin: '',
+    amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+OPC+Traubenkernextrakt',
+    packSize: '60 Kapseln',
     code: '',
     photo: '',
-    nutrition: 'Pro Kapsel: Brennwert ca. 1,5 kcal / 6 kJ, Fett <0,1 g, Kohlenhydrate 0,2 g, Eiweiß <0,1 g, Salz 0 g.',
+    nutrition: 'Pro Kapsel: Brennwert ca. 1,5 kcal, Fett <0,1 g, Kohlenhydrate 0,2 g, Eiweiß <0,1 g, Salz 0 g.',
+    rating: '',
+    reviewCount: '',
+    reviewPros: '',
+    reviewCons: '',
+    reviewComments: [],
     notes: 'Synergie mit Vitamin C; ca. 30 Min. Abstand zu Milchprodukten halten.',
     sources: [],
-    updatedAt: new Date().toISOString(),
+    updatedAt: '',
     ingredients: [
       { name: 'OPC', amount: 140, unit: 'mg' },
       { name: 'Vitamin C', amount: 80, unit: 'mg' }
@@ -592,15 +703,21 @@ const DEFAULT_PRODUCTS = [
     brand: 'Standard',
     slot: 'morning',
     dose: '2 Kapseln morgens zum Frühstück',
+    asin: '',
+    amazonUrl: 'https://www.amazon.de/s?k=MSM+Organischer+Schwefel+Kapseln',
+    packSize: '',
     code: '',
     photo: '',
-    nutrition: 'Pro Portion: Brennwert 0 kcal, Fett 0 g, Kohlenhydrate 0 g, Eiweiß 0 g, Salz 0 g.',
+    nutrition: 'Pro Portion: Fett 0 g, Kohlenhydrate 0 g, Eiweiß 0 g, Salz 0 g.',
+    rating: '',
+    reviewCount: '',
+    reviewPros: '',
+    reviewCons: '',
+    reviewComments: [],
     notes: 'Morgens/mittags mit Vitamin C kombinierbar.',
     sources: [],
-    updatedAt: new Date().toISOString(),
-    ingredients: [
-      { name: 'MSM', amount: 2000, unit: 'mg' }
-    ]
+    updatedAt: '',
+    ingredients: [{ name: 'MSM', amount: 2000, unit: 'mg' }]
   },
   {
     id: 'p_chr_q10',
@@ -609,15 +726,21 @@ const DEFAULT_PRODUCTS = [
     brand: 'Standard',
     slot: 'morning',
     dose: '1 Kapsel morgens zum Frühstück',
+    asin: '',
+    amazonUrl: 'https://www.amazon.de/s?k=Q10+Ubiquinol+100mg+Kapseln',
+    packSize: '',
     code: '',
     photo: '',
     nutrition: 'Pro Kapsel: Fett 0,2 g, Kohlenhydrate <0,1 g, Eiweiß 0 g, Salz 0 g.',
+    rating: '',
+    reviewCount: '',
+    reviewPros: '',
+    reviewCons: '',
+    reviewComments: [],
     notes: 'Fettlöslich und aktivierend – ideal morgens zum Frühstück.',
     sources: [],
-    updatedAt: new Date().toISOString(),
-    ingredients: [
-      { name: 'Coenzym Q10', amount: 100, unit: 'mg' }
-    ]
+    updatedAt: '',
+    ingredients: [{ name: 'Coenzym Q10', amount: 100, unit: 'mg' }]
   },
   {
     id: 'p_both_mag_ev',
@@ -626,15 +749,21 @@ const DEFAULT_PRODUCTS = [
     brand: 'Standard',
     slot: 'evening',
     dose: '2 Kapseln abends mit Wasser',
+    asin: '',
+    amazonUrl: 'https://www.amazon.de/s?k=Magnesium+Komplex+Kapseln',
+    packSize: '',
     code: '',
     photo: '',
     nutrition: 'Pro 2 Kapseln: Fett 0 g, Kohlenhydrate 0,1 g, Eiweiß 0 g, Salz 0 g.',
-    notes: 'Abends für Muskeln, Nerven & Entspannung; wichtiger Co-Faktor für Vitamin D3.',
+    rating: '',
+    reviewCount: '',
+    reviewPros: '',
+    reviewCons: '',
+    reviewComments: [],
+    notes: 'Abends für Muskeln, Nerven & Entspannung; Co-Faktor für Vitamin D3.',
     sources: [],
-    updatedAt: new Date().toISOString(),
-    ingredients: [
-      { name: 'Magnesium', amount: 300, unit: 'mg' }
-    ]
+    updatedAt: '',
+    ingredients: [{ name: 'Magnesium', amount: 300, unit: 'mg' }]
   },
   {
     id: 'p_chr_garlic_ev',
@@ -643,15 +772,21 @@ const DEFAULT_PRODUCTS = [
     brand: 'Standard',
     slot: 'evening',
     dose: '1 Kapsel abends zur Mahlzeit',
+    asin: '',
+    amazonUrl: 'https://www.amazon.de/s?k=Schwarzer+Knoblauch+Extrakt+Kapseln',
+    packSize: '',
     code: '',
     photo: '',
     nutrition: 'Pro Kapsel: Fett <0,1 g, Kohlenhydrate 0,3 g, Eiweiß <0,1 g, Salz 0 g.',
-    notes: 'Geruchsfrei, gut verträglich abends zur Mahlzeit.',
+    rating: '',
+    reviewCount: '',
+    reviewPros: '',
+    reviewCons: '',
+    reviewComments: [],
+    notes: 'Abends zur Mahlzeit einnehmen.',
     sources: [],
-    updatedAt: new Date().toISOString(),
-    ingredients: [
-      { name: 'Schwarzer Knoblauch Extrakt', amount: 500, unit: 'mg' }
-    ]
+    updatedAt: '',
+    ingredients: [{ name: 'Schwarzer Knoblauch Extrakt', amount: 500, unit: 'mg' }]
   },
   {
     id: 'p_elke_d3k2',
@@ -660,12 +795,20 @@ const DEFAULT_PRODUCTS = [
     brand: 'Robert Franz',
     slot: 'morning',
     dose: '3–4 Tropfen morgens zum Frühstück',
+    asin: '',
+    amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+Vitamin+D3+K2+Tropfen',
+    packSize: '',
     code: '',
     photo: '',
     nutrition: 'Pro 4 Tropfen: Fett 0,12 g, Kohlenhydrate 0 g, Eiweiß 0 g, Salz 0 g.',
+    rating: '',
+    reviewCount: '',
+    reviewPros: '',
+    reviewCons: '',
+    reviewComments: [],
     notes: 'Morgens mit etwas Fett zum Frühstück einnehmen.',
     sources: [],
-    updatedAt: new Date().toISOString(),
+    updatedAt: '',
     ingredients: [
       { name: 'Vitamin D3', amount: 4000, unit: 'IE' },
       { name: 'Vitamin K2 (MK-7)', amount: 200, unit: 'µg' }
@@ -678,12 +821,20 @@ const DEFAULT_PRODUCTS = [
     brand: 'Standard',
     slot: 'evening',
     dose: 'Abends zur Mahlzeit',
+    asin: '',
+    amazonUrl: 'https://www.amazon.de/s?k=Omega+3+Zink+Kapseln',
+    packSize: '',
     code: '',
     photo: '',
     nutrition: 'Pro Portion: Fett 1,0 g (davon Omega-3 1000 mg), Kohlenhydrate 0 g, Eiweiß 0 g, Salz 0 g.',
+    rating: '',
+    reviewCount: '',
+    reviewPros: '',
+    reviewCons: '',
+    reviewComments: [],
     notes: 'Abends zur Mahlzeit; Abstand zu Eisen/Calcium beachten.',
     sources: [],
-    updatedAt: new Date().toISOString(),
+    updatedAt: '',
     ingredients: [
       { name: 'Omega-3', amount: 1000, unit: 'mg' },
       { name: 'Zink', amount: 15, unit: 'mg' }
@@ -694,8 +845,8 @@ const DEFAULT_PRODUCTS = [
 const RF_GUIDE = [
   { title: 'Vitamin D3 + K2 + Magnesium (Basis-Trias)', slot: '☀️ Morgens (D3/K2) & 🌙 Abends (Magnesium)', text: 'Zu Vitamin D3 gehören K2 (MK-7) und Magnesium. D3 und K2 sind fettlöslich und passen ideal an den Morgen zum Frühstück.' },
   { title: 'OPC Traubenkernextrakt', slot: '☀️ Morgens (30 Min. Abstand zu Milch)', text: 'OPC verstärkt Vitamin C. Zu Milchprodukten (Kasein) ca. 30 Minuten Abstand halten.' },
-  { title: 'MSM & Q10 Ubiquinol', slot: '☀️ Morgens zum Frühstück', text: 'Beide eher morgens/mittags einnehmen, da sie abends bei manchen Personen zu aktivierend wirken.' },
-  { title: 'Zink, Eisen & Calcium', slot: '↔️ Zeitlich trennen', text: 'Konkurrieren im Darm um dieselben Aufnahmewege – am besten auf Morgens und Abends aufteilen.' }
+  { title: 'MSM & Q10 Ubiquinol', slot: '☀️ Morgens zum Frühstück', text: 'Beide eher morgens/mittags einnehmen, da sie abends aktivierend wirken können.' },
+  { title: 'Zink, Eisen & Calcium', slot: '↔️ Zeitlich trennen', text: 'Konkurrieren im Darm um dieselben Aufnahmewege – auf Morgens und Abends aufteilen.' }
 ];
 
 const YT_PRESETS = [
@@ -705,42 +856,69 @@ const YT_PRESETS = [
   { title: 'Robert Franz: Grundversorgung & Reihenfolge', q: 'Robert Franz Grundversorgung Reihenfolge' }
 ];
 
-// Migrate previous versions cleanly if present
+function normalizeProduct(p) {
+  return {
+    id: p.id || ('p_' + Date.now() + Math.random().toString(16).slice(2, 6)),
+    person: p.person || 'both',
+    name: p.name || '',
+    brand: p.brand || '',
+    slot: p.slot || 'morning',
+    dose: p.dose || '',
+    asin: p.asin || '',
+    amazonUrl: p.amazonUrl || '',
+    packSize: p.packSize || '',
+    code: p.code || '',
+    photo: p.photo || '',
+    nutrition: p.nutrition || '',
+    rating: p.rating ?? '',
+    reviewCount: p.reviewCount ?? '',
+    reviewPros: p.reviewPros || '',
+    reviewCons: p.reviewCons || '',
+    reviewComments: Array.isArray(p.reviewComments) ? p.reviewComments : [],
+    notes: p.notes || '',
+    sources: Array.isArray(p.sources) ? p.sources : [],
+    updatedAt: p.updatedAt || '',
+    ingredients: Array.isArray(p.ingredients) ? p.ingredients : []
+  };
+}
+
 function loadInitialProducts() {
-  for (const key of [LS_PRODUCTS, 'vp_couple_products_v2', 'vp_couple_products_v1', 'vp_offline_products_v1']) {
+  for (const key of [LS_PRODUCTS, 'vp_products_v4', 'vp_couple_products_v2', 'vp_couple_products_v1', 'vp_offline_products_v1']) {
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) {
-          return parsed.map(p => ({ person: 'both', nutrition: '', sources: [], updatedAt: new Date().toISOString(), ...p }));
-        }
+        if (Array.isArray(parsed) && parsed.length) return parsed.map(normalizeProduct);
       }
     } catch (e) {}
   }
-  return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+  return DEFAULT_PRODUCTS.map(normalizeProduct);
 }
 
 function loadApiKey() {
-  return localStorage.getItem(LS_GEMINI_KEY) || localStorage.getItem('vp_gemini_key_v2') || localStorage.getItem('vp_gemini_key_v1') || '';
+  return localStorage.getItem(LS_GEMINI_KEY) || localStorage.getItem('vp_gemini_key_v4') || localStorage.getItem('vp_gemini_key_v2') || localStorage.getItem('vp_gemini_key_v1') || '';
 }
-
-let activePerson = localStorage.getItem(LS_PERSON) || 'christian';
-let prodFilter = 'active';
-let products = loadInitialProducts();
-let logs = loadJSON(LS_LOGS, {});
-let bookmarks = loadJSON(LS_BOOKMARKS, []);
-let currentDateOffset = 0;
-let currentPhotoData = '';
-let currentSources = [];
-let scannerStream = null;
-let scannerTimer = null;
-let tesseractLoaded = false;
 
 function loadJSON(key, fallback) {
   try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : JSON.parse(JSON.stringify(fallback)); }
   catch (e) { return JSON.parse(JSON.stringify(fallback)); }
 }
+
+let activePerson = localStorage.getItem(LS_PERSON) || localStorage.getItem('vp_person_v4') || 'christian';
+let prodFilter = 'active';
+let products = loadInitialProducts();
+let logs = loadJSON(LS_LOGS, loadJSON('vp_logs_v4', {}));
+let bookmarks = loadJSON(LS_BOOKMARKS, loadJSON('vp_bookmarks_v4', []));
+let currentDateOffset = 0;
+let currentPhotoData = '';
+let currentSources = [];
+let currentComments = [];
+let scannerStream = null;
+let scannerTimer = null;
+let tesseractLoaded = false;
+let batchRunning = false;
+let batchAbort = false;
+
 function saveAll() {
   localStorage.setItem(LS_PRODUCTS, JSON.stringify(products));
   localStorage.setItem(LS_LOGS, JSON.stringify(logs));
@@ -749,16 +927,50 @@ function saveAll() {
 function saveApiKey() {
   const val = document.getElementById('geminiApiKey').value.trim();
   localStorage.setItem(LS_GEMINI_KEY, val);
-  showToast(val ? 'Gemini API-Key gespeichert (Live-Websuche & Foto-KI aktiv)' : 'API-Key entfernt');
+  showToast(val ? 'Gemini API-Key gespeichert (Amazon-Live-Suche & Updates aktiv)' : 'API-Key entfernt');
 }
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.style.display = 'block';
   clearTimeout(el._t);
-  el._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 3400);
 }
 function personDisplayName(p) { return p === 'elke' ? 'Elke' : 'Christian'; }
 function isProductForPerson(prod, person) { return prod.person === 'both' || prod.person === person; }
+
+function extractAsin(input) {
+  if (!input) return '';
+  const m = String(input).match(/(?:\/dp\/|\/gp\/product\/|\/product\/|asin=|\/)([A-Z0-9]{10})(?:[/?&#]|$)/i);
+  if (m) return m[1].toUpperCase();
+  const trimmed = String(input).trim().toUpperCase();
+  if (/^[B0-9][A-Z0-9]{9}$/.test(trimmed)) return trimmed;
+  return '';
+}
+
+function buildAmazonSearchUrl(prod) {
+  if (prod.amazonUrl && /^https?:\/\//i.test(prod.amazonUrl)) return prod.amazonUrl;
+  if (prod.asin) return 'https://www.amazon.de/dp/' + encodeURIComponent(prod.asin);
+  const q = [prod.brand, prod.name, prod.code].filter(Boolean).join(' ');
+  return 'https://www.amazon.de/s?k=' + encodeURIComponent(q || 'Nahrungsergänzung');
+}
+
+function syncAsinFromInput() {
+  const raw = document.getElementById('fAmazonInput').value.trim();
+  const asin = extractAsin(raw);
+  if (asin) {
+    document.getElementById('fAsin').value = asin;
+    document.getElementById('fAmazonUrl').value = 'https://www.amazon.de/dp/' + asin;
+  } else if (/^https?:\/\/.*amazon\./i.test(raw)) {
+    document.getElementById('fAmazonUrl').value = raw;
+  }
+}
+
+function openCurrentAmazonLink() {
+  const url = document.getElementById('fAmazonUrl').value.trim() ||
+    (document.getElementById('fAsin').value.trim() ? 'https://www.amazon.de/dp/' + document.getElementById('fAsin').value.trim() : '') ||
+    ('https://www.amazon.de/s?k=' + encodeURIComponent(document.getElementById('fName').value.trim() || 'Nahrungsergänzung'));
+  window.open(url, '_blank', 'noopener');
+}
 
 function setPerson(person) {
   activePerson = person;
@@ -790,7 +1002,8 @@ function renderCouplePlan() {
     const fmt = (arr) => arr.length
       ? arr.map(p => {
           const ings = (p.ingredients || []).map(i => `${esc(i.name)} (${i.amount} ${esc(i.unit)})`).join(', ');
-          return `<div style="margin-bottom:6px;"><strong>${esc(p.name)}</strong><br><span class="small-muted">${esc(p.dose || '–')}${ings ? ' · ' + ings : ''}</span></div>`;
+          const stars = p.rating ? ` · ⭐ ${esc(p.rating)}` : '';
+          return `<div style="margin-bottom:6px;"><strong>${esc(p.name)}</strong>${stars}<br><span class="small-muted">${esc(p.dose || '–')}${ings ? ' · ' + ings : ''}</span></div>`;
         }).join('')
       : '<span class="small-muted">–</span>';
     return `
@@ -848,11 +1061,12 @@ function renderToday() {
       const isDone = !!personLog[logKey];
       if (isDone) done++;
       const chips = (p.ingredients || []).map(i => `<span class="chip chip-teal">${esc(i.name)}: ${i.amount} ${esc(i.unit)}</span>`).join('');
+      const ratingChip = p.rating ? `<span class="rating-badge">⭐ ${esc(p.rating)}${p.reviewCount ? ' (' + esc(p.reviewCount) + ')' : ''}</span>` : '';
       return `
         <div class="intake-item ${isDone ? 'done' : ''}" onclick="toggleIntake('${p.id}','${slotKey}')">
           <div class="check-box">${isDone ? '✓' : ''}</div>
           <div class="intake-body">
-            <div class="intake-name">${esc(p.name)}</div>
+            <div class="intake-name">${esc(p.name)} ${ratingChip}</div>
             <div class="intake-meta">${esc(p.dose || '1 Portion')}${p.brand ? ' · ' + esc(p.brand) : ''}</div>
             <div class="ing-chips">${chips}</div>
           </div>
@@ -911,19 +1125,31 @@ function personBadge(p) {
   return '<span class="chip chip-green">💑 Christian &amp; Elke</span>';
 }
 
+function formatUpdatedDate(iso) {
+  if (!iso) return 'Noch nicht synchronisiert';
+  try {
+    const d = new Date(iso);
+    return 'Stand: ' + d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) { return ''; }
+}
+
 function renderProducts() {
   const q = (document.getElementById('prodSearch').value || '').toLowerCase();
   const base = prodFilter === 'active' ? products.filter(p => isProductForPerson(p, activePerson)) : products;
   document.getElementById('prodCount').textContent = base.length;
-  const filtered = base.filter(p =>
-    p.name.toLowerCase().includes(q) ||
-    (p.brand || '').toLowerCase().includes(q) ||
-    (p.dose || '').toLowerCase().includes(q) ||
-    (p.code || '').toLowerCase().includes(q) ||
-    (p.nutrition || '').toLowerCase().includes(q) ||
-    (p.notes || '').toLowerCase().includes(q) ||
-    (p.ingredients || []).some(i => i.name.toLowerCase().includes(q))
-  );
+  const filtered = base.filter(p => {
+    const commentsText = (p.reviewComments || []).map(c => (c.text || '') + ' ' + (c.author || '')).join(' ').toLowerCase();
+    return p.name.toLowerCase().includes(q) ||
+      (p.brand || '').toLowerCase().includes(q) ||
+      (p.asin || '').toLowerCase().includes(q) ||
+      (p.dose || '').toLowerCase().includes(q) ||
+      (p.code || '').toLowerCase().includes(q) ||
+      (p.nutrition || '').toLowerCase().includes(q) ||
+      (p.reviewPros || '').toLowerCase().includes(q) ||
+      (p.reviewCons || '').toLowerCase().includes(q) ||
+      commentsText.includes(q) ||
+      (p.ingredients || []).some(i => i.name.toLowerCase().includes(q));
+  });
 
   const list = document.getElementById('productList');
   if (!filtered.length) { list.innerHTML = '<div class="card small-muted">Keine passenden Produkte gefunden.</div>'; return; }
@@ -932,41 +1158,53 @@ function renderProducts() {
   list.innerHTML = filtered.map(p => {
     const thumb = p.photo ? `<img class="prod-thumb" src="${p.photo}" alt="Foto" />` : `<div class="prod-thumb">💊</div>`;
     const chips = (p.ingredients || []).map(i => `<span class="chip chip-teal">${esc(i.name)}: ${i.amount} ${esc(i.unit)}</span>`).join('');
-    const srcs = (p.sources || []).slice(0, 3).map(u => `<a class="source-link" href="${esc(u)}" target="_blank" rel="noopener">🔗 Quelle</a>`).join(' · ');
+    const amzLink = buildAmazonSearchUrl(p);
+    const hasReviews = p.rating || p.reviewPros || p.reviewCons || (p.reviewComments && p.reviewComments.length);
+    const commentsHtml = (p.reviewComments || []).length
+      ? `<details style="margin-top:6px;"><summary style="font-size:12px;color:#92400e;">💬 ${p.reviewComments.length} Kundenkommentar${p.reviewComments.length === 1 ? '' : 'e'} anzeigen</summary>` +
+        p.reviewComments.map(c => `<div class="comment-item"><strong>${esc(c.author || 'Amazon-Kunde')}</strong>${c.rating ? ' · ⭐ ' + esc(c.rating) : ''}${c.date ? ' · ' + esc(c.date) : ''}<br>${esc(c.text)}</div>`).join('') +
+        `</details>`
+      : '';
+
+    const reviewBlock = hasReviews ? `
+      <div class="review-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <span style="font-weight:800;color:#92400e;">⭐ Amazon-Bewertung: ${esc(p.rating || '–')} / 5${p.reviewCount ? ' (' + esc(p.reviewCount) + ' Bewertungen)' : ''}</span>
+          <span class="small-muted">${formatUpdatedDate(p.updatedAt)}</span>
+        </div>
+        ${p.reviewPros ? `<div><strong>👍 Lob:</strong> ${esc(p.reviewPros)}</div>` : ''}
+        ${p.reviewCons ? `<div style="margin-top:2px;"><strong>👎 Kritik:</strong> ${esc(p.reviewCons)}</div>` : ''}
+        ${commentsHtml}
+      </div>
+    ` : `<div class="small-muted" style="margin-top:6px;">${formatUpdatedDate(p.updatedAt)}</div>`;
+
     return `
       <div class="prod-card">
         <div class="prod-head">
           ${thumb}
           <div style="flex:1;min-width:0;">
             <div style="font-weight:800;font-size:15px;">${esc(p.name)}</div>
-            <div class="small-muted">${esc(p.brand || 'Ohne Hersteller')} · <strong>Dosierung:</strong> ${esc(p.dose || '–')}</div>
+            <div class="small-muted">${esc(p.brand || 'Hersteller')} · ${esc(p.packSize || '')}${p.packSize ? ' · ' : ''}<strong>Dosierung:</strong> ${esc(p.dose || '–')}</div>
             <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">
-              ${personBadge(p.person || 'both')}
+              ${personBadge(p.person)}
               <span class="chip chip-amber">${slotLabel[p.slot] || p.slot}</span>
-              ${p.code ? `<span class="chip">EAN/QR: ${esc(p.code)}</span>` : ''}
+              ${p.asin ? `<span class="chip chip-amz">ASIN: ${esc(p.asin)}</span>` : ''}
+              ${p.rating ? `<span class="rating-badge">⭐ ${esc(p.rating)}</span>` : ''}
             </div>
           </div>
         </div>
         <div class="ing-chips" style="margin-top:8px;">${chips}</div>
         ${p.nutrition ? `<div class="small-muted" style="margin-top:6px;">🥗 <strong>Nährwerte:</strong> ${esc(p.nutrition)}</div>` : ''}
-        ${p.notes ? `<div class="small-muted" style="margin-top:4px;">📝 ${esc(p.notes)}</div>` : ''}
-        ${srcs ? `<div style="margin-top:4px;">${srcs}</div>` : ''}
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        ${reviewBlock}
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+          <button class="btn btn-amz btn-sm" onclick="updateSingleProductNow('${p.id}')">🔄 Amazon-Update</button>
+          <a class="btn btn-secondary btn-sm" href="${esc(amzLink)}" target="_blank" rel="noopener" style="text-decoration:none;">🛒 Amazon.de</a>
           <button class="btn btn-secondary btn-sm" onclick="editProduct('${p.id}')">✏️ Bearbeiten</button>
-          <button class="btn btn-blue btn-sm" onclick="analyzeSingleProduct('${p.id}')">🔬 Analysieren</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">🗑️ Löschen</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">🗑️</button>
         </div>
       </div>
     `;
   }).join('');
-}
-
-function analyzeSingleProduct(id) {
-  const p = products.find(x => x.id === id);
-  if (!p) return;
-  document.getElementById('analysisScope').value = 'all';
-  document.getElementById('analysisQuery').value = p.name;
-  switchView('check');
 }
 
 function openAddForm() { resetForm(); document.getElementById('fPerson').value = activePerson; switchView('scan'); }
@@ -975,19 +1213,29 @@ function editProduct(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
   resetForm();
-  document.getElementById('formTitle').textContent = '✏️ Produkt bearbeiten';
+  document.getElementById('formTitle').textContent = '✏️ Produkt & Amazon-Daten bearbeiten';
   document.getElementById('editId').value = p.id;
   document.getElementById('fName').value = p.name || '';
   document.getElementById('fPerson').value = p.person || 'both';
   document.getElementById('fBrand').value = p.brand || '';
   document.getElementById('fSlot').value = p.slot || 'morning';
   document.getElementById('fDose').value = p.dose || '';
+  document.getElementById('fAsin').value = p.asin || '';
+  document.getElementById('fPack').value = p.packSize || '';
   document.getElementById('fCode').value = p.code || '';
+  document.getElementById('fAmazonUrl').value = p.amazonUrl || '';
+  document.getElementById('fAmazonInput').value = p.amazonUrl || p.asin || '';
   document.getElementById('fNutrition').value = p.nutrition || '';
+  document.getElementById('fRating').value = p.rating || '';
+  document.getElementById('fReviewCount').value = p.reviewCount || '';
+  document.getElementById('fReviewPros').value = p.reviewPros || '';
+  document.getElementById('fReviewCons').value = p.reviewCons || '';
   document.getElementById('fNotes').value = p.notes || '';
   currentPhotoData = p.photo || '';
   currentSources = Array.isArray(p.sources) ? [...p.sources] : [];
+  currentComments = Array.isArray(p.reviewComments) ? JSON.parse(JSON.stringify(p.reviewComments)) : [];
   renderSourcesBox();
+  renderCommentsEditor();
   if (currentPhotoData) {
     const img = document.getElementById('photoPreview'); img.src = currentPhotoData; img.style.display = 'block';
   }
@@ -1004,13 +1252,13 @@ function deleteProduct(id) {
 }
 
 function exportBackup() {
-  const data = { version: 4, exportedAt: new Date().toISOString(), products, logs, bookmarks };
+  const data = { version: 5, exportedAt: new Date().toISOString(), products, logs, bookmarks };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'VitalPlan_v4_Backup_' + getDateKey(0) + '.json';
+  a.download = 'VitalPlan_v5_Amazon_Backup_' + getDateKey(0) + '.json';
   a.click();
-  showToast('Backup gespeichert');
+  showToast('Backup (inkl. Bewertungen & Kommentare) gespeichert');
 }
 
 function importBackup(ev) {
@@ -1020,10 +1268,10 @@ function importBackup(ev) {
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
-      if (Array.isArray(data.products)) products = data.products.map(p => ({ person: 'both', nutrition: '', sources: [], ...p }));
+      if (Array.isArray(data.products)) products = data.products.map(normalizeProduct);
       if (data.logs && typeof data.logs === 'object') logs = data.logs;
       if (Array.isArray(data.bookmarks)) bookmarks = data.bookmarks;
-      saveAll(); renderProducts(); renderToday(); showToast('Backup erfolgreich geladen!');
+      saveAll(); renderProducts(); renderToday(); showToast('Backup geladen!');
     } catch (e) { alert('Ungültige Datei'); }
   };
   reader.readAsText(file);
@@ -1044,28 +1292,65 @@ function addIngredientRow(name = '', amount = '', unit = 'mg') {
   document.getElementById('ingContainer').appendChild(div);
 }
 
+function renderCommentsEditor() {
+  const el = document.getElementById('commentsEditorList');
+  if (!currentComments.length) {
+    el.innerHTML = '<div class="small-muted">Noch keine Einzelkommentare gespeichert.</div>';
+    return;
+  }
+  el.innerHTML = currentComments.map((c, idx) => `
+    <div class="comment-item" style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+      <div><strong>${esc(c.author || 'Kunde')}</strong>${c.rating ? ' · ⭐ ' + esc(c.rating) : ''}${c.date ? ' · ' + esc(c.date) : ''}<br>${esc(c.text)}</div>
+      <button type="button" class="btn btn-danger btn-sm" onclick="removeComment(${idx})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addCommentFromInput() {
+  const txt = document.getElementById('newCommentInput').value.trim();
+  if (!txt) return;
+  currentComments.unshift({ author: 'Notiz / Rezension', rating: '', date: new Date().toLocaleDateString('de-DE'), text: txt });
+  document.getElementById('newCommentInput').value = '';
+  renderCommentsEditor();
+}
+function removeComment(idx) {
+  currentComments.splice(idx, 1);
+  renderCommentsEditor();
+}
+
 function renderSourcesBox() {
   const box = document.getElementById('webSourcesBox');
   if (!currentSources.length) { box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="small-muted" style="margin-bottom:4px;"><strong>Gefundene Web-Quellen:</strong></div>' +
+  box.innerHTML = '<div class="small-muted" style="margin-bottom:4px;"><strong>Quellen:</strong></div>' +
     currentSources.slice(0, 5).map(u => `<div><a class="source-link" href="${esc(u)}" target="_blank" rel="noopener">🔗 ${esc(u)}</a></div>`).join('');
 }
 
 function resetForm() {
   stopScanner();
-  document.getElementById('formTitle').textContent = '📷 Scannen oder Foto → Automatische Web-Suche';
+  document.getElementById('formTitle').textContent = '🛒 Amazon-Import, Scan & Foto';
   document.getElementById('editId').value = '';
+  document.getElementById('fAmazonInput').value = '';
   document.getElementById('fName').value = '';
   document.getElementById('fPerson').value = activePerson;
   document.getElementById('fBrand').value = '';
   document.getElementById('fSlot').value = 'morning';
   document.getElementById('fDose').value = '';
+  document.getElementById('fAsin').value = '';
+  document.getElementById('fPack').value = '';
   document.getElementById('fCode').value = '';
+  document.getElementById('fAmazonUrl').value = '';
   document.getElementById('fNutrition').value = '';
+  document.getElementById('fRating').value = '';
+  document.getElementById('fReviewCount').value = '';
+  document.getElementById('fReviewPros').value = '';
+  document.getElementById('fReviewCons').value = '';
   document.getElementById('fNotes').value = '';
+  document.getElementById('rawAmazonText').value = '';
   currentPhotoData = '';
   currentSources = [];
+  currentComments = [];
   renderSourcesBox();
+  renderCommentsEditor();
   document.getElementById('pipelineBox').style.display = 'none';
   document.getElementById('pipelineBox').innerHTML = '';
   const img = document.getElementById('photoPreview'); img.style.display = 'none'; img.src = '';
@@ -1084,21 +1369,31 @@ function buildProductFromForm() {
     if (n && !isNaN(a)) ings.push({ name: n, amount: a, unit: u });
   });
   const editId = document.getElementById('editId').value;
-  return {
+  const asin = document.getElementById('fAsin').value.trim().toUpperCase();
+  const amzUrl = document.getElementById('fAmazonUrl').value.trim() || (asin ? 'https://www.amazon.de/dp/' + asin : '');
+  return normalizeProduct({
     id: editId || ('p_' + Date.now()),
     person: document.getElementById('fPerson').value || 'both',
     name,
     brand: document.getElementById('fBrand').value.trim(),
     slot: document.getElementById('fSlot').value,
     dose: document.getElementById('fDose').value.trim() || '1 Portion täglich',
+    asin,
+    amazonUrl: amzUrl,
+    packSize: document.getElementById('fPack').value.trim(),
     code: document.getElementById('fCode').value.trim(),
     photo: currentPhotoData,
     nutrition: document.getElementById('fNutrition').value.trim(),
+    rating: document.getElementById('fRating').value.trim(),
+    reviewCount: document.getElementById('fReviewCount').value.trim(),
+    reviewPros: document.getElementById('fReviewPros').value.trim(),
+    reviewCons: document.getElementById('fReviewCons').value.trim(),
+    reviewComments: [...currentComments],
     notes: document.getElementById('fNotes').value.trim(),
     sources: [...currentSources],
     updatedAt: new Date().toISOString(),
     ingredients: ings
-  };
+  });
 }
 
 function saveProduct(silent = false) {
@@ -1113,7 +1408,7 @@ function saveProduct(silent = false) {
   saveAll();
   if (!silent) {
     resetForm();
-    showToast('Produkt & alle Daten gespeichert!');
+    showToast('Produkt inkl. Amazon-Daten & Bewertungen gespeichert!');
     switchView('products');
   }
   return obj;
@@ -1129,52 +1424,72 @@ function saveAndOpenAnalysis() {
 }
 
 // ============================================================
-// AUTOMATIC INTERNET SEARCH + OCR + GEMINI GOOGLE-SEARCH GROUNDING
+// COPY-PASTE AMAZON PARSER (WORKS 100% OFFLINE / WITHOUT KEY)
 // ============================================================
-function updatePipeline(steps) {
-  const box = document.getElementById('pipelineBox');
-  box.style.display = 'block';
-  box.innerHTML = steps.map(s => `<div class="pipeline-step"><span>${s.icon}</span><span>${s.text}</span></div>`).join('');
-}
+function extractFromFreeText(rawText) {
+  const out = { name: '', asin: '', rating: '', reviewCount: '', dose: '', nutrition: '', ingredients: [], comments: [] };
+  if (!rawText) return out;
+  out.asin = extractAsin(rawText);
+  const ratingM = rawText.match(/(\d[.,]\d)\s*von\s*5\s*Sternen/i);
+  if (ratingM) out.rating = ratingM[1].replace('.', ',');
+  const countM = rawText.match(/([\d.]+)\s*(?:globale\s*)?(?:Bewertungen|Sternebewertungen|Rezensionen)/i);
+  if (countM) out.reviewCount = countM[1];
+  const doseM = rawText.match(/(?:verzehrempfehlung|dosierung|einnahmeempfehlung|täglich)[^.\n]{0,120}/i);
+  if (doseM) out.dose = doseM[0].trim();
 
-function extractIngredientsAndNutritionFromText(rawText) {
-  const res = { ingredients: [], nutritionParts: [], dose: '', nameCandidate: '' };
-  if (!rawText) return res;
-  const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 2);
-  if (lines.length) {
-    res.nameCandidate = (lines.find(l => !/^\d/.test(l) && !/nährwert|zutaten|verzehrempfehlung|mindestens/i.test(l)) || lines[0]).slice(0, 80);
-  }
-  // Extract dosage sentences
-  const doseMatch = rawText.match(/(?:verzehrempfehlung|dosierung|einnahme|täglich)[^.\n]{0,110}/i);
-  if (doseMatch) res.dose = doseMatch[0].trim();
-
-  // Extract ingredients with amount + unit
   const ingRegex = /([A-Za-zÄÖÜäöüß0-9\-\+\(\)\s]{2,34}?)[:\s]+(\d+(?:[.,]\d+)?)\s*(mg|µg|ug|mcg|ie|iu|g|ml|tropfen|%)\b/gi;
   const seen = new Set();
   let m;
   while ((m = ingRegex.exec(rawText)) !== null) {
     let n = m[1].replace(/^[,;\-\•\·\*\d\.\)\s]+/, '').trim();
-    if (!n || n.length < 2) continue;
-    if (/^(pro|portion|tagesdosis|energie|brennwert|fett|kohlenhydrate|zucker|eiweiß|protein|salz|davon|inhalt|gewicht|nrv|rm)$/i.test(n)) continue;
+    if (!n || n.length < 2 || /^(pro|portion|brennwert|energie|fett|kohlenhydrate|zucker|eiweiß|salz|davon|nrv|sterne|von)$/i.test(n)) continue;
     const amt = parseFloat(m[2].replace(',', '.'));
     let u = m[3];
     if (/^(ug|mcg)$/i.test(u)) u = 'µg';
     if (/^iu$/i.test(u)) u = 'IE';
     if (/^tropfen$/i.test(u)) u = 'Tropfen';
-    const key = n.toLowerCase() + '|' + u;
-    if (!isNaN(amt) && !seen.has(key)) {
-      seen.add(key);
-      res.ingredients.push({ name: n, amount: amt, unit: u });
-    }
+    const k = n.toLowerCase() + '|' + u;
+    if (!isNaN(amt) && !seen.has(k)) { seen.add(k); out.ingredients.push({ name: n, amount: amt, unit: u }); }
   }
 
-  // Extract nutrition facts lines
-  const nutRegex = /(brennwert|energie|fett|gesättigte|kohlenhydrate|zucker|eiweiß|protein|salz|ballaststoffe)[^,\n]{0,40}/gi;
-  let nm;
-  while ((nm = nutRegex.exec(rawText)) !== null) {
-    res.nutritionParts.push(nm[0].trim());
+  const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 25);
+  lines.forEach(l => {
+    if (/rezensiert in|verifizierter kauf|sehr gut|enttäuscht|empfehle|verträglich|wirkung|kapsel/i.test(l) && out.comments.length < 5) {
+      out.comments.push({ author: 'Amazon-Rezension', rating: '', date: '', text: l.slice(0, 280) });
+    }
+  });
+  return out;
+}
+
+function parseCopiedAmazonText() {
+  const txt = document.getElementById('rawAmazonText').value.trim();
+  if (!txt) { showToast('Bitte zuerst Text von Amazon einfügen'); return; }
+  const p = extractFromFreeText(txt);
+  if (p.asin && !document.getElementById('fAsin').value) {
+    document.getElementById('fAsin').value = p.asin;
+    document.getElementById('fAmazonUrl').value = 'https://www.amazon.de/dp/' + p.asin;
   }
-  return res;
+  if (p.rating) document.getElementById('fRating').value = p.rating;
+  if (p.reviewCount) document.getElementById('fReviewCount').value = p.reviewCount;
+  if (p.dose && !document.getElementById('fDose').value) document.getElementById('fDose').value = p.dose;
+  if (p.ingredients.length) {
+    document.getElementById('ingContainer').innerHTML = '';
+    p.ingredients.forEach(i => addIngredientRow(i.name, i.amount, i.unit));
+  }
+  if (p.comments.length) {
+    currentComments = [...p.comments, ...currentComments];
+    renderCommentsEditor();
+  }
+  showToast('Amazon-Text, Bewertungen & Inhaltsstoffe übernommen!');
+}
+
+// ============================================================
+// OPTIMIZED AMAZON.DE RESEARCH ENGINE (GEMINI + GOOGLE SEARCH)
+// ============================================================
+function updatePipeline(steps) {
+  const box = document.getElementById('pipelineBox');
+  box.style.display = 'block';
+  box.innerHTML = steps.map(s => `<div class="pipeline-step"><span>${s.icon}</span><span>${s.text}</span></div>`).join('');
 }
 
 async function runBrowserOCR(dataUrl) {
@@ -1197,74 +1512,52 @@ async function runBrowserOCR(dataUrl) {
   return '';
 }
 
-function parseOFFProduct(pr, sourceUrl) {
-  const out = { name: '', brand: '', dose: '', nutrition: '', notes: '', ingredients: [], sources: [] };
-  if (!pr) return out;
-  out.name = pr.product_name_de || pr.product_name || '';
-  out.brand = pr.brands || '';
-  out.dose = pr.serving_size || '';
-  const n = pr.nutriments || {};
-  const nuts = [];
-  const addN = (label, kServ, k100, unit) => {
-    const val = n[kServ] ?? n[k100];
-    if (val !== undefined && val !== null && val !== '') nuts.push(`${label}: ${val} ${unit}`);
-  };
-  addN('Brennwert', 'energy-kcal_serving', 'energy-kcal_100g', 'kcal');
-  addN('Fett', 'fat_serving', 'fat_100g', 'g');
-  addN('Ges. Fettsäuren', 'saturated-fat_serving', 'saturated-fat_100g', 'g');
-  addN('Kohlenhydrate', 'carbohydrates_serving', 'carbohydrates_100g', 'g');
-  addN('Zucker', 'sugars_serving', 'sugars_100g', 'g');
-  addN('Eiweiß', 'proteins_serving', 'proteins_100g', 'g');
-  addN('Salz', 'salt_serving', 'salt_100g', 'g');
-  if (nuts.length) out.nutrition = nuts.join(', ');
-
-  // Extract vitamins/minerals from nutriments automatically
-  const nutrientMap = [
-    ['vitamin-d', 'Vitamin D', 'µg'], ['vitamin-c', 'Vitamin C', 'mg'], ['vitamin-b12', 'Vitamin B12', 'µg'],
-    ['vitamin-b6', 'Vitamin B6', 'mg'], ['vitamin-e', 'Vitamin E', 'mg'], ['vitamin-k', 'Vitamin K', 'µg'],
-    ['magnesium', 'Magnesium', 'mg'], ['zinc', 'Zink', 'mg'], ['iron', 'Eisen', 'mg'],
-    ['calcium', 'Calcium', 'mg'], ['selenium', 'Selen', 'µg'], ['potassium', 'Kalium', 'mg']
-  ];
-  nutrientMap.forEach(([k, label, defU]) => {
-    const val = n[k + '_serving'] ?? n[k + '_100g'];
-    if (val && !isNaN(parseFloat(val))) {
-      const unit = n[k + '_unit'] || defU;
-      out.ingredients.push({ name: label, amount: parseFloat(val), unit });
-    }
-  });
-
-  const ingText = pr.ingredients_text_de || pr.ingredients_text || '';
-  if (ingText) {
-    out.notes = 'Zutaten: ' + ingText;
-    const parsedIngs = extractIngredientsAndNutritionFromText(ingText).ingredients;
-    if (!out.ingredients.length && parsedIngs.length) out.ingredients = parsedIngs;
-  }
-  if (sourceUrl) out.sources.push(sourceUrl);
-  return out;
-}
-
-async function queryGeminiWithGoogleSearch({ code, name, ocrText, photoBase64 }) {
+async function fetchAmazonProductViaAI({ name = '', brand = '', asin = '', amazonUrl = '', code = '', ocrText = '', photoBase64 = '' }) {
   const apiKey = (document.getElementById('geminiApiKey').value || loadApiKey()).trim();
   if (!apiKey || !navigator.onLine) return null;
 
   const parts = [];
   if (photoBase64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: photoBase64 } });
+
+  const searchHint = [
+    asin ? `ASIN: ${asin}` : '',
+    amazonUrl ? `Amazon-Link: ${amazonUrl}` : '',
+    code ? `EAN/Barcode: ${code}` : '',
+    brand ? `Marke: ${brand}` : '',
+    name ? `Produktname: ${name}` : '',
+    ocrText ? `OCR-Etikett: ${ocrText.slice(0, 500)}` : ''
+  ].filter(Boolean).join(' | ');
+
   parts.push({
-    text: `Du bist ein präziser Produkt-Recherche-Assistent für Nahrungsergänzungsmittel.
-Aufgabe: Erkenne das Produkt (Foto / Barcode "${code}" / Name "${name}" / OCR-Text "${(ocrText || '').slice(0, 600)}") und suche mithilfe der Google-Suche im Internet nach den offiziellen Produktdaten.
-Liefere ALLE gefundenen Infos als reines JSON-Objekt (ohne Markdown-Codeblock):
+    text: `Du bist ein spezialisierter Amazon.de-Produkt-Recherche-Assistent für Nahrungsergänzungsmittel.
+Suche gezielt auf amazon.de (und Herstellerangaben) nach aktuellen Daten zu diesem Produkt:
+${searchHint}
+
+Wichtig: Erfasse ALLE Produktdetails, Inhaltsstoffe mit Konzentration, Nährwertangaben, Dosierung, Packungsgröße/Preis SOWIE die aktuellen Amazon-Kundenbewertungen (Sterne, Anzahl, häufigstes Lob, häufigste Kritik/Nebenwirkungen und 2 bis 4 aussagekräftige Kundenkommentare/Rezensions-Zusammenfassungen).
+
+Antworte AUSSCHLIESSLICH mit einem gültigen JSON-Objekt (ohne Markdown):
 {
-  "name": "Exakter Produktname",
-  "brand": "Hersteller/Marke",
-  "dose": "Verzehrempfehlung / Dosierung pro Tag",
-  "slot": "morning oder evening (Empfehlung nach Robert Franz: D3/K2/OPC/MSM/Q10/B-Vitamine = morning, Magnesium/Zink = evening)",
-  "nutrition": "Vollständige Nährwertangaben (Brennwert, Fett, Kohlenhydrate, Eiweiß, Salz, % NRV)",
-  "notes": "Vollständige Zutatenliste & wichtige Einnahmehinweise",
+  "name": "Exakter Produktname auf Amazon.de",
+  "brand": "Hersteller / Marke",
+  "asin": "10-stellige Amazon ASIN falls gefunden, sonst leer",
+  "amazonUrl": "Direkte https://www.amazon.de/dp/... URL falls gefunden",
+  "packSize": "Packungsgröße & ca. Preis (z.B. 120 Kapseln · ca. 19,90 €)",
+  "dose": "Offizielle Verzehrempfehlung / Dosierung pro Tag",
+  "slot": "morning oder evening (Empfehlung nach Robert Franz)",
+  "nutrition": "Nährwertangaben (Brennwert, Fett, KH, Eiweiß, Salz, % NRV)",
+  "rating": "Sternebewertung z.B. 4,7",
+  "reviewCount": "Anzahl Bewertungen z.B. 2.450",
+  "reviewPros": "Zusammenfassung der wichtigsten positiven Kundenstimmen auf Amazon",
+  "reviewCons": "Zusammenfassung der häufigsten Kritikpunkte/Hinweise aus Amazon-Rezensionen",
+  "reviewComments": [
+    {"author": "Kunde / Verifizierter Kauf", "rating": "5/5", "date": "2026", "text": "Kurze prägnante Wiedergabe eines typischen positiven oder kritischen Amazon-Kommentars"}
+  ],
+  "notes": "Vollständige Zutatenliste & Einnahmehinweise",
   "ingredients": [
-    {"name": "Inhaltsstoff", "amount": 0, "unit": "mg"}
+    {"name": "Wirkstoff", "amount": 0, "unit": "mg"}
   ]
 }
-Erlaubte Einheiten: "mg", "µg", "IE", "g", "ml", "Tropfen", "%".`
+Erlaubte Einheiten in ingredients: "mg", "µg", "IE", "g", "ml", "Tropfen", "%".`
   });
 
   try {
@@ -1291,140 +1584,294 @@ Erlaubte Einheiten: "mg", "µg", "IE", "g", "ml", "Tropfen", "%".`
   return null;
 }
 
-async function runAutomaticInternetPipeline({ trigger = 'auto', codeOverride = null, photoBase64Override = null } = {}) {
+async function fetchOpenFoodFactsFallback(code, name) {
+  if (!navigator.onLine) return null;
+  const parsePr = (pr, srcUrl) => {
+    const n = pr.nutriments || {};
+    const nuts = [];
+    const add = (l, a, b, u) => { const v = n[a] ?? n[b]; if (v !== undefined && v !== null && v !== '') nuts.push(`${l}: ${v} ${u}`); };
+    add('Brennwert', 'energy-kcal_serving', 'energy-kcal_100g', 'kcal');
+    add('Fett', 'fat_serving', 'fat_100g', 'g');
+    add('KH', 'carbohydrates_serving', 'carbohydrates_100g', 'g');
+    add('Eiweiß', 'proteins_serving', 'proteins_100g', 'g');
+    add('Salz', 'salt_serving', 'salt_100g', 'g');
+    const ingText = pr.ingredients_text_de || pr.ingredients_text || '';
+    const parsedIngs = extractFromFreeText(ingText).ingredients;
+    return {
+      name: pr.product_name_de || pr.product_name || '',
+      brand: pr.brands || '',
+      dose: pr.serving_size || '',
+      nutrition: nuts.join(', '),
+      notes: ingText ? ('Zutaten: ' + ingText) : '',
+      ingredients: parsedIngs,
+      sources: srcUrl ? [srcUrl] : []
+    };
+  };
+
+  if (code && /^\d{8,14}$/.test(code)) {
+    try {
+      const r = await fetch(`https://de.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`);
+      const d = await r.json();
+      if (d && d.status === 1 && d.product) return parsePr(d.product, `https://de.openfoodfacts.org/produkt/${code}`);
+    } catch (e) {}
+  }
+  if (name) {
+    try {
+      const r = await fetch(`https://de.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(name)}&search_simple=1&action=process&json=1&page_size=1`);
+      const d = await r.json();
+      if (d && Array.isArray(d.products) && d.products.length) {
+        const first = d.products[0];
+        return parsePr(first, first.code ? `https://de.openfoodfacts.org/produkt/${first.code}` : '');
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function runAmazonPipeline({ trigger = 'auto', codeOverride = null, photoBase64Override = null } = {}) {
+  syncAsinFromInput();
+  const asin = document.getElementById('fAsin').value.trim().toUpperCase();
+  const amazonUrl = document.getElementById('fAmazonUrl').value.trim();
   const code = (codeOverride !== null ? codeOverride : document.getElementById('fCode').value).trim();
   let name = document.getElementById('fName').value.trim();
+  const brand = document.getElementById('fBrand').value.trim();
   const photoBase64 = photoBase64Override !== null ? photoBase64Override : (currentPhotoData ? currentPhotoData.split(',')[1] : '');
   const apiKey = (document.getElementById('geminiApiKey').value || loadApiKey()).trim();
 
   const steps = [
-    { icon: '✅', text: trigger === 'photo' ? 'Foto aufgenommen' : (trigger === 'code' ? `Code erfasst (${code})` : 'Starte Internet-Suche') },
-    { icon: '⏳', text: 'Suche im Internet nach Produktname, Inhaltsstoffen, Nährwerten & Dosierung...' }
+    { icon: '✅', text: trigger === 'amazon' ? `Amazon-Suche gestartet (${asin || amazonUrl || name})` : (trigger === 'photo' ? 'Foto erfasst' : 'Code/Name erfasst') },
+    { icon: '⏳', text: 'Rufe Amazon.de-Produktdaten, Inhaltsstoffe, Nährwerte & Kundenbewertungen ab...' }
   ];
   updatePipeline(steps);
 
-  const merged = { name: name || '', brand: '', dose: '', slot: '', nutrition: '', notes: '', ingredients: [], sources: [] };
-  const mergeData = (src) => {
-    if (!src) return;
-    if (src.name && (!merged.name || merged.name.length < 4)) merged.name = src.name;
-    if (src.brand && !merged.brand) merged.brand = src.brand;
-    if (src.dose && !merged.dose) merged.dose = src.dose;
-    if (src.slot && !merged.slot) merged.slot = src.slot;
-    if (src.nutrition && !merged.nutrition) merged.nutrition = src.nutrition;
-    if (src.notes) merged.notes = merged.notes ? (merged.notes + '\n' + src.notes) : src.notes;
-    if (Array.isArray(src.ingredients) && src.ingredients.length && !merged.ingredients.length) {
-      merged.ingredients = src.ingredients;
-    }
-    if (Array.isArray(src.sources)) {
-      src.sources.forEach(u => { if (u && !merged.sources.includes(u)) merged.sources.push(u); });
-    }
-  };
-
   let ocrText = '';
-
-  // Step A: If Photo & NO Gemini key, run live client-side OCR first to read product name & ingredients from photo!
   if (photoBase64 && !apiKey && navigator.onLine) {
-    steps[1] = { icon: '⏳', text: 'Lese Text aus dem Foto (automatische OCR-Texterkennung)...' };
+    steps[1] = { icon: '⏳', text: 'Lese Etikettentext per OCR aus dem Foto...' };
     updatePipeline(steps);
     ocrText = await runBrowserOCR(currentPhotoData);
     if (ocrText) {
-      const ocrParsed = extractIngredientsAndNutritionFromText(ocrText);
-      if (ocrParsed.nameCandidate && !merged.name) merged.name = ocrParsed.nameCandidate;
-      if (ocrParsed.dose) merged.dose = ocrParsed.dose;
-      if (ocrParsed.nutritionParts.length) merged.nutrition = ocrParsed.nutritionParts.join(', ');
-      if (ocrParsed.ingredients.length) merged.ingredients = ocrParsed.ingredients;
-      steps.push({ icon: '✅', text: `Foto-Text erkannt (${ocrParsed.ingredients.length} Wirkstoffe aus Etikett)` });
-      updatePipeline(steps);
-    }
-  }
-
-  // Step B: Gemini 2.5 Flash + LIVE Google Search Grounding (if API key configured)
-  if (apiKey && navigator.onLine) {
-    steps[1] = { icon: '⏳', text: 'KI + Live-Google-Suche ermittelt Produktname, Inhaltsstoffe, Nährwerte & Dosierung...' };
-    updatePipeline(steps);
-    const geminiRes = await queryGeminiWithGoogleSearch({ code, name: merged.name, ocrText, photoBase64 });
-    if (geminiRes) {
-      mergeData(geminiRes);
-      steps[1] = { icon: '✅', text: `KI-Websuche erfolgreich: "${esc(merged.name || 'Produkt')}" (${merged.ingredients.length} Inhaltsstoffe)` };
-      updatePipeline(steps);
-    }
-  }
-
-  // Step C: Open Food Facts DE + World + Open Products Facts by Barcode
-  if (code && /^\d{8,14}$/.test(code) && navigator.onLine) {
-    const endpoints = [
-      `https://de.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`,
-      `https://world.openproductsfacts.org/api/v0/product/${encodeURIComponent(code)}.json`
-    ];
-    for (const url of endpoints) {
-      try {
-        const r = await fetch(url);
-        const d = await r.json();
-        if (d && d.status === 1 && d.product) {
-          const webLink = url.includes('productsfacts')
-            ? `https://world.openproductsfacts.org/product/${code}`
-            : `https://de.openfoodfacts.org/produkt/${code}`;
-          mergeData(parseOFFProduct(d.product, webLink));
-          steps[1] = { icon: '✅', text: `In Produktdatenbank gefunden: "${esc(merged.name)}"` };
-          updatePipeline(steps);
-          break;
-        }
-      } catch (e) {}
-    }
-  }
-
-  // Step D: Open Food Facts DE Text Search by product name (fills missing nutrition / ingredients when searching by name or OCR)
-  if (merged.name && navigator.onLine && (!merged.nutrition || !merged.ingredients.length)) {
-    try {
-      const searchUrl = `https://de.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(merged.name)}&search_simple=1&action=process&json=1&page_size=1`;
-      const r = await fetch(searchUrl);
-      const d = await r.json();
-      if (d && Array.isArray(d.products) && d.products.length > 0) {
-        const first = d.products[0];
-        const webLink = first.code ? `https://de.openfoodfacts.org/produkt/${first.code}` : '';
-        mergeData(parseOFFProduct(first, webLink));
-        if (!steps[1].icon.includes('✅')) {
-          steps[1] = { icon: '✅', text: `Per Web-Namenssuche gefunden: "${esc(merged.name)}"` };
-          updatePipeline(steps);
-        }
+      const p = extractFromFreeText(ocrText);
+      if (p.asin && !document.getElementById('fAsin').value) document.getElementById('fAsin').value = p.asin;
+      if (p.dose && !document.getElementById('fDose').value) document.getElementById('fDose').value = p.dose;
+      if (p.ingredients.length) {
+        document.getElementById('ingContainer').innerHTML = '';
+        p.ingredients.forEach(i => addIngredientRow(i.name, i.amount, i.unit));
       }
-    } catch (e) {}
+    }
   }
 
-  // Apply all found values to form
-  if (merged.name) document.getElementById('fName').value = merged.name;
-  if (merged.brand) document.getElementById('fBrand').value = merged.brand;
-  if (merged.dose) document.getElementById('fDose').value = merged.dose;
-  if (merged.slot === 'morning' || merged.slot === 'evening' || merged.slot === 'both') {
-    document.getElementById('fSlot').value = merged.slot;
+  let data = null;
+  if (apiKey && navigator.onLine) {
+    data = await fetchAmazonProductViaAI({ name, brand, asin, amazonUrl, code, ocrText, photoBase64 });
   }
-  if (merged.nutrition) document.getElementById('fNutrition').value = merged.nutrition;
-  if (merged.notes) document.getElementById('fNotes').value = merged.notes;
-  if (merged.ingredients.length) {
-    document.getElementById('ingContainer').innerHTML = '';
-    merged.ingredients.forEach(i => addIngredientRow(i.name, i.amount, i.unit || 'mg'));
+  if (!data || !data.name) {
+    const off = await fetchOpenFoodFactsFallback(code, name || (ocrText.split('\n')[0] || '').trim());
+    if (off) data = { ...(off || {}), ...(data || {}) };
   }
-  currentSources = merged.sources;
-  renderSourcesBox();
 
-  // Auto-save automatically whenever a product name was found or already entered
+  if (data) {
+    if (data.name) document.getElementById('fName').value = data.name;
+    if (data.brand) document.getElementById('fBrand').value = data.brand;
+    if (data.asin) document.getElementById('fAsin').value = data.asin.toUpperCase();
+    if (data.amazonUrl) document.getElementById('fAmazonUrl').value = data.amazonUrl;
+    else if (data.asin) document.getElementById('fAmazonUrl').value = 'https://www.amazon.de/dp/' + data.asin.toUpperCase();
+    if (data.packSize) document.getElementById('fPack').value = data.packSize;
+    if (data.dose) document.getElementById('fDose').value = data.dose;
+    if (data.slot === 'morning' || data.slot === 'evening' || data.slot === 'both') document.getElementById('fSlot').value = data.slot;
+    if (data.nutrition) document.getElementById('fNutrition').value = data.nutrition;
+    if (data.rating) document.getElementById('fRating').value = String(data.rating);
+    if (data.reviewCount) document.getElementById('fReviewCount').value = String(data.reviewCount);
+    if (data.reviewPros) document.getElementById('fReviewPros').value = data.reviewPros;
+    if (data.reviewCons) document.getElementById('fReviewCons').value = data.reviewCons;
+    if (data.notes) document.getElementById('fNotes').value = data.notes;
+    if (Array.isArray(data.ingredients) && data.ingredients.length) {
+      document.getElementById('ingContainer').innerHTML = '';
+      data.ingredients.forEach(i => addIngredientRow(i.name, i.amount, i.unit || 'mg'));
+    }
+    if (Array.isArray(data.reviewComments) && data.reviewComments.length) {
+      currentComments = data.reviewComments;
+      renderCommentsEditor();
+    }
+    if (Array.isArray(data.sources)) {
+      currentSources = data.sources;
+      renderSourcesBox();
+    }
+  }
+
   const finalName = document.getElementById('fName').value.trim();
   if (finalName) {
     const saved = saveProduct(true);
-    steps.push({
-      icon: '💾',
-      text: `<strong>Automatisch gespeichert:</strong> ${esc(saved.name)} (${saved.ingredients.length} Inhaltsstoffe, Nährwerte &amp; Dosierung für Analyse bereit)`
-    });
+    steps[1] = { icon: '✅', text: `Amazon-Daten geladen: <strong>${esc(saved.name)}</strong>${saved.rating ? ' (⭐ ' + esc(saved.rating) + ')' : ''}` };
+    steps.push({ icon: '💾', text: `Automatisch gespeichert (${saved.ingredients.length} Inhaltsstoffe, ${saved.reviewComments.length} Kommentare).` });
     updatePipeline(steps);
-    showToast('Im Internet gefunden & automatisch gespeichert!');
+    showToast('Amazon-Daten & Bewertungen gespeichert!');
   } else {
-    steps[1] = { icon: '⚠️', text: 'Kein direkter Treffer ohne API-Key – öffne oben "Live-Websuche & KI-Foto-Analyse" für Google-Suche oder trage den Namen ein.' };
+    steps[1] = { icon: '⚠️', text: 'Für vollautomatischen Amazon.de-Abruf inkl. Bewertungen bitte oben deinen kostenlosen Gemini API-Key hinterlegen.' };
     updatePipeline(steps);
     document.getElementById('apiSettingsBox').open = true;
-    showToast('Bitte Produktnamen ergänzen oder Gemini API-Key hinterlegen');
+    showToast('Gemini API-Key für Amazon-Live-Abruf empfohlen');
   }
 }
 
+// ============================================================
+// BATCH UPDATE ALL SAVED PRODUCTS FROM AMAZON.DE
+// ============================================================
+function mergeProductUpdate(existing, fresh) {
+  if (!fresh) return { updated: existing, changes: [] };
+  const changes = [];
+  const next = { ...existing };
+
+  const upd = (field, label, allowOverwrite = true) => {
+    const val = fresh[field];
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      if (!next[field] || (allowOverwrite && String(next[field]).trim() !== String(val).trim())) {
+        next[field] = String(val).trim();
+        changes.push(label);
+      }
+    }
+  };
+
+  upd('asin', 'ASIN', true);
+  upd('amazonUrl', 'Amazon-Link', true);
+  upd('packSize', 'Packung/Preis', true);
+  upd('brand', 'Marke', false);
+  upd('dose', 'Dosierung', true);
+  upd('nutrition', 'Nährwerte', true);
+  upd('rating', 'Sterne', true);
+  upd('reviewCount', 'Bewertungsanzahl', true);
+  upd('reviewPros', 'Lob-Zusammenfassung', true);
+  upd('reviewCons', 'Kritik-Zusammenfassung', true);
+
+  if (fresh.asin && !next.amazonUrl) next.amazonUrl = 'https://www.amazon.de/dp/' + fresh.asin.toUpperCase();
+
+  if (Array.isArray(fresh.ingredients) && fresh.ingredients.length && (!next.ingredients || !next.ingredients.length)) {
+    next.ingredients = fresh.ingredients;
+    changes.push(`${fresh.ingredients.length} Inhaltsstoffe`);
+  }
+
+  if (Array.isArray(fresh.reviewComments) && fresh.reviewComments.length) {
+    const existingTexts = new Set((next.reviewComments || []).map(c => (c.text || '').trim().toLowerCase()));
+    const added = fresh.reviewComments.filter(c => c.text && !existingTexts.has(c.text.trim().toLowerCase()));
+    if (added.length) {
+      next.reviewComments = [...added, ...(next.reviewComments || [])].slice(0, 12);
+      changes.push(`+${added.length} Kommentare`);
+    }
+  }
+
+  if (Array.isArray(fresh.sources) && fresh.sources.length) {
+    const mergedSrc = [...new Set([...fresh.sources, ...(next.sources || [])])];
+    next.sources = mergedSrc.slice(0, 8);
+  }
+
+  if (fresh.notes && (!next.notes || next.notes.length < 25)) {
+    next.notes = fresh.notes;
+    changes.push('Hinweise');
+  }
+
+  next.updatedAt = new Date().toISOString();
+  return { updated: next, changes };
+}
+
+async function updateSingleProductNow(prodId) {
+  const idx = products.findIndex(p => p.id === prodId);
+  if (idx < 0) return;
+  const p = products[idx];
+  const apiKey = (document.getElementById('geminiApiKey').value || loadApiKey()).trim();
+  if (!navigator.onLine) { showToast('Keine Internetverbindung für Amazon-Update'); return; }
+  if (!apiKey) {
+    showToast('Bitte unter "Amazon → Live-Amazon-Datenabruf" deinen Gemini API-Key eintragen');
+    switchView('scan');
+    document.getElementById('apiSettingsBox').open = true;
+    return;
+  }
+
+  showToast(`Aktualisiere "${p.name}" über Amazon.de...`);
+  const fresh = await fetchAmazonProductViaAI({
+    name: p.name, brand: p.brand, asin: p.asin, amazonUrl: p.amazonUrl, code: p.code
+  });
+  if (fresh) {
+    const { updated, changes } = mergeProductUpdate(p, fresh);
+    products[idx] = updated;
+    saveAll();
+    renderProducts();
+    renderToday();
+    showToast(changes.length ? `Aktualisiert (${changes.slice(0,3).join(', ')})` : 'Produkt ist bereits auf aktuellem Stand');
+  } else {
+    showToast('Keine neuen Amazon-Daten abrufbar');
+  }
+}
+
+function stopBatchUpdate() {
+  batchAbort = true;
+  document.getElementById('syncSubtitle').textContent = 'Abbruch angefordert...';
+}
+
+async function startBatchUpdateAll() {
+  if (batchRunning) return;
+  if (!navigator.onLine) { showToast('Internetverbindung erforderlich'); return; }
+  const apiKey = (document.getElementById('geminiApiKey').value || loadApiKey()).trim();
+  if (!apiKey) {
+    showToast('Bitte zuerst unter "Amazon → Live-Amazon-Datenabruf" Gemini API-Key speichern');
+    switchView('scan');
+    document.getElementById('apiSettingsBox').open = true;
+    return;
+  }
+
+  batchRunning = true;
+  batchAbort = false;
+  const panel = document.getElementById('syncPanel');
+  const bar = document.getElementById('syncBar');
+  const sub = document.getElementById('syncSubtitle');
+  const log = document.getElementById('syncLog');
+  const stopBtn = document.getElementById('btnStopSync');
+  panel.style.display = 'block';
+  stopBtn.style.display = 'inline-flex';
+  log.innerHTML = '';
+  bar.style.width = '0%';
+
+  const total = products.length;
+  let updatedCount = 0;
+
+  for (let i = 0; i < total; i++) {
+    if (batchAbort) {
+      log.innerHTML += `<div>⏹️ Aktualisierung nach ${i} von ${total} Produkten gestoppt.</div>`;
+      break;
+    }
+    const p = products[i];
+    sub.textContent = `Prüfe (${i + 1}/${total}): ${p.name} auf Amazon.de...`;
+    bar.style.width = Math.round(((i) / total) * 100) + '%';
+
+    const fresh = await fetchAmazonProductViaAI({
+      name: p.name, brand: p.brand, asin: p.asin, amazonUrl: p.amazonUrl, code: p.code
+    });
+
+    if (fresh) {
+      const { updated, changes } = mergeProductUpdate(p, fresh);
+      products[i] = updated;
+      saveAll();
+      updatedCount++;
+      const badge = updated.rating ? ` ⭐ ${esc(updated.rating)}` : '';
+      log.innerHTML += `<div>✅ <strong>${esc(updated.name)}</strong>${badge} – ${changes.length ? esc(changes.join(', ')) : 'Geprüft (aktuell)'}</div>`;
+    } else {
+      log.innerHTML += `<div>⚠️ <strong>${esc(p.name)}</strong> – Keine Antwort erhalten</div>`;
+    }
+    log.scrollTop = log.scrollHeight;
+    bar.style.width = Math.round(((i + 1) / total) * 100) + '%';
+  }
+
+  batchRunning = false;
+  stopBtn.textContent = 'Schließen';
+  stopBtn.onclick = () => { panel.style.display = 'none'; stopBtn.textContent = 'Abbrechen'; stopBtn.onclick = stopBatchUpdate; };
+  sub.textContent = `Fertig! ${updatedCount} von ${total} Produkten mit Amazon.de-Daten, Bewertungen & Kommentaren aktualisiert.`;
+  renderProducts();
+  renderToday();
+  if (document.getElementById('view-check').classList.contains('active')) runAnalysis();
+  showToast(`Alle ${updatedCount} Produkte aktualisiert!`);
+}
+
+// ============================================================
+// CAMERA & PHOTO HANDLERS
+// ============================================================
 async function handleLabelPhoto(ev) {
   const file = ev.target.files[0];
   if (!file) return;
@@ -1444,24 +1891,26 @@ async function handleLabelPhoto(ev) {
       currentPhotoData = canvas.toDataURL('image/jpeg', 0.8);
       const prev = document.getElementById('photoPreview'); prev.src = currentPhotoData; prev.style.display = 'block';
 
-      // Also attempt native BarcodeDetector on the taken photo itself!
       let detectedCode = document.getElementById('fCode').value.trim();
       if (!detectedCode && 'BarcodeDetector' in window) {
         try {
           const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'qr_code', 'code_128', 'upc_a'] });
           const codes = await det.detect(canvas);
           if (codes.length) {
-            detectedCode = codes[0].rawValue;
-            document.getElementById('fCode').value = detectedCode;
+            const val = codes[0].rawValue;
+            const asinFromQr = extractAsin(val);
+            if (asinFromQr) {
+              document.getElementById('fAsin').value = asinFromQr;
+              document.getElementById('fAmazonUrl').value = 'https://www.amazon.de/dp/' + asinFromQr;
+            } else {
+              detectedCode = val;
+              document.getElementById('fCode').value = val;
+            }
           }
         } catch (err) {}
       }
 
-      await runAutomaticInternetPipeline({
-        trigger: 'photo',
-        codeOverride: detectedCode,
-        photoBase64Override: currentPhotoData.split(',')[1]
-      });
+      await runAmazonPipeline({ trigger: 'photo', codeOverride: detectedCode, photoBase64Override: currentPhotoData.split(',')[1] });
     };
     img.src = e.target.result;
   };
@@ -1472,7 +1921,7 @@ async function handleLabelPhoto(ev) {
 async function toggleScanner() {
   if (scannerStream) { stopScanner(); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    updatePipeline([{ icon: '⚠️', text: 'Live-Kamera erfordert HTTPS (vitalplan.pages.dev).' }]);
+    updatePipeline([{ icon: '⚠️', text: 'Kamera erfordert HTTPS (vitalplan.pages.dev).' }]);
     return;
   }
   try {
@@ -1481,7 +1930,7 @@ async function toggleScanner() {
     video.srcObject = scannerStream; await video.play();
     document.getElementById('scannerBox').classList.add('active');
     if ('BarcodeDetector' in window) {
-      updatePipeline([{ icon: '📡', text: 'Scanner aktiv – Barcode oder QR-Code in den Rahmen halten...' }]);
+      updatePipeline([{ icon: '📡', text: 'Scanner aktiv – Barcode oder Amazon-QR in den Rahmen halten...' }]);
       const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'qr_code', 'code_128', 'upc_a'] });
       scannerTimer = setInterval(async () => {
         if (!scannerStream) return;
@@ -1490,13 +1939,20 @@ async function toggleScanner() {
           if (codes.length) {
             const val = codes[0].rawValue;
             stopScanner();
-            document.getElementById('fCode').value = val;
-            await runAutomaticInternetPipeline({ trigger: 'code', codeOverride: val });
+            const asin = extractAsin(val);
+            if (asin) {
+              document.getElementById('fAmazonInput').value = val;
+              syncAsinFromInput();
+              await runAmazonPipeline({ trigger: 'amazon' });
+            } else {
+              document.getElementById('fCode').value = val;
+              await runAmazonPipeline({ trigger: 'code', codeOverride: val });
+            }
           }
         } catch (e) {}
       }, 280);
     } else {
-      updatePipeline([{ icon: 'ℹ️', text: 'Direkter Barcode-Scanner wird von Chrome (Android) unterstützt – nutze sonst "Produkt fotografieren".' }]);
+      updatePipeline([{ icon: 'ℹ️', text: 'Direkter Barcode-Scanner wird von Chrome (Android) unterstützt – nutze sonst "Produkt fotografieren" oder Amazon-Link.' }]);
     }
   } catch (err) {
     updatePipeline([{ icon: '⚠️', text: 'Kamera-Zugriff fehlgeschlagen: ' + esc(err.message) }]);
@@ -1510,12 +1966,9 @@ function stopScanner() {
 }
 
 // ============================================================
-// ANALYSIS & QUERY ENGINE OVER ALL SAVED DATA
+// ANALYSIS & QUERY ENGINE (INCL. AMAZON REVIEWS & COMMENTS)
 // ============================================================
-function quickAnalysis(q) {
-  document.getElementById('analysisQuery').value = q;
-  runAnalysis();
-}
+function quickAnalysis(q) { document.getElementById('analysisQuery').value = q; runAnalysis(); }
 
 function moveProductSlot(prodId, newSlot) {
   const p = products.find(x => x.id === prodId);
@@ -1528,24 +1981,8 @@ function moveProductSlot(prodId, newSlot) {
 function runAnalysis() {
   const scope = document.getElementById('analysisScope').value;
   const q = (document.getElementById('analysisQuery').value || '').trim().toLowerCase();
-  const baseProds = scope === 'active'
-    ? products.filter(p => isProductForPerson(p, activePerson))
-    : products;
+  const baseProds = scope === 'active' ? products.filter(p => isProductForPerson(p, activePerson)) : products;
 
-  const isSpecialKeyword = !q || q === 'nährwerte' || q === 'dosierung' || q.includes('gesamt');
-  const matches = isSpecialKeyword
-    ? baseProds
-    : baseProds.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        (p.brand || '').toLowerCase().includes(q) ||
-        (p.dose || '').toLowerCase().includes(q) ||
-        (p.nutrition || '').toLowerCase().includes(q) ||
-        (p.notes || '').toLowerCase().includes(q) ||
-        (p.code || '').toLowerCase().includes(q) ||
-        (p.ingredients || []).some(i => i.name.toLowerCase().includes(q))
-      );
-
-  // 1. Compare Christian vs Elke mode
   if (scope === 'both_compare') {
     const sumFor = (person) => {
       const m = {};
@@ -1577,7 +2014,39 @@ function runAnalysis() {
     return;
   }
 
-  // 2. Ingredient totals across matched products
+  const isSpecial = !q || q === 'bewertungen' || q === 'nährwerte' || q === 'dosierung';
+  const matches = isSpecial ? baseProds : baseProds.filter(p => {
+    const cTxt = (p.reviewComments || []).map(c => (c.text || '') + ' ' + (c.author || '')).join(' ').toLowerCase();
+    return p.name.toLowerCase().includes(q) ||
+      (p.brand || '').toLowerCase().includes(q) ||
+      (p.asin || '').toLowerCase().includes(q) ||
+      (p.dose || '').toLowerCase().includes(q) ||
+      (p.nutrition || '').toLowerCase().includes(q) ||
+      (p.reviewPros || '').toLowerCase().includes(q) ||
+      (p.reviewCons || '').toLowerCase().includes(q) ||
+      cTxt.includes(q) ||
+      (p.ingredients || []).some(i => i.name.toLowerCase().includes(q));
+  });
+
+  if (q === 'bewertungen') {
+    const cards = matches.map(p => {
+      const comments = (p.reviewComments || []).map(c => `<div class="comment-item"><strong>${esc(c.author || 'Kunde')}</strong>${c.rating ? ' · ⭐ ' + esc(c.rating) : ''}: ${esc(c.text)}</div>`).join('');
+      return `
+        <div class="alert-box alert-amz">
+          <div class="alert-title">
+            <span>${esc(p.name)}</span>
+            <span class="rating-badge">⭐ ${esc(p.rating || '–')} / 5${p.reviewCount ? ' (' + esc(p.reviewCount) + ')' : ''}</span>
+          </div>
+          ${p.reviewPros ? `<div><strong>👍 Lob:</strong> ${esc(p.reviewPros)}</div>` : ''}
+          ${p.reviewCons ? `<div style="margin-top:3px;"><strong>👎 Kritik:</strong> ${esc(p.reviewCons)}</div>` : ''}
+          ${comments || '<div class="small-muted" style="margin-top:4px;">Keine Einzelkommentare – über "🔄 Alle aktualisieren" abrufen.</div>'}
+        </div>
+      `;
+    }).join('');
+    document.getElementById('analysisOutput').innerHTML = cards || '<div class="alert-box alert-warn">Keine Produkte vorhanden.</div>';
+    return;
+  }
+
   const sumMap = {};
   matches.forEach(p => {
     const mult = p.slot === 'both' ? 2 : 1;
@@ -1589,7 +2058,6 @@ function runAnalysis() {
     });
   });
 
-  // 3. Robert Franz compatibility check for active person
   const checkList = [];
   const morning = matches.filter(p => p.slot === 'morning' || p.slot === 'both');
   const evening = matches.filter(p => p.slot === 'evening' || p.slot === 'both');
@@ -1602,10 +2070,10 @@ function runAnalysis() {
     });
   });
   if (has(morning, /zink/i).length && has(morning, /eisen|ferro/i).length) {
-    checkList.push({ type: 'err', html: '⚠️ <strong>Morgens:</strong> Zink &amp; Eisen nicht gleichzeitig einnehmen (zeitlich trennen).' });
+    checkList.push({ type: 'err', html: '⚠️ <strong>Morgens:</strong> Zink &amp; Eisen zeitlich trennen.' });
   }
   if (has(evening, /zink/i).length && has(evening, /eisen|ferro/i).length) {
-    checkList.push({ type: 'err', html: '⚠️ <strong>Abends:</strong> Zink &amp; Eisen nicht gleichzeitig einnehmen (zeitlich trennen).' });
+    checkList.push({ type: 'err', html: '⚠️ <strong>Abends:</strong> Zink &amp; Eisen zeitlich trennen.' });
   }
   if (has(matches, /vitamin\s*d3?|d3/i).length && has(matches, /vitamin\s*k2|k2|mk-?7/i).length && has(matches, /magnesium/i).length) {
     checkList.push({ type: 'ok', html: '✅ <strong>Basis-Trias vollständig:</strong> Vitamin D3 + K2 + Magnesium.' });
@@ -1615,7 +2083,6 @@ function runAnalysis() {
   }
 
   const checkHtml = checkList.map(c => `<div class="alert-box alert-${c.type}">${c.html}</div>`).join('');
-
   const totalsHtml = Object.values(sumMap).length
     ? `<div style="font-weight:800;font-size:13px;margin:8px 0 6px;">Summierte Inhaltsstoffe (${matches.length} Produkte):</div>
        <div class="totals-grid" style="margin-bottom:10px;">` +
@@ -1624,21 +2091,21 @@ function runAnalysis() {
       ).join('') + `</div>`
     : '';
 
-  // 4. Structured Nutrition & Dosage table
   const tableRows = matches.map(p => {
     const ings = (p.ingredients || []).map(i => `${esc(i.name)} (${i.amount} ${esc(i.unit)})`).join(', ') || '–';
+    const ratingInfo = p.rating ? `⭐ ${esc(p.rating)}${p.reviewCount ? ' (' + esc(p.reviewCount) + ')' : ''}` : '–';
     return `
       <tr>
-        <td><strong>${esc(p.name)}</strong><br><span class="small-muted">${p.slot === 'evening' ? '🌙 Abends' : '☀️ Morgens'}</span></td>
+        <td><strong>${esc(p.name)}</strong><br><span class="small-muted">${p.slot === 'evening' ? '🌙 Abends' : '☀️ Morgens'} · ${ratingInfo}</span></td>
         <td>${esc(p.dose || '–')}</td>
-        <td>${q === 'dosierung' ? ings : (esc(p.nutrition || '–') + (ings !== '–' ? `<br><span class="small-muted">${ings}</span>` : ''))}</td>
+        <td>${esc(p.nutrition || '–')}<br><span class="small-muted">${ings}</span>${p.reviewCons ? `<br><span style="color:#9a3412;font-size:11.5px;">👎 ${esc(p.reviewCons)}</span>` : ''}</td>
       </tr>
     `;
   }).join('');
 
   const tableHtml = matches.length
     ? `<div style="overflow-x:auto;"><table class="nut-table">
-         <thead><tr><th>Produkt</th><th>Dosierung</th><th>${q === 'dosierung' ? 'Inhaltsstoffe' : 'Nährwerte &amp; Inhaltsstoffe'}</th></tr></thead>
+         <thead><tr><th>Produkt &amp; Sterne</th><th>Dosierung</th><th>Nährwerte, Wirkstoffe &amp; Kritik</th></tr></thead>
          <tbody>${tableRows}</tbody>
        </table></div>`
     : `<div class="alert-box alert-warn">Keine gespeicherten Produkte zu "${esc(q)}" gefunden.</div>`;
@@ -1650,16 +2117,19 @@ async function runDeepAIAnalysis() {
   const apiKey = (document.getElementById('geminiApiKey').value || loadApiKey()).trim();
   const box = document.getElementById('aiAnalysisBox');
   if (!apiKey || !navigator.onLine) {
-    box.innerHTML = `<div class="alert-box alert-warn">Für die KI-Tiefenanalyse bitte unter <strong>Auto-Scan → Live-Websuche &amp; KI-Foto-Analyse</strong> deinen kostenlosen Gemini API-Key hinterlegen (und online sein).</div>`;
+    box.innerHTML = `<div class="alert-box alert-warn">Für die KI-Tiefenanalyse bitte unter <strong>Amazon → Live-Amazon-Datenabruf</strong> deinen Gemini API-Key hinterlegen.</div>`;
     return;
   }
-  const q = (document.getElementById('analysisQuery').value || 'Komplette Analyse aller Produkte, Dosierungen, Nährwerte, Doppelungen und Robert-Franz-Kombinationen').trim();
+  const q = (document.getElementById('analysisQuery').value || 'Komplette Analyse aller Produkte, Inhaltsstoffe, Dosierungen, Nährwerte, Amazon-Bewertungen/Kritikpunkte und Robert-Franz-Kombinationen').trim();
   const scope = document.getElementById('analysisScope').value;
   const dataProds = (scope === 'active' ? products.filter(p => isProductForPerson(p, activePerson)) : products).map(p => ({
-    name: p.name, person: p.person, slot: p.slot, dose: p.dose, ingredients: p.ingredients, nutrition: p.nutrition, notes: p.notes
+    name: p.name, brand: p.brand, person: p.person, slot: p.slot, dose: p.dose,
+    ingredients: p.ingredients, nutrition: p.nutrition,
+    rating: p.rating, reviewCount: p.reviewCount, reviewPros: p.reviewPros, reviewCons: p.reviewCons,
+    reviewComments: (p.reviewComments || []).slice(0, 4)
   }));
 
-  box.innerHTML = `<div class="alert-box alert-info">🤖 KI analysiert alle gespeicherten Produkte, Nährwerte &amp; Dosierungen...</div>`;
+  box.innerHTML = `<div class="alert-box alert-info">🤖 KI analysiert alle Produkte inkl. Amazon-Bewertungen &amp; Kommentare...</div>`;
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
       method: 'POST',
@@ -1667,15 +2137,15 @@ async function runDeepAIAnalysis() {
       body: JSON.stringify({
         contents: [{
           parts: [{
-            text: `Analysiere die gespeicherten Nahrungsergänzungsmittel für ${scope === 'active' ? personDisplayName(activePerson) : 'Christian & Elke'} anhand dieser Frage: "${q}".
-Berücksichtige Inhaltsstoffe, Gesamtdosierungen, Nährwertangaben, Einnahmezeiten (Morgens/Abends) und die Anwendungshinweise von Robert Franz. Antworte kompakt, klar gegliedert auf Deutsch (nur Klartext mit kurzen Aufzählungen).\nDaten:\n${JSON.stringify(dataProds)}`
+            text: `Analysiere die gespeicherten Nahrungsergänzungsmittel für ${scope === 'active' ? personDisplayName(activePerson) : 'Christian & Elke'} anhand dieser Anfrage: "${q}".
+Berücksichtige: 1) Gesamtdosierungen & Überschneidungen, 2) optimale Einnahmezeiten Morgens/Abends nach Robert Franz, 3) Auffälligkeiten aus den gespeicherten Amazon-Bewertungen & Kundenkommentaren (z.B. Verträglichkeit, Qualität, Preis-Leistung). Antworte kompakt und klar gegliedert auf Deutsch.\nDaten:\n${JSON.stringify(dataProds)}`
           }]
         }]
       })
     });
     const j = await r.json();
     const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || 'Keine Antwort erhalten.';
-    box.innerHTML = `<div class="alert-box alert-ok"><div class="alert-title">🤖 KI-Analyse-Ergebnis</div><div style="white-space:pre-wrap;">${esc(txt)}</div></div>`;
+    box.innerHTML = `<div class="alert-box alert-ok"><div class="alert-title">🤖 KI-Analyse-Ergebnis (inkl. Amazon-Bewertungen)</div><div style="white-space:pre-wrap;">${esc(txt)}</div></div>`;
   } catch (e) {
     box.innerHTML = `<div class="alert-box alert-err">KI-Analyse fehlgeschlagen: ${esc(e.message)}</div>`;
   }
@@ -1731,7 +2201,7 @@ function formatNum(n) { return Number.isInteger(n) ? n.toLocaleString('de-DE') :
 
 function updateNetStatus() {
   const dot = document.getElementById('netDot'); const txt = document.getElementById('netText');
-  if (navigator.onLine) { dot.classList.remove('offline'); txt.textContent = 'Online · Web-Suche bereit'; }
+  if (navigator.onLine) { dot.classList.remove('offline'); txt.textContent = 'Online · Amazon-Sync bereit'; }
   else { dot.classList.add('offline'); txt.textContent = 'Offline · Lokaler Speicher'; }
 }
 window.addEventListener('online', updateNetStatus);
@@ -1739,9 +2209,7 @@ window.addEventListener('offline', updateNetStatus);
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then((reg) => {
-      reg.update().catch(() => {});
-    }).catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then((reg) => { reg.update().catch(() => {}); }).catch(() => {});
   });
 }
 
@@ -1757,6 +2225,7 @@ document.getElementById('btnInstall').addEventListener('click', async () => {
 
 document.getElementById('geminiApiKey').value = loadApiKey();
 addIngredientRow();
+renderCommentsEditor();
 updateNetStatus();
 setPerson(activePerson);
 </script>
