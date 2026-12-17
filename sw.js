@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalplan-v5-amazon';
+const CACHE_NAME = 'vitalplan-v6-ai-complete';
 const ASSETS = [
   './',
   './index.html',
@@ -9,9 +9,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
   self.skipWaiting();
 });
 
