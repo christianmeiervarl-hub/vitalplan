@@ -1,7 +1,7 @@
 {
   "name": "VitalPlan AI – Christian & Elke",
   "short_name": "VitalPlan AI",
-  "description": "VitalPlan AI für Christian & Elke: Individuelle Einnahmemengen (Kapseln, Tropfen, Fülllöffel; morgens, abends, täglich, 1x/Woche), Amazon-Transfer & KI-Plan.",
+  "description": "VitalPlan AI für Christian & Elke: Robert-Franz-Bewertung & Optimierung, individuelle Einnahmemengen (Kapseln, Tropfen, Fülllöffel) & Amazon-Transfer.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

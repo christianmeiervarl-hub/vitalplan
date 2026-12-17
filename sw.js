@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalplan-v8-3-einnahmemengen';
+const CACHE_NAME = 'vitalplan-v8-4-robert-franz-check';
 const ASSETS = [
   './',
   './index.html',
