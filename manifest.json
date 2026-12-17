@@ -1,7 +1,7 @@
 {
   "name": "VitalPlan AI – Christian & Elke",
   "short_name": "VitalPlan AI",
-  "description": "VitalPlan AI v8.9 für Christian & Elke: Robert-Franz-Optimierung per Klick übernehmen & speichern, Druck/PDF, Geräte-Profil & Multi-Handy Cloud-Sync.",
+  "description": "VitalPlan AI v9.0 für Christian & Elke: Virtuelle Sprechstunde mit Robert Franz (kennt euren Hintergrund), RF-AutoSave, Druck/PDF & Multi-Handy Cloud-Sync.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

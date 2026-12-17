@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan AI v8.9 – RF-Auto-Übernahme & Multi-Handy-Sync</title>
+  <title>VitalPlan AI v9.0 – Virtuelle Sprechstunde mit Robert Franz</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -472,6 +472,87 @@
     .rf-diff-old { color: #64748b; text-decoration: line-through; }
     .rf-diff-new { color: #0f766e; font-weight: 800; }
 
+    /* Virtuelle Sprechstunde (Robert Franz Chat) */
+    .rf-chat-hero {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 42%, #f0fdfa 100%);
+      border: 2px solid #f59e0b;
+    }
+    .rf-avatar-badge {
+      width: 48px; height: 48px; border-radius: 16px; flex-shrink: 0;
+      background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 25px;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.32);
+    }
+    .rf-ctx-strip {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+      padding-top: 8px; border-top: 1px dashed #fcd34d;
+    }
+    .rf-chat-thread {
+      display: flex; flex-direction: column; gap: 10px;
+      min-height: 240px; max-height: 58vh; overflow-y: auto;
+      padding: 12px; border-radius: 16px;
+      background: #f8fafc; border: 1.5px solid var(--border);
+      scroll-behavior: smooth;
+    }
+    .rf-msg {
+      max-width: 90%; border-radius: 16px; padding: 11px 13px;
+      font-size: 13.5px; line-height: 1.52; position: relative;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      word-wrap: break-word;
+    }
+    .rf-msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #ffffff; border-bottom-right-radius: 4px;
+    }
+    .rf-msg-user.from-elke {
+      background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+    }
+    .rf-msg-rf {
+      align-self: flex-start;
+      background: #ffffff; color: var(--text);
+      border: 1.5px solid #fde68a; border-left: 4px solid #d97706;
+      border-bottom-left-radius: 4px;
+    }
+    .rf-msg-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11px; font-weight: 800; margin-bottom: 5px; opacity: 0.88;
+    }
+    .rf-msg-body { white-space: pre-wrap; }
+    .rf-msg-actions {
+      display: flex; gap: 6px; margin-top: 8px; padding-top: 6px;
+      border-top: 1px dashed #e2e8f0; flex-wrap: wrap; align-items: center;
+    }
+    .rf-quick-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0;
+    }
+    .rf-quick-chip {
+      border: 1px solid #fcd34d; background: #fffbeb; color: #92400e;
+      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; text-align: left; transition: all 0.12s;
+    }
+    .rf-quick-chip:hover { background: #fef3c7; }
+    .rf-quick-chip:active { transform: scale(0.97); }
+    .rf-composer {
+      display: flex; gap: 7px; align-items: flex-end; margin-top: 10px;
+    }
+    .rf-composer textarea {
+      flex: 1; resize: none; min-height: 46px; max-height: 130px;
+      border-radius: 14px; padding: 10px 12px; font-size: 14px;
+    }
+    .rf-mic-btn {
+      width: 46px; height: 46px; border-radius: 14px; border: 1.5px solid #cbd5e1;
+      background: #fff; font-size: 19px; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .rf-mic-btn.recording {
+      background: #fee2e2; border-color: #dc2626; animation: pulseDot 1s infinite;
+    }
+    .rf-typing {
+      align-self: flex-start; background: #fffbeb; border: 1px dashed #f59e0b;
+      color: #92400e; border-radius: 14px; padding: 9px 13px; font-size: 13px; font-weight: 700;
+    }
+
     .rf-quote {
       background: #fff; border-left: 4px solid #d97706; border-radius: 10px;
       padding: 10px 12px; margin: 8px 0; font-size: 13px; line-height: 1.5; color: #1e293b;
@@ -632,7 +713,7 @@
     <div class="brand">
       <div class="brand-logo">💊💧</div>
       <div>
-        <h1>VitalPlan AI <span class="ver-pill">v8.9 · RF-AutoSave</span></h1>
+        <h1>VitalPlan AI <span class="ver-pill">v9.0 · Sprechstunde</span></h1>
         <small>Kapseln · Tropfen · Pulver (Fülllöffel) · Christian &amp; Elke</small>
       </div>
     </div>
@@ -649,6 +730,7 @@
     <button type="button" class="seg-btn" id="btnPerson-elke" onclick="setPerson('elke')">👩 Elke</button>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button type="button" class="btn btn-amber btn-sm" onclick="openSprechstunde()">🦁 Sprechstunde</button>
     <button type="button" class="btn btn-liquid btn-sm" onclick="openSyncModal()">☁️ Cloud-Sync</button>
     <button type="button" class="btn btn-secondary btn-sm" onclick="openInfoBoard()">📋 Infotafel</button>
     <button type="button" class="btn btn-amz btn-sm" onclick="openAddForm()">🛒 Amazon</button>
@@ -733,7 +815,8 @@
       </p>
       <div style="display:flex;gap:7px;flex-wrap:wrap;">
         <button type="button" class="btn btn-liquid btn-sm" onclick="scrollToInfoBoard()">📋 Infotafel</button>
-        <button type="button" class="btn btn-amber btn-sm" onclick="scrollToRFEval()">🦁 Robert-Franz-Urteil</button>
+        <button type="button" class="btn btn-amber btn-sm" onclick="openSprechstunde()">💬 Virtuelle Sprechstunde</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="scrollToRFEval()">🦁 RF-Urteil</button>
         <button type="button" class="btn btn-primary btn-sm" onclick="generateSmartAIPlan(false)">⚡ Neu bewerten</button>
         <button type="button" class="btn btn-amz btn-sm" onclick="generateRobertFranzAIGutachten()">✨ KI-Gutachten</button>
         <button type="button" class="btn btn-ok btn-sm" onclick="openPrintPdfModal()">🖨️ Drucken / PDF</button>
@@ -1327,7 +1410,10 @@
   <!-- ======================================================== -->
   <section id="view-videos" class="view">
     <div class="card">
-      <div class="card-title"><span>▶️ Robert Franz YouTube-Suche</span></div>
+      <div class="card-title">
+        <span>▶️ Robert Franz YouTube-Suche</span>
+        <button type="button" class="btn btn-amber btn-sm" onclick="openSprechstunde()">🦁 Virtuelle Sprechstunde</button>
+      </div>
       <div style="display:flex;gap:8px;">
         <input type="text" id="ytQuery" placeholder="Thema oder Wirkstoff suchen..." onkeydown="if(event.key==='Enter')searchYouTube()" />
         <button class="btn btn-primary" onclick="searchYouTube()">Suchen</button>
@@ -1353,6 +1439,79 @@
       <div id="rfGuideList"></div>
     </div>
   </section>
+
+  <!-- ======================================================== -->
+  <!-- VIEW 6: VIRTUELLE SPRECHSTUNDE MIT ROBERT FRANZ          -->
+  <!-- ======================================================== -->
+  <section id="view-sprechstunde" class="view">
+    <div class="card rf-chat-hero">
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div class="rf-avatar-badge">🦁</div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:16px;color:#92400e;">Virtuelle Sprechstunde mit Robert Franz</strong>
+            <span id="rfChatModePill" class="chip chip-amber">📚 Expertenmodus</span>
+          </div>
+          <div class="small-muted" style="margin-top:2px;color:#78350f;">
+            Kennt automatisch eure <strong>Infotafel</strong> (Alter, Gewicht, Diabetes Typ 2, Medikamente, Erkrankungen) sowie alle gespeicherten <strong>Produkte &amp; Einnahmemengen</strong> von Christian &amp; Elke.
+          </div>
+        </div>
+      </div>
+
+      <div class="rf-ctx-strip" id="rfChatContextStrip"></div>
+
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;">
+        <div class="seg-group" role="group" aria-label="Wer fragt?">
+          <button type="button" class="seg-btn active" id="rfAsk-both" onclick="setRfChatAsker('both')">💑 Beide</button>
+          <button type="button" class="seg-btn" id="rfAsk-christian" onclick="setRfChatAsker('christian')">👨 Christian</button>
+          <button type="button" class="seg-btn" id="rfAsk-elke" onclick="setRfChatAsker('elke')">👩 Elke</button>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleRfKeyBox()">🔑 KI-Modus</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="printRfChatHistory()">🖨️ Drucken</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearRfChatHistory()">🗑️ Neu</button>
+        </div>
+      </div>
+
+      <div id="rfChatKeyBox" style="display:none;margin-top:10px;padding:10px;border-radius:12px;background:#fff;border:1px solid #fcd34d;">
+        <div style="font-weight:800;font-size:12.5px;color:#92400e;margin-bottom:4px;">✨ Live-KI (Gemini) für freie Gespräche aktivieren (optional)</div>
+        <div class="small-muted" style="margin-bottom:6px;">
+          Auch <strong>ohne API-Key</strong> beantwortet die Sprechstunde alle Fragen rund um eure Produkte, Dosierungen, Wechselwirkungen und Robert-Franz-Regeln komplett offline. Mit kostenlosem Gemini API-Key führt Robert Franz zusätzlich völlig freie Live-KI-Gespräche mit euch!
+        </div>
+        <div style="display:flex;gap:6px;">
+          <input type="password" id="rfQuickApiKey" placeholder="Gemini API-Key (AIza...)" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveQuickRfApiKey()">Speichern</button>
+        </div>
+        <div style="margin-top:4px;"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="source-link">→ Kostenlosen Gemini API-Key holen</a></div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:12px;">
+      <div id="rfChatThread" class="rf-chat-thread"></div>
+
+      <div style="margin-top:10px;">
+        <div class="small-muted" style="font-weight:700;margin-bottom:4px;">💡 Schnellfragen (einfach antippen):</div>
+        <div class="rf-quick-chips" id="rfQuickChips">
+          <button type="button" class="rf-quick-chip" onclick="askRfQuick('Wie nehmen Elke und ich unsere aktuellen Produkte über den Tag optimal ein?')">🎯 Optimaler Tagesplan</button>
+          <button type="button" class="rf-quick-chip" onclick="askRfQuick('Welche Medikamenten-Abstände und Hinweise aus unserer Infotafel müssen wir unbedingt beachten?')">💊 Medikamente &amp; Infotafel</button>
+          <button type="button" class="rf-quick-chip" onclick="askRfQuick('Stimmt unsere aktuelle Dosierung bei Vitamin D3, K2 und Magnesium für unser Gewicht?')">☀️ D3, K2 &amp; Magnesium</button>
+          <button type="button" class="rf-quick-chip" onclick="askRfQuick('Welche weiteren Nahrungsergänzungsmittel würdest du Elke und mir noch empfehlen?')">💡 Was fehlt uns noch?</button>
+          <button type="button" class="rf-quick-chip" onclick="askRfQuick('Wie wirken unsere aktuellen Produkte bei Energie, Herz, Gefäßen und Gelenken?')">⚡ Wirkung &amp; Gelenke</button>
+          <button type="button" class="rf-quick-chip" onclick="askRfQuick('Warum sollte man OPC getrennt von Milch nehmen und wie kombiniert man es mit Vitamin C und MSM?')">🍇 OPC, Vitamin C &amp; MSM</button>
+        </div>
+      </div>
+
+      <div class="rf-composer">
+        <button type="button" class="rf-mic-btn" id="rfMicBtn" onclick="toggleRfVoiceDictation()" title="Frage einsprechen (Mikrofon)">🎤</button>
+        <textarea id="rfChatInput" rows="2" placeholder="Stelle Robert Franz deine Frage zu euren Nahrungsergänzungsmitteln, Dosierungen oder Kombinationen..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendRfChatQuestion();}"></textarea>
+        <button type="button" class="btn btn-amber btn-lg" id="rfSendBtn" onclick="sendRfChatQuestion()" style="height:46px;padding:0 16px;">➤</button>
+      </div>
+      <div class="small-muted" style="margin-top:7px;font-size:11px;line-height:1.4;">
+        ℹ️ Virtuelle KI- &amp; Wissens-Sprechstunde nach Robert-Franz-Prinzipien. Dient der allgemeinen Information zu Vitalstoffen und ersetzt keine ärztliche Beratung, Diagnose oder Therapie.
+      </div>
+    </div>
+  </section>
+
 </main>
 
 
@@ -1446,7 +1605,7 @@
         <li>Öffne dein <strong>Cloudflare Dashboard</strong> → links <strong>Storage &amp; Databases → KV</strong> → <strong>Create a namespace</strong> → Name: <code>VITALPLAN_KV</code> → erstellen.</li>
         <li>Gehe zu <strong>Workers &amp; Pages → vitalplan → Einstellungen (Settings) → Bindungen (Bindings)</strong> → <strong>Hinzufügen → KV-Namespace</strong>.</li>
         <li>Trage als Variablenname exakt <code>VITALPLAN_KV</code> ein, wähle deinen neuen Namespace <code>VITALPLAN_KV</code> und klicke auf <strong>Speichern</strong>.</li>
-        <li>Starte einmal ein Deployment (oder lade diese v8.9-Dateien auf GitHub hoch) – danach meldet <strong>Verbindung testen</strong> sofort <em>Bereit</em>!</li>
+        <li>Starte einmal ein Deployment (oder lade diese v9.0-Dateien auf GitHub hoch) – danach meldet <strong>Verbindung testen</strong> sofort <em>Bereit</em>!</li>
       </ol>
     </details>
   </div>
@@ -1566,6 +1725,7 @@ const LS_RF_AI_CACHE = 'vp_rf_ai_cache_v8_4';
 const LS_PROFILES = 'vp_profiles_v8_5';
 const LS_SYNC_META = 'vp_sync_meta_v8_6';
 const LS_SYNC_PASS = 'vp_sync_pass_v8_6';
+const LS_RF_CHAT = 'vp_rf_chat_v9_0';
 
 const DEFAULT_PROFILES = {
   christian: { age: 56, gender: 'männlich', weight: '', diabetesType2: 'nein', medications: '', conditions: '' },
@@ -1942,6 +2102,11 @@ let bookmarks = loadJSON(LS_BOOKMARKS, loadJSON('vp_bookmarks_v7', []));
 let aiPlanCache = loadJSON(LS_AIPLAN_CACHE, loadJSON('vp_aiplan_cache_v7', null));
 let rfAiCache = loadJSON(LS_RF_AI_CACHE, null);
 let userProfiles = normalizeProfiles(loadJSON(LS_PROFILES, DEFAULT_PROFILES));
+let rfChatHistory = loadJSON(LS_RF_CHAT, []);
+if (!Array.isArray(rfChatHistory)) rfChatHistory = [];
+let rfChatAsker = 'both';
+let rfVoiceRec = null;
+let rfVoiceActive = false;
 
 function detectDefaultDeviceLabel() {
   const ua = navigator.userAgent || '';
@@ -2005,6 +2170,7 @@ function saveAll(fromCloudSync = false) {
   localStorage.setItem(LS_LOGS, JSON.stringify(logs));
   localStorage.setItem(LS_BOOKMARKS, JSON.stringify(bookmarks));
   localStorage.setItem(LS_PROFILES, JSON.stringify(userProfiles));
+  localStorage.setItem(LS_RF_CHAT, JSON.stringify(rfChatHistory.slice(-60)));
   if (!fromCloudSync) {
     syncMeta.dirty = true;
     saveSyncMeta();
@@ -2712,6 +2878,7 @@ function handleAnyJsonFile(ev) {
         if (d.logs) logs = { ...logs, ...d.logs };
         if (Array.isArray(d.bookmarks) && d.bookmarks.length) bookmarks = d.bookmarks;
         if (d.userProfiles) { userProfiles = normalizeProfiles(d.userProfiles); populateProfileUI(); }
+        if (Array.isArray(d.rfChatHistory) && d.rfChatHistory.length) rfChatHistory = d.rfChatHistory.slice(-60);
         importProductsMerge(d.products);
       } else if (d.name || d._vp) {
         importStructuredAmazonPayload(d, 'Aus Produkt-Datei (.json) geladen!');
@@ -2994,6 +3161,7 @@ function switchView(name) {
   if (name === 'aiplan') generateSmartAIPlan(true);
   if (name === 'products') renderProducts();
   if (name === 'videos') { renderVideos(); renderRFGuide(); }
+  if (name === 'sprechstunde') renderSprechstundeView();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -3380,6 +3548,7 @@ function saveProfilesFromUI(showMsg = false) {
   updateProfileD3GoalBadges();
   renderRobertFranzEvaluation();
   if (typeof renderEffectsAndRecommendationsOnScreen === 'function') renderEffectsAndRecommendationsOnScreen();
+  if (typeof renderRfChatContextStrip === 'function') renderRfChatContextStrip();
   if (showMsg) {
     showToast('Infotafel gespeichert & Robert-Franz-Bewertung aktualisiert!');
     setTimeout(scrollToRFEval, 150);
@@ -4964,7 +5133,7 @@ function saveAndGoAIPlan() {
 }
 
 function exportBackup() {
-  const blob = new Blob([JSON.stringify({ version: 8.9, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache, rfAiCache, userProfiles }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ version: 9.0, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache, rfAiCache, userProfiles, rfChatHistory }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'VitalPlan_v8_Backup_' + getDateKey(0) + '.json'; a.click();
   showToast('Vollständiges Backup (.json) gespeichert');
 }
@@ -5075,6 +5244,7 @@ function buildLocalSyncSnapshot() {
     userProfiles,
     aiPlanCache,
     rfAiCache,
+    rfChatHistory: rfChatHistory.slice(-60),
     deletedIds: syncMeta.deletedIds || {},
     logTimestamps: syncMeta.logTimestamps || {},
     profilesUpdatedAt: syncMeta.profilesUpdatedAt || 0
@@ -5105,6 +5275,9 @@ function applySnapshotLocally(snap, revision, updatedAt) {
     rfAiCache = snap.rfAiCache;
     if (rfAiCache) localStorage.setItem(LS_RF_AI_CACHE, JSON.stringify(rfAiCache));
   }
+  if (Array.isArray(snap.rfChatHistory)) {
+    rfChatHistory = snap.rfChatHistory.slice(-60);
+  }
   syncMeta.deletedIds = snap.deletedIds || {};
   syncMeta.logTimestamps = snap.logTimestamps || {};
   syncMeta.profilesUpdatedAt = snap.profilesUpdatedAt || Date.now();
@@ -5120,6 +5293,9 @@ function applySnapshotLocally(snap, revision, updatedAt) {
   renderVideos();
   if (document.getElementById('view-aiplan').classList.contains('active')) {
     generateSmartAIPlan(true);
+  }
+  if (document.getElementById('view-sprechstunde').classList.contains('active')) {
+    renderSprechstundeView();
   }
 }
 
@@ -5188,6 +5364,13 @@ function smartMergeSnapshots(localSnap, remoteSnap) {
     userProfiles: mergedProfiles,
     aiPlanCache: localSnap.aiPlanCache || remoteSnap.aiPlanCache || null,
     rfAiCache: localSnap.rfAiCache || remoteSnap.rfAiCache || null,
+    rfChatHistory: (function() {
+      const m = new Map();
+      [...(remoteSnap.rfChatHistory || []), ...(localSnap.rfChatHistory || [])].forEach(msg => {
+        if (msg && msg.id) m.set(msg.id, msg);
+      });
+      return [...m.values()].sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-60);
+    })(),
     deletedIds: mergedDel,
     logTimestamps: mergedLogTs,
     profilesUpdatedAt: Math.max(lProfTs, rProfTs)
@@ -5353,7 +5536,7 @@ async function testCloudSyncConnection(silent = false) {
     }
   } catch (e) {
     syncState = 'error';
-    syncLastError = 'Sync-Server nicht erreichbar (v8.9 schon auf Cloudflare Pages deployed?).';
+    syncLastError = 'Sync-Server nicht erreichbar (v9.0 schon auf Cloudflare Pages deployed?).';
     renderSyncModalStatus(); updateNetStatus();
     if (!silent) showToast(syncLastError);
   }
@@ -6218,7 +6401,7 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
       ${planHtml}
       ${rfHtml}
       <div class="ps-footer">
-        <span>VitalPlan AI v8.9 · Einnahmeplan ${esc(pName)}</span>
+        <span>VitalPlan AI v9.0 · Einnahmeplan ${esc(pName)}</span>
         <span>Stand: ${esc(dateStr)}</span>
       </div>
     </div>`;
@@ -6276,7 +6459,7 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
         ${effectsHtml}
         ${recsHtml}
         <div class="ps-footer">
-          <span>VitalPlan AI v8.9 · Wirkung &amp; Empfehlungen ${esc(pName)}</span>
+          <span>VitalPlan AI v9.0 · Wirkung &amp; Empfehlungen ${esc(pName)}</span>
           <span>Stand: ${esc(dateStr)}</span>
         </div>
       </div>`;
@@ -6306,7 +6489,7 @@ function buildPrintableDocumentHTML(opts) {
           </div>
           <div style="white-space:pre-wrap;font-size:11px;line-height:1.5;">${esc(cached.text)}</div>
           <div class="ps-footer">
-            <span>VitalPlan AI v8.9 · KI-Gutachten</span>
+            <span>VitalPlan AI v9.0 · KI-Gutachten</span>
             <span>Stand: ${esc(dateStr)}</span>
           </div>
         </div>`;
@@ -6725,7 +6908,7 @@ function createVitalPlanPdfBytes(opts) {
   const totalPages = pages.length;
   pages.forEach((pOps, idx) => {
     pOps.push(`q 0.85 0.88 0.92 rg ${M} 32 ${CW} 0.6 re f Q`);
-    pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${M} 20 Td ${pdfHexWinAnsi(`VitalPlan AI v8.9 | Einnahmeplan nach Robert Franz | Stand: ${dateStr}`)} Tj ET Q`);
+    pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${M} 20 Td ${pdfHexWinAnsi(`VitalPlan AI v9.0 | Einnahmeplan nach Robert Franz | Stand: ${dateStr}`)} Tj ET Q`);
     pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${W - M - 48} 20 Td ${pdfHexWinAnsi(`Seite ${idx + 1} / ${totalPages}`)} Tj ET Q`);
   });
 
@@ -6788,6 +6971,560 @@ function downloadRobertFranzPDF() {
   } catch (e) {
     alert('PDF-Export-Hinweis: ' + e.message + '\nNutze alternativ "Jetzt drucken" -> "Als PDF speichern".');
   }
+}
+
+
+// ============================================================
+// 10. VIRTUELLE SPRECHSTUNDE MIT ROBERT FRANZ (KI + OFFLINE)
+// ============================================================
+function openSprechstunde() {
+  saveProfilesFromUI(false);
+  switchView('sprechstunde');
+}
+
+function setRfChatAsker(who) {
+  rfChatAsker = who;
+  ['both', 'christian', 'elke'].forEach(w => {
+    const b = document.getElementById('rfAsk-' + w);
+    if (b) b.classList.toggle('active', w === who);
+  });
+}
+
+function toggleRfKeyBox() {
+  const el = document.getElementById('rfChatKeyBox');
+  if (!el) return;
+  const show = el.style.display === 'none';
+  el.style.display = show ? 'block' : 'none';
+  if (show) {
+    const inp = document.getElementById('rfQuickApiKey');
+    if (inp) inp.value = settings.apiKey || '';
+  }
+}
+
+function saveQuickRfApiKey() {
+  const inp = document.getElementById('rfQuickApiKey');
+  if (!inp) return;
+  settings.apiKey = inp.value.trim();
+  const mainKeyInp = document.getElementById('geminiApiKey');
+  if (mainKeyInp) mainKeyInp.value = settings.apiKey;
+  localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+  updateRfChatModeUI();
+  document.getElementById('rfChatKeyBox').style.display = 'none';
+  showToast(settings.apiKey ? '✨ Live-KI (Gemini) für die Sprechstunde aktiviert!' : 'Offline-Expertenmodus aktiv');
+}
+
+function updateRfChatModeUI() {
+  const pill = document.getElementById('rfChatModePill');
+  if (!pill) return;
+  if (settings.apiKey && navigator.onLine) {
+    pill.className = 'chip chip-green';
+    pill.textContent = '✨ Live-KI (Gemini) aktiv';
+  } else if (settings.apiKey && !navigator.onLine) {
+    pill.className = 'chip chip-amber';
+    pill.textContent = '📚 Offline-Expertenmodus';
+  } else {
+    pill.className = 'chip chip-amber';
+    pill.textContent = '📚 Expertenmodus (Offline)';
+  }
+}
+
+function renderRfChatContextStrip() {
+  const strip = document.getElementById('rfChatContextStrip');
+  if (!strip) return;
+  const cList = getActiveProductsFor('christian');
+  const eList = getActiveProductsFor('elke');
+  const pC = userProfiles.christian || {};
+  const pE = userProfiles.elke || {};
+
+  const badges = [
+    `<span class="chip chip-teal">👨 Christian: ${cList.length} aktive NEM${pC.weight ? ' · ' + esc(pC.weight) + ' kg' : ''}</span>`,
+    `<span class="chip chip-capsule">👩 Elke: ${eList.length} aktive NEM${pE.weight ? ' · ' + esc(pE.weight) + ' kg' : ''}</span>`
+  ];
+  if (pC.diabetesType2 && pC.diabetesType2 !== 'nein') badges.push(`<span class="chip chip-amz">🩸 Christian: ${pC.diabetesType2 === 'ja' ? 'Diabetes Typ 2' : 'Prädiabetes'}</span>`);
+  if (pE.diabetesType2 && pE.diabetesType2 !== 'nein') badges.push(`<span class="chip chip-amz">🩸 Elke: ${pE.diabetesType2 === 'ja' ? 'Diabetes Typ 2' : 'Prädiabetes'}</span>`);
+  if (pC.medications || pE.medications) badges.push(`<span class="chip chip-amber">💊 Medikamente bekannt</span>`);
+  if (pC.conditions || pE.conditions) badges.push(`<span class="chip">🩺 Erkrankungen bekannt</span>`);
+  strip.innerHTML = badges.join('');
+}
+
+function buildRfWelcomeMessage() {
+  const cList = getActiveProductsFor('christian');
+  const eList = getActiveProductsFor('elke');
+  const evC = evaluatePersonRF('christian');
+  const evE = evaluatePersonRF('elke');
+  const pC = userProfiles.christian || {};
+  const pE = userProfiles.elke || {};
+
+  const infoHints = [];
+  if (pC.weight || pE.weight) infoHints.push(`euer Körpergewicht (${pC.weight ? 'Christian ' + pC.weight + ' kg' : 'Christian –'} / ${pE.weight ? 'Elke ' + pE.weight + ' kg' : 'Elke –'})`);
+  if ((pC.diabetesType2 && pC.diabetesType2 !== 'nein') || (pE.diabetesType2 && pE.diabetesType2 !== 'nein')) infoHints.push('euren Diabetes-Hinweis');
+  if (pC.medications || pE.medications) infoHints.push('eure Medikamente');
+  if (pC.conditions || pE.conditions) infoHints.push('eure weiteren Erkrankungen');
+
+  return `Hallo Christian, hallo Elke! Schön, dass ihr in meiner virtuellen Sprechstunde seid.\n\n` +
+    `Ich habe euren aktuellen Stand direkt vor mir liegen:\n` +
+    `• Christian: ${cList.length} aktive Präparate (Robert-Franz-Score: ${evC.score}/100)\n` +
+    `• Elke: ${eList.length} aktive Präparate (Robert-Franz-Score: ${evE.score}/100)\n` +
+    (infoHints.length ? `• Außerdem berücksichtige ich aus eurer Infotafel automatisch ${infoHints.join(', ')}.\n\n` : `• Tipp: Falls ihr Gewicht, Diabetes oder Medikamente in der Infotafel ergänzt, fließt das sofort in jede meiner Antworten mit ein.\n\n`) +
+    `Stellt mir einfach eure Frage zu Kapseln, Tropfen, Pulver, Dosierungen, Kombinationen oder neuen Produkten – ich antworte gezielt für euch beide oder einzeln!`;
+}
+
+function renderSprechstundeView() {
+  updateRfChatModeUI();
+  renderRfChatContextStrip();
+  if (!rfChatHistory.length) {
+    rfChatHistory = [{
+      id: 'rf_welcome_' + Date.now(),
+      role: 'rf',
+      asker: 'both',
+      mode: 'welcome',
+      ts: Date.now(),
+      text: buildRfWelcomeMessage()
+    }];
+  }
+  renderRfChatThread();
+}
+
+function renderRfChatThread() {
+  const thread = document.getElementById('rfChatThread');
+  if (!thread) return;
+  thread.innerHTML = rfChatHistory.map((m, idx) => {
+    const timeStr = m.ts ? new Date(m.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+    if (m.role === 'user') {
+      const askerLbl = m.asker === 'elke' ? '👩 Elke fragt' : (m.asker === 'christian' ? '👨 Christian fragt' : '💑 Christian & Elke fragen');
+      return `<div class="rf-msg rf-msg-user ${m.asker === 'elke' ? 'from-elke' : ''}">
+        <div class="rf-msg-head"><span>${askerLbl}</span><span>${esc(timeStr)}</span></div>
+        <div class="rf-msg-body">${esc(m.text)}</div>
+      </div>`;
+    }
+    const modeTag = m.mode === 'gemini' ? '✨ Live-KI' : (m.mode === 'welcome' ? '🦁 Begrüßung' : '📚 Experten-Wissen');
+    return `<div class="rf-msg rf-msg-rf">
+      <div class="rf-msg-head">
+        <span style="color:#b45309;">🦁 Robert Franz · ${modeTag}</span>
+        <span>${esc(timeStr)}</span>
+      </div>
+      <div class="rf-msg-body">${esc(m.text)}</div>
+      <div class="rf-msg-actions">
+        <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px;font-size:11px;" onclick="speakRfMessage(${idx})">🔊 Vorlesen</button>
+        <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px;font-size:11px;" onclick="copyRfMessage(${idx})">📋 Kopieren</button>
+      </div>
+    </div>`;
+  }).join('');
+  thread.scrollTop = thread.scrollHeight;
+}
+
+function speakRfMessage(idx) {
+  const m = rfChatHistory[idx];
+  if (!m || !('speechSynthesis' in window)) { showToast('Vorlesen wird von diesem Browser nicht unterstützt.'); return; }
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    showToast('🔇 Vorlesen gestoppt');
+    return;
+  }
+  const clean = String(m.text || '').replace(/[•*#_🦁👨👩💑☀️🌙💊💧🥄🩸🦋⚡🎯💡✅⚠️]/g, ' ');
+  const utt = new SpeechSynthesisUtterance(clean);
+  utt.lang = 'de-DE';
+  utt.rate = 1.02;
+  window.speechSynthesis.speak(utt);
+  showToast('🔊 Vorlesen gestartet (erneut tippen zum Stoppen)');
+}
+
+async function copyRfMessage(idx) {
+  const m = rfChatHistory[idx];
+  if (!m) return;
+  try {
+    await navigator.clipboard.writeText(m.text);
+    showToast('📋 Antwort kopiert');
+  } catch (e) {
+    showToast('Kopieren nicht möglich');
+  }
+}
+
+function clearRfChatHistory() {
+  if (rfChatHistory.length > 1 && !confirm('Aktuellen Sprechstunden-Verlauf löschen und ein neues Gespräch starten?')) return;
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  rfChatHistory = [{
+    id: 'rf_welcome_' + Date.now(),
+    role: 'rf',
+    asker: 'both',
+    mode: 'welcome',
+    ts: Date.now(),
+    text: buildRfWelcomeMessage()
+  }];
+  saveAll();
+  renderRfChatThread();
+  showToast('Neue Sprechstunde gestartet');
+}
+
+function askRfQuick(text) {
+  const inp = document.getElementById('rfChatInput');
+  if (!inp) return;
+  inp.value = text;
+  sendRfChatQuestion();
+}
+
+function toggleRfVoiceDictation() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = document.getElementById('rfMicBtn');
+  if (!SpeechRec) {
+    showToast('Spracheingabe wird von diesem Browser nicht unterstützt – nutze die Handy-Tastatur-Diktierfunktion.');
+    return;
+  }
+  if (rfVoiceActive && rfVoiceRec) {
+    rfVoiceRec.stop();
+    rfVoiceActive = false;
+    if (btn) btn.classList.remove('recording');
+    return;
+  }
+  try {
+    rfVoiceRec = new SpeechRec();
+    rfVoiceRec.lang = 'de-DE';
+    rfVoiceRec.interimResults = false;
+    rfVoiceRec.maxAlternatives = 1;
+    rfVoiceActive = true;
+    if (btn) btn.classList.add('recording');
+    showToast('🎤 Ich höre zu – sprich deine Frage...');
+    rfVoiceRec.onresult = (ev) => {
+      const transcript = ev.results[0][0].transcript;
+      const inp = document.getElementById('rfChatInput');
+      if (inp) inp.value = (inp.value ? inp.value.trim() + ' ' : '') + transcript;
+    };
+    rfVoiceRec.onerror = () => {
+      showToast('Spracheingabe abgebrochen oder kein Mikrofon erlaubt.');
+    };
+    rfVoiceRec.onend = () => {
+      rfVoiceActive = false;
+      if (btn) btn.classList.remove('recording');
+    };
+    rfVoiceRec.start();
+  } catch (e) {
+    rfVoiceActive = false;
+    if (btn) btn.classList.remove('recording');
+    showToast('Mikrofon konnte nicht gestartet werden.');
+  }
+}
+
+function buildFullBackgroundContextForRF() {
+  const packPerson = (person) => {
+    const active = getActiveProductsFor(person).map(p => {
+      const rec = getPersonIntake(p, person);
+      return {
+        produkt: p.name,
+        marke: p.brand || '',
+        form: p.form === 'liquid' ? 'Flüssig/Tropfen' : (p.form === 'powder' ? 'Pulver/Fülllöffel' : 'Kapseln/Tabletten'),
+        rhythmus: rec.freq === 'weekly' ? `1x/Woche (${WEEKDAY_NAMES[rec.weekday]})` : 'Täglich',
+        morgens: rec.morning > 0 ? formatIntakeAmountLabel(rec.morning, rec.unit) : '0',
+        abends: rec.evening > 0 ? formatIntakeAmountLabel(rec.evening, rec.unit) : '0',
+        ie: p.ieAmount || '',
+        wirkstoffe: (p.ingredients || []).map(i => `${i.name} ${i.amount} ${i.unit}${i.ie && i.unit !== 'IE' ? ` (${i.ie} IE)` : ''}`).join(', '),
+        zutaten: (p.ingredientsList || '').slice(0, 220),
+        hinweise: (p.usageHints || p.liquidHint || p.powderHint || '').slice(0, 180)
+      };
+    });
+    const ev = evaluatePersonRF(person);
+    return {
+      infotafel: userProfiles[person],
+      d3RichtwertNachGewicht: calcWeightBasedD3Goal(userProfiles[person]?.weight),
+      score: ev.score,
+      staerken: ev.strengths,
+      hinweise: ev.critiques,
+      medikamentenWarnungen: ev.medicalAlerts.map(stripHtmlTags),
+      aktiveProdukte: active,
+      offeneOptimierungen: computeRFOptimizationChangesForPerson(person).map(c => `${c.prodName}: ${c.reason}`),
+      empfohleneWeitereProdukte: getAdditionalProductRecommendationsRF(person).slice(0, 6).map(r => `${r.title} (${r.inHouse ? 'bereits im Haus' : r.priority})`)
+    };
+  };
+  return {
+    fragendePerson: rfChatAsker === 'christian' ? 'Christian' : (rfChatAsker === 'elke' ? 'Elke' : 'Christian & Elke gemeinsam'),
+    christian: packPerson('christian'),
+    elke: packPerson('elke'),
+    deaktiviertImArchiv: products.filter(p => !p.active).map(p => p.name)
+  };
+}
+
+function generateOfflineRobertFranzReply(question, asker) {
+  const q = String(question || '').trim();
+  const qLow = q.toLowerCase();
+  const targetPersons = asker === 'christian' ? ['christian'] : (asker === 'elke' ? ['elke'] : ['christian', 'elke']);
+  const greeting = asker === 'elke' ? 'Liebe Elke,' : (asker === 'christian' ? 'Lieber Christian,' : 'Lieber Christian, liebe Elke,');
+
+  const blocks = [];
+
+  // 1. Check if the question specifically mentions one of their stored products
+  const matchedProds = products.filter(p => {
+    const pName = (p.name || '').toLowerCase();
+    const firstWord = pName.split(/[\s(,+/-]+/)[0];
+    const ingHit = (p.ingredients || []).some(i => i.name && i.name.length >= 3 && qLow.includes(i.name.toLowerCase().split(' ')[0]));
+    return (pName.length >= 4 && qLow.includes(pName)) || (firstWord && firstWord.length >= 3 && new RegExp('\\b' + firstWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(qLow)) || ingHit;
+  });
+
+  // 2. Check specific topics
+  const askPlan = /tagesplan|einnahmeplan|reihenfolge|wann.*nehm|morgens.*abends|kombinier|optimal.*ein|wie.*nehmen/i.test(qLow);
+  const askMeds = /medikament|wechselwirk|abstand|infotafel|thyroxin|metformin|statin|marcumar|blutverdünn|blutdruck|arzt|verträg/i.test(qLow);
+  const askRecs = /empfehl|fehlt|weitere|ergänz|neu.*produkt|dazu.*nehmen|kaufen|lücke/i.test(qLow);
+  const askD3 = /vitamin\s*d|\bd3\b|\bk2\b|mk-?7|i\.?\s?e\.?|tropfen|gewicht|magnesium/i.test(qLow);
+  const askOpc = /\bopc\b|traubenkern|milch|kasein|vitamin\s*c|acerola|\bmsm\b|schwefel/i.test(qLow);
+  const askDiab = /diabetes|blutzucker|zucker|insulin|prädiabetes/i.test(qLow);
+  const askJoints = /gelenk|arthrose|schmerz|knorpel|rücken|knie|entzünd|rheuma/i.test(qLow);
+  const askEnergy = /energie|müde|erschöpf|herz|gefäß|durchblut|q10|ubiquinol|knoblauch|omega|wirkung/i.test(qLow);
+  const askSleep = /schlaf|ruhe|stress|nerven|abend|einschlaf|krämpf/i.test(qLow);
+  const askImmune = /immun|erkält|abwehr|infekt|grippe|zink|selen/i.test(qLow);
+  const askThyroid = /schilddrüs|hashimoto|jod|selen|thyroxin/i.test(qLow);
+
+  // A. Direct product breakdown if user asked about specific products in their inventory
+  if (matchedProds.length && !askPlan && !askRecs) {
+    const lines = matchedProds.slice(0, 4).map(p => {
+      const qCheck = inspectProductQualityRF(p);
+      const eff = getProductEffectText(p, userProfiles[targetPersons[0]]);
+      const doses = targetPersons.map(per => {
+        const rec = getPersonIntake(p, per);
+        return `${personLabel(per)}: ${stripHtmlTags(formatPersonIntakeShort(rec))}`;
+      }).join(' | ');
+      const optHints = targetPersons.flatMap(per => computeRFOptimizationChangesForPerson(per).filter(c => c.prodId === p.id).map(c => `${personLabel(per)}: ${c.reason}`));
+      return `• ${p.name} (${p.active ? 'aktiv' : 'im Archiv deaktiviert'})\n` +
+        `  Euer Stand: ${doses}\n` +
+        `  Wirkung: ${eff}\n` +
+        (qCheck.positives.length ? `  Qualität: ${qCheck.positives.slice(0, 2).join('; ')}\n` : '') +
+        (qCheck.warnings.length ? `  Hinweis: ${qCheck.warnings.join('; ')}\n` : '') +
+        (optHints.length ? `  Mein Optimierungstipp: ${optHints.join(' | ')}` : `  Timing-Check: Passt so wunderbar in euren Ablauf.`);
+    });
+    blocks.push(`Zu euren gespeicherten Produkten:\n${lines.join('\n\n')}`);
+  }
+
+  // B. Optimal Daily Plan
+  if (askPlan) {
+    const planParts = targetPersons.map(per => {
+      const plan = getStructuredPlanForPerson(per, 'rf_optimized');
+      const mList = plan.morningGroups.flatMap(g => g.items).map(it => `${formatIntakeAmountLabel(it.amt, it.rec.unit)} ${it.prod.name}`).join(', ') || '–';
+      const eList = plan.eveningGroups.flatMap(g => g.items).map(it => `${formatIntakeAmountLabel(it.amt, it.rec.unit)} ${it.prod.name}`).join(', ') || '–';
+      return `• ${personLabel(per)} (nach meiner Optimierung):\n` +
+        `  ☀️ Morgens (${plan.morningSummary}): ${mList}\n` +
+        `  🌙 Abends (${plan.eveningSummary}): ${eList}`;
+    });
+    blocks.push(`So holt ihr aus euren aktuellen Produkten am meisten heraus:\n${planParts.join('\n\n')}\n\nWichtige Grundregel: OPC morgens zuerst mit einem großen Glas stillem Wasser (ca. 30 Min. Abstand zu Milchprodukten), alle fettlöslichen Stoffe (D3+K2, Q10, Omega-3) direkt zusammen zum Frühstück und Magnesium entspannt am Abend (oder aufgeteilt morgens & abends, sofern kein L-Thyroxin morgens genommen wird).`);
+  }
+
+  // C. Infotafel & Medication interactions
+  if (askMeds || askDiab || askThyroid) {
+    const medLines = [];
+    targetPersons.forEach(per => {
+      const ev = evaluatePersonRF(per);
+      const pr = userProfiles[per] || {};
+      if (ev.medicalAlerts.length) {
+        ev.medicalAlerts.forEach(a => medLines.push(`• ${personLabel(per)}: ${stripHtmlTags(a)}`));
+      } else {
+        medLines.push(`• ${personLabel(per)}: In der Infotafel sind aktuell ${pr.medications ? 'Medikamente (' + pr.medications + ') ohne kritischen Konflikt zu euren aktiven Produkten' : 'keine Medikamente'} hinterlegt.`);
+      }
+      if (pr.diabetesType2 && pr.diabetesType2 !== 'nein') {
+        medLines.push(`• Diabetes-Fokus (${personLabel(per)}): Magnesium, OPC, Vitamin D3 und Omega-3 sind starke Begleiter für Gefäße und Stoffwechsel. Bitte MSM-Pulver nicht in gezuckertem Saft, sondern in Wasser mit etwas reinem Zitronensaft anrühren!`);
+      }
+    });
+    if (askDiab && !targetPersons.some(p => userProfiles[p]?.diabetesType2 && userProfiles[p].diabetesType2 !== 'nein')) {
+      medLines.push(`• Allgemein bei Blutzucker / Diabetes Typ 2: Besonders wichtig sind Magnesium (wird oft vermehrt ausgeschieden), OPC für die feinen Blutgefäße, Omega-3 sowie ggf. Chrom und R-Alpha-Liponsäure – Blutzuckerwerte dabei gut beobachten.`);
+    }
+    if (askThyroid && !medLines.some(l => /thyroxin|hashimoto|schilddrüs/i.test(l))) {
+      medLines.push(`• Schilddrüse / L-Thyroxin: L-Thyroxin immer nüchtern nur mit Wasser (30–60 Min. vor dem Frühstück) und mindestens 2–4 Stunden Abstand zu Magnesium, Calcium, Eisen oder Zink. Selen und Vitamin D3 sind häufig zentrale Bausteine.`);
+    }
+    blocks.push(`Aus eurer Infotafel & zu Medikamenten-Abständen:\n${medLines.join('\n')}`);
+  }
+
+  // D. D3 + K2 + Magnesium Weight Check
+  if (askD3) {
+    const d3Lines = targetPersons.map(per => {
+      const pr = userProfiles[per] || {};
+      const goal = calcWeightBasedD3Goal(pr.weight);
+      const ev = evaluatePersonRF(per);
+      const d3P = ev.pillars.find(x => /^D3/.test(x.label));
+      const k2P = ev.pillars.find(x => /^K2/.test(x.label));
+      const mgP = ev.pillars.find(x => /^Magnesium/.test(x.label));
+      return `• ${personLabel(per)}: ${d3P ? d3P.label : 'D3 fehlt'} · ${k2P ? k2P.label : 'K2 fehlt'} · ${mgP ? mgP.label : 'Magnesium fehlt'}` +
+        (goal ? `\n  Bei ${pr.weight} kg liegt der gewichtsbezogene Erhaltungs-Richtwert bei ca. ${formatNum(goal.low)}–${formatNum(goal.high)} I.E. täglich (1.000 I.E. = 25 µg).` : `\n  Tipp: Tragt euer Gewicht in der Infotafel ein, dann berechne ich die genaue Tropfenzahl für euch!`);
+    });
+    blocks.push(`Die Basis-Trias (Vitamin D3 + K2 + Magnesium):\n${d3Lines.join('\n')}\nVitamin D3 braucht immer K2 (all-trans MK-7) für die richtige Calcium-Verteilung und Magnesium als Aktivator – und idealerweise täglich morgens zum fetthaltigen Frühstück.`);
+  }
+
+  // E. OPC + Vitamin C + MSM
+  if (askOpc) {
+    blocks.push(`Zu OPC, Vitamin C & MSM:\n• OPC Traubenkernextrakt ist mein Herzstück für die feinen Blutgefäße und die Mikrozirkulation. Da Milcheiweiß (Kasein) OPC im Magen binden kann, nehmt es am besten 30 Minuten vor dem Frühstück mit einem großen Glas stillem Wasser.\n• Vitamin C (z. B. aus Acerola) vervielfacht die Wirkung von OPC und verstärkt gleichzeitig die Aufnahme von MSM (organischem Schwefel).\n• MSM-Pulver (Fülllöffel) morgens in Wasser mit etwas Zitrone oder Vitamin C einrühren – nicht spät abends, da es manchen Menschen zu viel Schwung gibt.`);
+  }
+
+  // F. Additional Recommendations
+  if (askRecs) {
+    const recBlocks = targetPersons.map(per => {
+      const recs = getAdditionalProductRecommendationsRF(per).slice(0, 5);
+      if (!recs.length) return `• ${personLabel(per)}: Ihr seid bei allen Kern-Säulen schon hervorragend aufgestellt!`;
+      return `• Für ${personLabel(per)} sinnvoll (noch nicht aktiv):\n` + recs.map(r => `  - ${r.title}${r.inHouse ? ' [bereits im Haus: ' + r.inHouseName + '!]' : ' [' + r.priority + ']'}: ${r.reason} (${r.doseTip})`).join('\n');
+    });
+    blocks.push(`Meine Produktempfehlungen für das, was ihr aktuell noch nicht nehmt:\n${recBlocks.join('\n\n')}`);
+  }
+
+  // G. Goal-based questions: Joints, Energy/Heart, Sleep, Immune
+  if (askJoints) {
+    blocks.push(`Für Gelenke, Knorpel & Beweglichkeit:\n• Eure wichtigsten Bausteine sind MSM (organischer Schwefel für Knorpel und Bindegewebe), Vitamin C (Kollagenbildung), Omega-3 (Entzündungsbalance) sowie Vitamin D3 + K2 + Magnesium + ggf. 3 mg Bor für stabile Knochen.`);
+  }
+  if (askEnergy && !askPlan) {
+    const effSummary = targetPersons.map(per => {
+      const active = getActiveProductsFor(per);
+      return `• ${personLabel(per)} (${active.length} aktive Mittel): ` + active.map(p => p.name).join(', ');
+    });
+    blocks.push(`Für Zellenergie, Herz & Gefäße (50+):\n${effSummary.join('\n')}\n• Besonders stark wirken hier Coenzym Q10 (Ubiquinol morgens für die Mitochondrien/Herzmuskel), OPC & Schwarzer Knoblauch (Durchblutung & Gefäßschutz), Omega-3 (EPA/DHA) sowie Magnesium für Herzrhythmus und Muskeln.`);
+  }
+  if (askSleep) {
+    blocks.push(`Für entspannten Schlaf & ruhige Nerven:\n• Alle anregenden Vitalstoffe (Vitamin D3, Q10, MSM, B-Vitamine) strikt morgens einnehmen.\n• Abends ist Magnesium (z. B. Bisglycinat/Komplex) euer bester Begleiter für Muskelentspannung und ruhigen Schlaf.`);
+  }
+  if (askImmune) {
+    blocks.push(`Für ein starkes Immunsystem:\n• Die erste Linie sind ein guter Vitamin-D3-Spiegel (inkl. K2 & Magnesium), ausreichend natürliches Vitamin C (500–1.000 mg) und organisches Zink (15–25 mg abends) sowie Selen.`);
+  }
+
+  // H. Fallback if question was very general or didn't hit a specific keyword
+  if (!blocks.length) {
+    const overview = targetPersons.map(per => {
+      const ev = evaluatePersonRF(per);
+      const pending = computeRFOptimizationChangesForPerson(per);
+      const topRec = getAdditionalProductRecommendationsRF(per)[0];
+      return `• ${personLabel(per)} (Score ${ev.score}/100): ${ev.verdict}\n` +
+        (ev.strengths[0] ? `  Stärke: ${ev.strengths[0]}\n` : '') +
+        (pending.length ? `  Direkter Optimierungstipp: ${pending[0].prodName} – ${pending[0].reason}\n` : '') +
+        (topRec ? `  Nächste sinnvolle Ergänzung: ${topRec.title}` : '');
+    });
+    blocks.push(`Ich habe mir eure aktuellen Daten und Produkte genau angeschaut:\n${overview.join('\n\n')}\n\nStell mir gern eine konkrete Frage zu einem bestimmten Wirkstoff (z. B. „Vitamin D3“, „OPC“, „Magnesium“, „Q10“, „Omega-3“), zu eurem Tagesplan oder zu einem Medikament – oder hinterlege oben unter 🔑 KI-Modus einen kostenlosen Gemini API-Key für völlig freie Live-KI-Gespräche!`);
+  }
+
+  return `${greeting}\n\n${blocks.join('\n\n')}`;
+}
+
+async function callGeminiRobertFranzChat(question) {
+  const ctx = buildFullBackgroundContextForRF();
+  const recentHistory = rfChatHistory
+    .filter(m => m.mode !== 'welcome')
+    .slice(-10)
+    .map(m => `${m.role === 'user' ? (m.asker === 'elke' ? 'Elke' : (m.asker === 'christian' ? 'Christian' : 'Christian & Elke')) : 'Robert Franz'}: ${m.text}`)
+    .join('\n\n');
+
+  const prompt = `Du bist eine virtuelle Sprechstunde im warmherzigen, direkten, praxisnahen Stil und nach der bekannten Vitalstoff-Philosophie von Robert Franz (Grundversorgung D3+K2+Magnesium+OPC+Vitamin C, Bioverfügbarkeit, Reinheit ohne unnötige Trennmittel, kluge Einnahmezeiten & Synergien).
+Du kennst den gesamten persönlichen Hintergrund von Christian und Elke (Infotafel mit Alter, Geschlecht, Gewicht, Diabetes Typ 2, Medikamenten, weiteren Erkrankungen sowie alle ihre aktuell gespeicherten Produkte inkl. exakter Mengen für morgens und abends).
+
+WICHTIGE REGELN:
+1. Antworte auf Deutsch in klarem, gut lesbarem Fließtext mit kurzen Aufzählungspunkten (•) – OHNE Markdown-Sternchen (** oder ##).
+2. Beziehe dich konkret auf die tatsächlichen Daten, Produkte, Mengen und Infotafel-Angaben von Christian und/oder Elke (je nachdem, wer fragt).
+3. Wenn Medikamente (z. B. L-Thyroxin, Marcumar/Blutverdünner, Metformin, Statine, Magenschutz) oder Erkrankungen (z. B. Diabetes Typ 2, Niere, Hashimoto) relevant sind, gib klare, verantwortungsbewusste Hinweise zu Abständen und ärztlicher Rücksprache.
+4. Bleibe praxisnah, mutmachend und konkret (exakte Tageszeiten, Mengen, sinnvolle Kombinationen oder fehlende Bausteine).
+
+AKTUELLER HINTERGRUND VON CHRISTIAN & ELKE:
+${JSON.stringify(ctx)}
+
+BISHERIGER GESPRÄCHSVERLAUF:
+${recentHistory || '(Neues Gespräch)'}
+
+AKTUELLE FRAGE (${ctx.fragendePerson}):
+${question}`;
+
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(settings.apiKey)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+  });
+  if (!r.ok) throw new Error('API-Antwort ' + r.status);
+  const j = await r.json();
+  const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim();
+  if (!txt) throw new Error('Leere KI-Antwort');
+  return txt.replace(/\*\*/g, '').replace(/^#+\s*/gm, '');
+}
+
+async function sendRfChatQuestion() {
+  const inp = document.getElementById('rfChatInput');
+  const sendBtn = document.getElementById('rfSendBtn');
+  if (!inp) return;
+  const q = inp.value.trim();
+  if (!q) { showToast('Bitte zuerst eine Frage eingeben oder einsprechen'); return; }
+
+  saveProfilesFromUI(false);
+  inp.value = '';
+  const userMsg = {
+    id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    role: 'user',
+    asker: rfChatAsker,
+    ts: Date.now(),
+    text: q
+  };
+  rfChatHistory.push(userMsg);
+  renderRfChatThread();
+
+  // Show typing indicator
+  const thread = document.getElementById('rfChatThread');
+  const typ = document.createElement('div');
+  typ.className = 'rf-typing';
+  typ.id = 'rfTypingIndicator';
+  typ.textContent = (settings.apiKey && navigator.onLine)
+    ? '🦁 Robert Franz schaut eure Daten durch und antwortet...'
+    : '🦁 Robert Franz prüft eure Produkte & Infotafel...';
+  if (thread) { thread.appendChild(typ); thread.scrollTop = thread.scrollHeight; }
+  if (sendBtn) sendBtn.disabled = true;
+
+  let replyText = '';
+  let replyMode = 'offline';
+
+  if (settings.apiKey && navigator.onLine) {
+    try {
+      replyText = await callGeminiRobertFranzChat(q);
+      replyMode = 'gemini';
+    } catch (e) {
+      replyText = generateOfflineRobertFranzReply(q, rfChatAsker) +
+        `\n\n(Hinweis: Live-KI war kurz nicht erreichbar – daher direkt aus dem lokalen Experten-Wissen beantwortet.)`;
+      replyMode = 'offline';
+    }
+  } else {
+    replyText = generateOfflineRobertFranzReply(q, rfChatAsker);
+    replyMode = 'offline';
+  }
+
+  const typEl = document.getElementById('rfTypingIndicator');
+  if (typEl) typEl.remove();
+  if (sendBtn) sendBtn.disabled = false;
+
+  rfChatHistory.push({
+    id: 'rf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    role: 'rf',
+    asker: rfChatAsker,
+    mode: replyMode,
+    ts: Date.now(),
+    text: replyText
+  });
+  rfChatHistory = rfChatHistory.slice(-60);
+  saveAll();
+  renderRfChatThread();
+}
+
+function printRfChatHistory() {
+  const root = document.getElementById('printSheetRoot');
+  if (!root) return;
+  const dateStr = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const rows = rfChatHistory.map(m => {
+    const who = m.role === 'user'
+      ? (m.asker === 'elke' ? 'Elke' : (m.asker === 'christian' ? 'Christian' : 'Christian & Elke'))
+      : 'Virtuelle Sprechstunde (Robert Franz)';
+    const bg = m.role === 'user' ? '#f0fdfa' : '#fffbeb';
+    const bdr = m.role === 'user' ? '#0f766e' : '#d97706';
+    return `<div style="background:${bg};border:1px solid #cbd5e1;border-left:4px solid ${bdr};border-radius:8px;padding:8px 10px;margin-bottom:8px;page-break-inside:avoid;">
+      <div style="font-weight:800;font-size:10.5px;margin-bottom:3px;color:${bdr};">${esc(who)}</div>
+      <div style="white-space:pre-wrap;font-size:10.5px;line-height:1.45;">${esc(m.text)}</div>
+    </div>`;
+  }).join('');
+  root.innerHTML = `<div class="ps-page">
+    <div class="ps-header">
+      <div>
+        <h2>VitalPlan AI – Virtuelle Sprechstunde mit Robert Franz</h2>
+        <small>Gesprächsprotokoll für Christian &amp; Elke</small>
+      </div>
+      <div style="text-align:right;font-size:10.5px;"><strong>Stand:</strong> ${esc(dateStr)}</div>
+    </div>
+    ${rows}
+    <div class="ps-footer">
+      <span>VitalPlan AI v9.0 · Virtuelle Sprechstunde</span>
+      <span>Stand: ${esc(dateStr)}</span>
+    </div>
+  </div>`;
+  setTimeout(() => window.print(), 120);
 }
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

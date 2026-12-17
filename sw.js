@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalplan-v8-9-rf-autosave';
+const CACHE_NAME = 'vitalplan-v9-0-sprechstunde';
 const ASSETS = [
   './',
   './index.html',
