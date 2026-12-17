@@ -1,7 +1,7 @@
 {
   "name": "VitalPlan AI – Christian & Elke",
   "short_name": "VitalPlan AI",
-  "description": "Vollständiger Amazon.de-Datentransfer (Marke, Hersteller, ASIN, Preis, Menge, Inhaltsstoffe, I.E., Zutaten, Anwendungshinweise, Nährwerte, Bewertungen) & KI-Einnahmeplan.",
+  "description": "VitalPlan AI für Christian & Elke: Individuelle Einnahmemengen (Kapseln, Tropfen, Fülllöffel; morgens, abends, täglich, 1x/Woche), Amazon-Transfer & KI-Plan.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

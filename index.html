@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan AI v8.2 – Amazon Pro (Mobile Fix)</title>
+  <title>VitalPlan AI v8.3 – Einnahmemengen Christian & Elke</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -22,6 +22,9 @@
       --capsule: #7c3aed;
       --capsule-bg: #f5f3ff;
       --capsule-border: #c4b5fd;
+      --powder: #059669;
+      --powder-bg: #ecfdf5;
+      --powder-border: #6ee7b7;
       --amz: #ea580c;
       --amz-dark: #c2410c;
       --amz-bg: #fff7ed;
@@ -131,6 +134,9 @@
     .chip-teal { background: var(--primary-bg); color: var(--primary); border-color: #99f6e4; }
     .chip-liquid { background: var(--liquid-bg); color: var(--liquid); border-color: var(--liquid-border); }
     .chip-capsule { background: var(--capsule-bg); color: var(--capsule); border-color: var(--capsule-border); }
+    .chip-powder { background: var(--powder-bg); color: var(--powder); border-color: var(--powder-border); }
+    .chip-dose { background: #0f766e; color: #fff; border-color: #0f766e; font-size: 11.5px; padding: 3px 10px; }
+    .chip-weekly { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
     .chip-amz { background: var(--amz-bg); color: var(--amz); border-color: var(--amz-border); }
     .chip-ie { background: var(--ie-bg); color: var(--ie); border-color: var(--ie-border); }
     .chip-amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
@@ -155,6 +161,7 @@
       border-left: 4px solid var(--capsule);
     }
     .intake-item.form-liquid { border-left-color: var(--liquid); }
+    .intake-item.form-powder { border-left-color: var(--powder); }
     .intake-item.done { background: #f0fdf4; border-color: #86efac; border-left-color: #16a34a; }
     .intake-item.done .intake-name { text-decoration: line-through; color: #166534; }
     .check-box {
@@ -243,16 +250,44 @@
     .spec-row { display: grid; grid-template-columns: 1fr 1.6fr 32px; gap: 6px; margin-bottom: 6px; align-items: center; }
     .spec-row input { padding: 7px 9px; font-size: 12.5px; }
 
-    .form-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .form-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
     .form-opt {
-      border: 2px solid var(--border); border-radius: 14px; padding: 10px;
+      border: 2px solid var(--border); border-radius: 14px; padding: 10px 6px;
       background: #fff; cursor: pointer; text-align: center; transition: all 0.15s;
     }
     .form-opt .fo-ico { font-size: 21px; display: block; margin-bottom: 2px; }
-    .form-opt .fo-title { font-weight: 800; font-size: 13px; display: block; }
-    .form-opt .fo-sub { font-size: 11px; color: var(--muted); display: block; }
+    .form-opt .fo-title { font-weight: 800; font-size: 12.5px; display: block; }
+    .form-opt .fo-sub { font-size: 10.5px; color: var(--muted); display: block; }
     .form-opt.selected-capsule { border-color: var(--capsule); background: var(--capsule-bg); color: var(--capsule); }
     .form-opt.selected-liquid { border-color: var(--liquid); background: var(--liquid-bg); color: var(--liquid); }
+    .form-opt.selected-powder { border-color: var(--powder); background: var(--powder-bg); color: var(--powder); }
+
+    /* Individual Person Intake Schedule Cards */
+    .intake-sched-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    @media (max-width: 640px) { .intake-sched-grid { grid-template-columns: 1fr; } }
+    .person-sched-card {
+      border: 2px solid var(--border); border-radius: 14px; padding: 11px; background: #f8fafc;
+      transition: all 0.15s;
+    }
+    .person-sched-card.enabled-christian { border-color: #5eead4; background: #f0fdfa; }
+    .person-sched-card.enabled-elke { border-color: #c4b5fd; background: #f5f3ff; }
+    .person-sched-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px; font-weight: 800; font-size: 13.5px;
+    }
+    .person-sched-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .person-sched-check input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+    .sched-disabled-body { opacity: 0.45; pointer-events: none; }
+    .intake-summary-box {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;
+    }
+    @media (max-width: 520px) { .intake-summary-box { grid-template-columns: 1fr; } }
+    .intake-sum-pill {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 9px; font-size: 12px; line-height: 1.4;
+    }
+    .intake-sum-pill.is-on-c { background: #f0fdfa; border-color: #99f6e4; }
+    .intake-sum-pill.is-on-e { background: #f5f3ff; border-color: #ddd6fe; }
 
     .ie-highlight-box {
       background: var(--ie-bg); border: 1px solid var(--ie-border);
@@ -288,6 +323,7 @@
       border-top: 3px solid var(--capsule);
     }
     .prod-card.form-liquid { border-top-color: var(--liquid); }
+    .prod-card.form-powder { border-top-color: var(--powder); }
     .prod-card.is-inactive { opacity: 0.72; background: #f8fafc; border-top-color: #94a3b8; border-style: dashed; }
     .prod-head { display: flex; gap: 10px; align-items: flex-start; }
     .prod-thumb {
@@ -381,8 +417,8 @@
     <div class="brand">
       <div class="brand-logo">💊💧</div>
       <div>
-        <h1>VitalPlan AI <span class="ver-pill">v8.2 · Amazon Pro</span></h1>
-        <small>Komplett-Transfer · I.E. · Zutaten · Nährwerte · KI-Plan</small>
+        <h1>VitalPlan AI <span class="ver-pill">v8.3 · Einnahmemengen</span></h1>
+        <small>Kapseln · Tropfen · Pulver (Fülllöffel) · Christian &amp; Elke</small>
       </div>
     </div>
     <div class="status-pill" id="netStatus">
@@ -428,6 +464,7 @@
         <span class="small-muted" style="font-weight:700;">Form:</span>
         <button type="button" class="chip chip-btn chip-teal" id="todayFilter-all" onclick="setTodayFormFilter('all')">Alle aktiven</button>
         <button type="button" class="chip chip-btn" id="todayFilter-liquid" onclick="setTodayFormFilter('liquid')">💧 Flüssigkeiten</button>
+        <button type="button" class="chip chip-btn" id="todayFilter-powder" onclick="setTodayFormFilter('powder')">🥄 Pulver</button>
         <button type="button" class="chip chip-btn" id="todayFilter-capsule" onclick="setTodayFormFilter('capsule')">💊 Kapseln</button>
       </div>
     </div>
@@ -446,6 +483,13 @@
         <span id="eveningStats">0/0</span>
       </div>
       <div id="eveningList"></div>
+    </div>
+
+    <div class="card" id="weeklyOverviewCard" style="display:none; border-color:#c4b5fd; background:#faf5ff;">
+      <div class="card-title" style="color:#5b21b6; margin-bottom:6px;">
+        <span>📅 Wochen-Einnahmen (1× pro Woche – <span id="lblPersonWeekly">Christian</span>)</span>
+      </div>
+      <div id="weeklyOverviewList"></div>
     </div>
 
     <div class="card">
@@ -578,15 +622,20 @@
       <!-- 1. BASIS & DARREICHUNGSFORM -->
       <div class="sec-head" style="margin-top:4px;">1. Basisdaten &amp; Darreichungsform</div>
       <div class="form-picker">
-        <div class="form-opt selected-capsule" id="optForm-capsule" onclick="selectProductForm('capsule')">
+        <div class="form-opt selected-capsule" id="optForm-capsule" onclick="selectProductForm('capsule', true)">
           <span class="fo-ico">💊</span>
-          <span class="fo-title">Kapseln / Tabletten / Pulver</span>
-          <span class="fo-sub">Mit stillem Wasser einnehmen</span>
+          <span class="fo-title">Kapseln / Tabletten</span>
+          <span class="fo-sub">Einheit: Kapseln</span>
         </div>
-        <div class="form-opt" id="optForm-liquid" onclick="selectProductForm('liquid')">
+        <div class="form-opt" id="optForm-liquid" onclick="selectProductForm('liquid', true)">
           <span class="fo-ico">💧</span>
-          <span class="fo-title">Flüssigkeit / Tropfen / Öl</span>
-          <span class="fo-sub">Pipette, Löffel, schütteln</span>
+          <span class="fo-title">Flüssigkeit / Tropfen</span>
+          <span class="fo-sub">Einheit: Tropfen / ml</span>
+        </div>
+        <div class="form-opt" id="optForm-powder" onclick="selectProductForm('powder', true)">
+          <span class="fo-ico">🥄</span>
+          <span class="fo-title">Pulver</span>
+          <span class="fo-sub">Einheit: Fülllöffel</span>
         </div>
       </div>
       <input type="hidden" id="fForm" value="capsule" />
@@ -596,36 +645,22 @@
         <input type="text" id="fLiquidHint" placeholder="z.B. Vor Gebrauch schütteln, MCT-Öl-Basis, kühl &amp; dunkel lagern" />
       </div>
 
+      <div id="powderExtraBox" style="display:none; background:var(--powder-bg); border:1px solid var(--powder-border); border-radius:12px; padding:10px; margin-top:8px;">
+        <label style="margin-top:0;color:var(--powder);">🥄 Hinweis für Pulver (Fülllöffel / Zubereitung)</label>
+        <input type="text" id="fPowderHint" placeholder="z.B. 1 gestrichener Fülllöffel (= ca. 2 g) in Wasser oder Saft einrühren" />
+      </div>
+
       <label>Produktname *</label>
       <input type="text" id="fName" placeholder="Vollständiger Produktname von Amazon" />
 
-      <div class="row-2">
-        <div>
-          <label>Marke *</label>
-          <input type="text" id="fBrand" placeholder="z.B. Robert Franz / Nature Love" />
-        </div>
-        <div>
-          <label>Hersteller / Firma &amp; Herkunft</label>
-          <input type="text" id="fManufacturer" placeholder="z.B. Robert Franz Naturversand GmbH" />
-        </div>
-      </div>
-
       <div class="row-3">
         <div>
-          <label>Zugeordnet für *</label>
-          <select id="fPerson">
-            <option value="both">💑 Christian &amp; Elke</option>
-            <option value="christian">👨 Nur Christian</option>
-            <option value="elke">👩 Nur Elke</option>
-          </select>
+          <label>Marke *</label>
+          <input type="text" id="fBrand" placeholder="z.B. Robert Franz" />
         </div>
         <div>
-          <label>Einnahmezeit *</label>
-          <select id="fSlot">
-            <option value="morning">☀️ Morgens (Frühstück)</option>
-            <option value="evening">🌙 Abends</option>
-            <option value="both">☀️+🌙 Morgens &amp; Abends</option>
-          </select>
+          <label>Hersteller / Firma</label>
+          <input type="text" id="fManufacturer" placeholder="z.B. Robert Franz GmbH" />
         </div>
         <div>
           <label>Status</label>
@@ -639,6 +674,125 @@
       <div id="deactReasonWrap" style="display:none;">
         <label>Grund für Deaktivierung</label>
         <input type="text" id="fDeactReason" placeholder="z.B. Ersetzt durch anderes Präparat / Aufgebraucht" />
+      </div>
+
+      <!-- 1b. INDIVIDUELLE EINNAHMEMENGE FÜR CHRISTIAN & ELKE -->
+      <div class="sec-head" id="intakeSectionHead">
+        <span>📅 Einnahmemenge: Christian &amp; Elke</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="copyChristianToElke()">📋 Christian → Elke</button>
+      </div>
+      <div class="intake-sched-grid">
+        <!-- CHRISTIAN -->
+        <div class="person-sched-card enabled-christian" id="schedCard-christian">
+          <div class="person-sched-head">
+            <label class="person-sched-check" style="margin:0;font-size:13.5px;color:#0f766e;">
+              <input type="checkbox" id="icEnabled" checked onchange="syncIntakeCardUI('christian')" />
+              <span>👨 Christian nimmt es ein</span>
+            </label>
+          </div>
+          <div id="schedBody-christian">
+            <div class="row-2">
+              <div>
+                <label style="margin-top:2px;">Rhythmus</label>
+                <select id="icFreq" onchange="syncIntakeCardUI('christian')">
+                  <option value="daily">Täglich</option>
+                  <option value="weekly">Einmal die Woche</option>
+                </select>
+              </div>
+              <div>
+                <label style="margin-top:2px;">Einheit</label>
+                <select id="icUnit">
+                  <option value="Kapseln">Kapseln</option>
+                  <option value="Tropfen">Tropfen</option>
+                  <option value="Fülllöffel">Fülllöffel</option>
+                  <option value="Tabletten">Tabletten</option>
+                  <option value="ml">ml</option>
+                  <option value="TL">TL</option>
+                  <option value="g">g</option>
+                  <option value="Stück">Stück</option>
+                </select>
+              </div>
+            </div>
+            <div id="icWeekdayWrap" style="display:none;">
+              <label style="margin-top:6px;">Wochentag (1× pro Woche)</label>
+              <select id="icWeekday">
+                <option value="0">Sonntag</option>
+                <option value="1">Montag</option>
+                <option value="2">Dienstag</option>
+                <option value="3">Mittwoch</option>
+                <option value="4">Donnerstag</option>
+                <option value="5">Freitag</option>
+                <option value="6">Samstag</option>
+              </select>
+            </div>
+            <div class="row-2">
+              <div>
+                <label style="margin-top:6px;">☀️ Morgens (Menge)</label>
+                <input type="number" step="0.5" min="0" id="icMorning" placeholder="z.B. 2" value="1" />
+              </div>
+              <div>
+                <label style="margin-top:6px;">🌙 Abends (Menge)</label>
+                <input type="number" step="0.5" min="0" id="icEvening" placeholder="z.B. 0" value="0" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ELKE -->
+        <div class="person-sched-card enabled-elke" id="schedCard-elke">
+          <div class="person-sched-head">
+            <label class="person-sched-check" style="margin:0;font-size:13.5px;color:#6d28d9;">
+              <input type="checkbox" id="ieEnabled" checked onchange="syncIntakeCardUI('elke')" />
+              <span>👩 Elke nimmt es ein</span>
+            </label>
+          </div>
+          <div id="schedBody-elke">
+            <div class="row-2">
+              <div>
+                <label style="margin-top:2px;">Rhythmus</label>
+                <select id="ieFreq" onchange="syncIntakeCardUI('elke')">
+                  <option value="daily">Täglich</option>
+                  <option value="weekly">Einmal die Woche</option>
+                </select>
+              </div>
+              <div>
+                <label style="margin-top:2px;">Einheit</label>
+                <select id="ieUnit">
+                  <option value="Kapseln">Kapseln</option>
+                  <option value="Tropfen">Tropfen</option>
+                  <option value="Fülllöffel">Fülllöffel</option>
+                  <option value="Tabletten">Tabletten</option>
+                  <option value="ml">ml</option>
+                  <option value="TL">TL</option>
+                  <option value="g">g</option>
+                  <option value="Stück">Stück</option>
+                </select>
+              </div>
+            </div>
+            <div id="ieWeekdayWrap" style="display:none;">
+              <label style="margin-top:6px;">Wochentag (1× pro Woche)</label>
+              <select id="ieWeekday">
+                <option value="0">Sonntag</option>
+                <option value="1">Montag</option>
+                <option value="2">Dienstag</option>
+                <option value="3">Mittwoch</option>
+                <option value="4">Donnerstag</option>
+                <option value="5">Freitag</option>
+                <option value="6">Samstag</option>
+              </select>
+            </div>
+            <div class="row-2">
+              <div>
+                <label style="margin-top:6px;">☀️ Morgens (Menge)</label>
+                <input type="number" step="0.5" min="0" id="ieMorning" placeholder="z.B. 1" value="1" />
+              </div>
+              <div>
+                <label style="margin-top:6px;">🌙 Abends (Menge)</label>
+                <input type="number" step="0.5" min="0" id="ieEvening" placeholder="z.B. 0" value="0" />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- 2. AMAZON, PACKUNG, MENGE (STÜCK & GRAMM/ML) & PREIS -->
@@ -834,6 +988,7 @@
         <button type="button" class="chip chip-btn chip-teal" id="pfForm-all" onclick="setProdFormFilter('all')">Alle Formen</button>
         <button type="button" class="chip chip-btn" id="pfForm-capsule" onclick="setProdFormFilter('capsule')">💊 Kapseln</button>
         <button type="button" class="chip chip-btn" id="pfForm-liquid" onclick="setProdFormFilter('liquid')">💧 Flüssigkeiten</button>
+        <button type="button" class="chip chip-btn" id="pfForm-powder" onclick="setProdFormFilter('powder')">🥄 Pulver</button>
         <button type="button" class="chip chip-btn" id="pfPerson-toggle" onclick="toggleProdPersonScope()">👥 Beide Personen</button>
       </div>
 
@@ -911,19 +1066,26 @@ const LS_PERSON = 'vp_person_v8';
 const LS_SETTINGS = 'vp_settings_v8';
 const LS_AIPLAN_CACHE = 'vp_aiplan_cache_v8';
 
+const WEEKDAY_NAMES = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const WEEKDAY_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+
 const DEFAULT_PRODUCTS = [
   {
-    id: 'p_chr_d3k2', person: 'christian', active: true, form: 'liquid',
+    id: 'p_both_d3k2', person: 'both', active: true, form: 'liquid',
     liquidHint: 'MCT-Öl-Basis: Tropfen direkt auf Löffel zum fetthaltigen Frühstück; kühl & dunkel lagern.',
     name: 'Vitamin D3 + K2 Tropfen', brand: 'Robert Franz', manufacturer: 'Robert Franz Naturversand GmbH',
-    slot: 'morning', dose: '5 Tropfen morgens zum Frühstück', servings: 'ca. 340 Tagesdosen',
-    quantity: '50 ml (ca. 1.700 Tropfen)', packSize: '50 ml Braunglas-Pipettenflasche', price: '19,95 €',
+    slot: 'morning', dose: 'Christian: 5 Tropfen · Elke: 4 Tropfen morgens zum Frühstück', servings: 'ca. 340 Tagesdosen',
+    quantityPieces: '1.700 Tropfen', quantityWeight: '50 ml', packSize: '50 ml Braunglas-Pipettenflasche', price: '19,95 €',
     asin: '', amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+Vitamin+D3+K2+Tropfen',
-    ieAmount: 5000, ieText: '1.000 I.E. pro Tropfen · 5.000 I.E. pro Tagesdosis (5 Tropfen)',
+    ieAmount: 5000, ieText: '1.000 I.E. pro Tropfen · Christian 5.000 I.E. / Elke 4.000 I.E.',
     description: 'Hochdosierte Vitamin D3 + K2 (all-trans MK-7) Tropfen gelöst in reinem MCT-Öl aus Kokos für hohe Bioverfügbarkeit.',
     ingredientsList: 'MCT-Öl (Kokosbasis), Vitamin D3 (Cholecalciferol), Vitamin K2 (all-trans Menachinon-7 / MK-7).',
-    usageHints: 'Täglich 5 Tropfen mit einer fetthaltigen Mahlzeit morgens einnehmen. Kühl, trocken und lichtgeschützt lagern.',
+    usageHints: 'Morgens mit einer fetthaltigen Mahlzeit einnehmen. Kühl, trocken und lichtgeschützt lagern.',
     nutritionObj: { per: 'pro 5 Tropfen', energy: '6 kJ / 1,4 kcal', fat: '0,15 g', satFat: '0,14 g', carb: '0 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    intake: {
+      christian: { enabled: true, freq: 'daily', weekday: 0, morning: 5, evening: 0, unit: 'Tropfen' },
+      elke: { enabled: true, freq: 'daily', weekday: 0, morning: 4, evening: 0, unit: 'Tropfen' }
+    },
     ingredients: [
       { name: 'Vitamin D3', amount: 125, unit: 'µg', ie: '5000', nrv: '2500%' },
       { name: 'Vitamin K2 (MK-7)', amount: 200, unit: 'µg', ie: '', nrv: '267%' }
@@ -933,94 +1095,102 @@ const DEFAULT_PRODUCTS = [
     id: 'p_both_opc', person: 'both', active: true, form: 'capsule',
     name: 'OPC Traubenkernextrakt', brand: 'Robert Franz', manufacturer: 'Robert Franz Naturversand GmbH',
     slot: 'morning', dose: '1 Kapsel morgens mit stillem Wasser (30 Min. Abstand zu Milch)', servings: '60 Tagesdosen',
-    quantity: '60 Kapseln', packSize: '60 Kapseln Dose', price: '',
+    quantityPieces: '60 Kapseln', quantityWeight: '', packSize: '60 Kapseln Dose', price: '',
     asin: '', amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+OPC+Traubenkernextrakt',
     ieAmount: '', ieText: '',
     description: 'Traubenkernextrakt mit hohem Gehalt an reinem OPC und Vitamin C.',
     ingredientsList: 'Traubenkernextrakt (OPC), Überzugsmittel: Hydroxypropylmethylcellulose (pflanzliche Kapselhülle), Acerola-Extrakt (Vitamin C).',
     usageHints: 'Mit ausreichend stillem Wasser einnehmen. Ca. 30 Minuten Abstand zu Milchprodukten (Kasein) halten.',
     nutritionObj: { per: 'pro Kapsel', energy: '6 kJ / 1,5 kcal', fat: '<0,1 g', satFat: '0 g', carb: '0,2 g', sugar: '0 g', protein: '<0,1 g', salt: '0 g', extra: '' },
+    intake: {
+      christian: { enabled: true, freq: 'daily', weekday: 0, morning: 1, evening: 0, unit: 'Kapseln' },
+      elke: { enabled: true, freq: 'daily', weekday: 0, morning: 1, evening: 0, unit: 'Kapseln' }
+    },
     ingredients: [
       { name: 'OPC', amount: 140, unit: 'mg', ie: '', nrv: '' },
       { name: 'Vitamin C', amount: 80, unit: 'mg', ie: '', nrv: '100%' }
     ]
   },
   {
-    id: 'p_chr_msm', person: 'christian', active: true, form: 'capsule',
-    name: 'MSM (Organischer Schwefel)', brand: 'Standard', manufacturer: '',
-    slot: 'morning', dose: '2 Kapseln morgens zum Frühstück', servings: '90 Tagesdosen',
-    quantity: '180 Kapseln', packSize: '180 Kapseln Dose', price: '',
-    asin: '', amazonUrl: 'https://www.amazon.de/s?k=MSM+Organischer+Schwefel+Kapseln',
-    description: 'Reines Methylsulfonylmethan (MSM, 99,9 % Reinheit) zur täglichen Schwefelversorgung.',
-    ingredientsList: 'Methylsulfonylmethan (MSM), pflanzliche Kapselhülle (HPMC).',
-    usageHints: 'Morgens/mittags mit reichlich Wasser einnehmen, ideal kombiniert mit Vitamin C.',
-    nutritionObj: { per: 'pro 2 Kapseln', energy: '0 kcal', fat: '0 g', satFat: '0 g', carb: '0 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    id: 'p_both_msm', person: 'both', active: true, form: 'powder',
+    powderHint: 'Fülllöffel in einem Glas Wasser oder Orangensaft (Vitamin C) auflösen.',
+    name: 'MSM (Organischer Schwefel Pulver)', brand: 'Standard', manufacturer: '',
+    slot: 'morning', dose: 'Christian: 1 Fülllöffel morgens · Elke: 0,5 Fülllöffel morgens', servings: '250 Portionen',
+    quantityPieces: '', quantityWeight: '500 g', packSize: '500 g Dose inkl. Fülllöffel', price: '',
+    asin: '', amazonUrl: 'https://www.amazon.de/s?k=MSM+Organischer+Schwefel+Pulver',
+    description: 'Reines Methylsulfonylmethan (MSM, 99,9 % Reinheit) als feines Pulver zur täglichen Schwefelversorgung.',
+    ingredientsList: '100 % Methylsulfonylmethan (MSM).',
+    usageHints: 'Morgens/mittags in Wasser oder Saft aufgelöst einnehmen, ideal kombiniert mit Vitamin C.',
+    nutritionObj: { per: 'pro Fülllöffel (2 g)', energy: '0 kcal', fat: '0 g', satFat: '0 g', carb: '0 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    intake: {
+      christian: { enabled: true, freq: 'daily', weekday: 0, morning: 1, evening: 0, unit: 'Fülllöffel' },
+      elke: { enabled: true, freq: 'daily', weekday: 0, morning: 0.5, evening: 0, unit: 'Fülllöffel' }
+    },
     ingredients: [{ name: 'MSM', amount: 2000, unit: 'mg', ie: '', nrv: '' }]
   },
   {
     id: 'p_chr_q10', person: 'christian', active: true, form: 'capsule',
     name: 'Q10 Ubiquinol', brand: 'Standard', manufacturer: '',
     slot: 'morning', dose: '1 Kapsel morgens zum Frühstück', servings: '60 Tagesdosen',
-    quantity: '60 Softgel-Kapseln', packSize: '60 Kapseln', price: '',
+    quantityPieces: '60 Kapseln', quantityWeight: '', packSize: '60 Softgel-Kapseln', price: '',
     asin: '', amazonUrl: 'https://www.amazon.de/s?k=Q10+Ubiquinol+100mg+Kapseln',
     description: 'Bioaktives Coenzym Q10 in der direkt verwertbaren Ubiquinol-Form.',
     ingredientsList: 'Ubiquinol (Kaneka Q10), Trägeröl, Softgel-Kapselhülle.',
     usageHints: 'Fettlöslich und energieliefernd – optimal morgens zum Frühstück.',
     nutritionObj: { per: 'pro Kapsel', energy: '2 kcal', fat: '0,2 g', satFat: '0 g', carb: '<0,1 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    intake: {
+      christian: { enabled: true, freq: 'daily', weekday: 0, morning: 1, evening: 0, unit: 'Kapseln' },
+      elke: { enabled: false, freq: 'daily', weekday: 0, morning: 0, evening: 0, unit: 'Kapseln' }
+    },
     ingredients: [{ name: 'Coenzym Q10', amount: 100, unit: 'mg', ie: '', nrv: '' }]
   },
   {
     id: 'p_both_mag_ev', person: 'both', active: true, form: 'capsule',
     name: 'Magnesium Komplex', brand: 'Standard', manufacturer: '',
     slot: 'evening', dose: '2 Kapseln abends mit Wasser', servings: '60 Tagesdosen',
-    quantity: '120 Kapseln', packSize: '120 Kapseln Dose', price: '',
+    quantityPieces: '120 Kapseln', quantityWeight: '', packSize: '120 Kapseln Dose', price: '',
     asin: '', amazonUrl: 'https://www.amazon.de/s?k=Magnesium+Komplex+Kapseln',
     description: 'Hochbioverfügbarer Magnesium-Komplex für Muskeln, Nerven und als Co-Faktor für Vitamin D3.',
     ingredientsList: 'Magnesiumbisglycinat, Magnesiumcitrat, Magnesiummalat, Kapselhülle (HPMC).',
     usageHints: 'Abends mit einem Glas Wasser für Entspannung und ruhigen Schlaf einnehmen.',
     nutritionObj: { per: 'pro 2 Kapseln', energy: '0 kcal', fat: '0 g', satFat: '0 g', carb: '0,1 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    intake: {
+      christian: { enabled: true, freq: 'daily', weekday: 0, morning: 0, evening: 2, unit: 'Kapseln' },
+      elke: { enabled: true, freq: 'daily', weekday: 0, morning: 0, evening: 2, unit: 'Kapseln' }
+    },
     ingredients: [{ name: 'Magnesium', amount: 300, unit: 'mg', ie: '', nrv: '80%' }]
   },
   {
     id: 'p_chr_garlic_ev', person: 'christian', active: true, form: 'capsule',
     name: 'Schwarzer Knoblauch Extrakt', brand: 'Standard', manufacturer: '',
     slot: 'evening', dose: '1 Kapsel abends zur Mahlzeit', servings: '90 Tagesdosen',
-    quantity: '90 Kapseln', packSize: '90 Kapseln', price: '',
+    quantityPieces: '90 Kapseln', quantityWeight: '', packSize: '90 Kapseln', price: '',
     asin: '', amazonUrl: 'https://www.amazon.de/s?k=Schwarzer+Knoblauch+Extrakt+Kapseln',
     description: 'Fermentierter schwarzer Knoblauch-Extrakt – magenfreundlich und geruchsfrei.',
     ingredientsList: 'Fermentierter schwarzer Knoblauch-Extrakt (10:1), Kapselhülle (HPMC).',
     usageHints: 'Abends zur Mahlzeit mit Wasser einnehmen.',
     nutritionObj: { per: 'pro Kapsel', energy: '1 kcal', fat: '<0,1 g', satFat: '0 g', carb: '0,3 g', sugar: '0 g', protein: '<0,1 g', salt: '0 g', extra: '' },
+    intake: {
+      christian: { enabled: true, freq: 'daily', weekday: 0, morning: 0, evening: 1, unit: 'Kapseln' },
+      elke: { enabled: false, freq: 'daily', weekday: 0, morning: 0, evening: 0, unit: 'Kapseln' }
+    },
     ingredients: [{ name: 'Schwarzer Knoblauch Extrakt', amount: 500, unit: 'mg', ie: '', nrv: '' }]
   },
   {
-    id: 'p_elke_d3k2', person: 'elke', active: true, form: 'liquid',
-    liquidHint: 'Tropfen auf Löffel zum fetthaltigen Frühstück; dunkel lagern.',
-    name: 'Vitamin D3 + K2 Tropfen (Elke)', brand: 'Robert Franz', manufacturer: 'Robert Franz Naturversand GmbH',
-    slot: 'morning', dose: '4 Tropfen morgens zum Frühstück', servings: 'ca. 425 Tagesdosen',
-    quantity: '50 ml', packSize: '50 ml Pipettenflasche', price: '19,95 €',
-    asin: '', amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+Vitamin+D3+K2+Tropfen',
-    ieAmount: 4000, ieText: '1.000 I.E. pro Tropfen · 4.000 I.E. pro Tagesdosis',
-    description: 'Vitamin D3 + K2 (MK-7) Tropfen in MCT-Öl.',
-    ingredientsList: 'MCT-Öl, Vitamin D3 (Cholecalciferol), Vitamin K2 (MK-7).',
-    usageHints: 'Morgens mit etwas Fett zum Frühstück einnehmen.',
-    nutritionObj: { per: 'pro 4 Tropfen', energy: '1,1 kcal', fat: '0,12 g', satFat: '0,11 g', carb: '0 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
-    ingredients: [
-      { name: 'Vitamin D3', amount: 100, unit: 'µg', ie: '4000', nrv: '2000%' },
-      { name: 'Vitamin K2 (MK-7)', amount: 200, unit: 'µg', ie: '', nrv: '267%' }
-    ]
-  },
-  {
     id: 'p_elke_omega_ev', person: 'elke', active: true, form: 'liquid',
-    liquidHint: 'Nach Öffnung im Kühlschrank lagern; 1 TL abends direkt zur Mahlzeit.',
-    name: 'Omega-3 Öl (Elke)', brand: 'Standard', manufacturer: '',
-    slot: 'evening', dose: '5 ml (1 TL) abends zur Mahlzeit', servings: '40 Tagesdosen',
-    quantity: '200 ml', packSize: '200 ml Glasflasche', price: '',
+    liquidHint: 'Nach Öffnung im Kühlschrank lagern; abends direkt zur Mahlzeit.',
+    name: 'Omega-3 Öl', brand: 'Standard', manufacturer: '',
+    slot: 'evening', dose: 'Elke: 1 TL (5 ml) abends zur Mahlzeit', servings: '40 Tagesdosen',
+    quantityPieces: '', quantityWeight: '200 ml', packSize: '200 ml Glasflasche', price: '',
     asin: '', amazonUrl: 'https://www.amazon.de/s?k=Omega+3+Oel+Algenoel+Fischoel',
     description: 'Hochwertiges Omega-3 Öl mit EPA & DHA.',
     ingredientsList: 'Fisch-/Algenöl, natürliches Zitronenöl, Antioxidationsmittel (Tocopherole).',
     usageHints: 'Fettlöslich – direkt zur Abendmahlzeit. Nach Öffnung kühl lagern.',
     nutritionObj: { per: 'pro 5 ml', energy: '41 kcal', fat: '4,6 g', satFat: '0,9 g', carb: '0 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    intake: {
+      christian: { enabled: false, freq: 'daily', weekday: 0, morning: 0, evening: 0, unit: 'TL' },
+      elke: { enabled: true, freq: 'daily', weekday: 0, morning: 0, evening: 1, unit: 'TL' }
+    },
     ingredients: [{ name: 'Omega-3 (EPA/DHA)', amount: 1500, unit: 'mg', ie: '', nrv: '' }]
   }
 ];
@@ -1041,11 +1211,88 @@ const YT_PRESETS = [
 ];
 
 function inferForm(obj) {
-  if (obj.form === 'liquid' || obj.form === 'capsule') return obj.form;
+  if (obj.form === 'liquid' || obj.form === 'capsule' || obj.form === 'powder') return obj.form;
   const hay = ((obj.name || '') + ' ' + (obj.dose || '') + ' ' + (obj.packSize || '') + ' ' + (obj.quantity || '')).toLowerCase();
-  const liqScore = (hay.match(/tropfen|öl\b|oel\b|flüssig|fluessig|\d+\s*ml\b|pipette|saft|lösung|tinktur|spray|elixier|teelöffel|esslöffel/g) || []).length;
-  const capScore = (hay.match(/kapsel|tablette|softgel|pressling|dragee|stück|stk|gummi|pulver/g) || []).length;
-  return liqScore > capScore ? 'liquid' : 'capsule';
+  const powScore = (hay.match(/pulver|fülllöffel|messlöffel|dosierlöffel|scoop|granulat/g) || []).length;
+  const liqScore = (hay.match(/tropfen|öl\b|oel\b|flüssig|fluessig|\d+\s*ml\b|pipette|saft|lösung|tinktur|spray|elixier/g) || []).length;
+  const capScore = (hay.match(/kapsel|tablette|softgel|pressling|dragee|gummi/g) || []).length;
+  if (powScore > 0 && powScore >= capScore && powScore >= liqScore) return 'powder';
+  if (liqScore > capScore) return 'liquid';
+  return 'capsule';
+}
+
+function defaultUnitForForm(form) {
+  if (form === 'liquid') return 'Tropfen';
+  if (form === 'powder') return 'Fülllöffel';
+  return 'Kapseln';
+}
+
+function parseDoseAmountAndUnit(doseStr, form) {
+  const s = String(doseStr || '');
+  const defUnit = defaultUnitForForm(form);
+  const m = s.match(/(\d+(?:[.,]\d+)?)\s*(Kapseln?|Tabletten?|Tropfen|Fülllöffel|Messlöffel|Dosierlöffel|TL|Teelöffel|ml|g|Stück)\b/i);
+  let amt = 1;
+  let unit = defUnit;
+  if (m) {
+    amt = parseFloat(m[1].replace(',', '.')) || 1;
+    const rawU = m[2].toLowerCase();
+    if (rawU.startsWith('kapsel')) unit = 'Kapseln';
+    else if (rawU.startsWith('tablett')) unit = 'Tabletten';
+    else if (rawU.startsWith('tropfen')) unit = 'Tropfen';
+    else if (rawU.includes('löffel') && !rawU.startsWith('teel')) unit = 'Fülllöffel';
+    else if (rawU === 'tl' || rawU.startsWith('teel')) unit = 'TL';
+    else if (rawU === 'ml') unit = 'ml';
+    else if (rawU === 'g') unit = 'g';
+    else if (rawU.startsWith('stück')) unit = 'Stück';
+  }
+  const freq = /woche|wöchentlich|7\s*tage|alle\s*7/i.test(s) ? 'weekly' : 'daily';
+  return { amt, unit, freq };
+}
+
+function normalizePersonIntake(raw, enabledDefault, slotDefault, doseDefault, form) {
+  const parsed = parseDoseAmountAndUnit(doseDefault, form);
+  if (raw && typeof raw === 'object') {
+    const enabled = raw.enabled === undefined ? enabledDefault : !!raw.enabled;
+    const freq = raw.freq === 'weekly' ? 'weekly' : 'daily';
+    const weekday = Number.isInteger(Number(raw.weekday)) ? Math.max(0, Math.min(6, Number(raw.weekday))) : 0;
+    const morning = Math.max(0, parseFloat(raw.morning) || 0);
+    const evening = Math.max(0, parseFloat(raw.evening) || 0);
+    const unit = raw.unit || defaultUnitForForm(form);
+    return { enabled, freq, weekday, morning, evening, unit };
+  }
+  const mAmt = enabledDefault && (slotDefault === 'morning' || slotDefault === 'both') ? parsed.amt : 0;
+  const eAmt = enabledDefault && (slotDefault === 'evening' || slotDefault === 'both') ? parsed.amt : 0;
+  return {
+    enabled: enabledDefault,
+    freq: parsed.freq,
+    weekday: 0,
+    morning: mAmt,
+    evening: eAmt,
+    unit: parsed.unit
+  };
+}
+
+function formatIntakeAmountLabel(amt, unit) {
+  if (!amt || amt <= 0) return '';
+  let u = unit || 'Stück';
+  if (amt === 1) {
+    if (u === 'Kapseln') u = 'Kapsel';
+    else if (u === 'Tabletten') u = 'Tablette';
+  }
+  return `${formatNum(amt)} ${u}`;
+}
+
+function formatPersonIntakeShort(rec) {
+  if (!rec || !rec.enabled || ((rec.morning || 0) <= 0 && (rec.evening || 0) <= 0)) {
+    return '<span class="small-muted">nimmt nicht</span>';
+  }
+  const freqTxt = rec.freq === 'weekly'
+    ? `<span class="chip chip-weekly" style="padding:1px 6px;font-size:10px;">1×/Woche (${WEEKDAY_SHORT[rec.weekday || 0]})</span>`
+    : '<span style="font-weight:700;color:#334155;">Täglich</span>';
+  const parts = [];
+  if (rec.morning > 0) parts.push(`☀️ <strong>${esc(formatIntakeAmountLabel(rec.morning, rec.unit))}</strong>`);
+  if (rec.evening > 0) parts.push(`🌙 <strong>${esc(formatIntakeAmountLabel(rec.evening, rec.unit))}</strong>`);
+  return `${freqTxt} · ${parts.join(' · ')}`;
 }
 
 function normalizeNutritionObj(p) {
@@ -1105,18 +1352,30 @@ function normalizeProduct(p) {
     const ieIng = ings.find(i => i.ie && parseFloat(i.ie) > 0) || ings.find(i => i.unit === 'IE' && parseFloat(i.amount) > 0);
     if (ieIng) ieAmt = parseFloat(ieIng.ie || ieIng.amount);
   }
+  const form = inferForm(p);
+  const legacyPerson = p.person || 'both';
+  const legacySlot = p.slot || 'morning';
+  const cIntake = normalizePersonIntake(p.intake && p.intake.christian, legacyPerson === 'both' || legacyPerson === 'christian', legacySlot, p.dose || '', form);
+  const eIntake = normalizePersonIntake(p.intake && p.intake.elke, legacyPerson === 'both' || legacyPerson === 'elke', legacySlot, p.dose || '', form);
+  const derivedPerson = (cIntake.enabled && eIntake.enabled) ? 'both' : (cIntake.enabled ? 'christian' : (eIntake.enabled ? 'elke' : 'none'));
+  const hasM = (cIntake.enabled && cIntake.morning > 0) || (eIntake.enabled && eIntake.morning > 0);
+  const hasE = (cIntake.enabled && cIntake.evening > 0) || (eIntake.enabled && eIntake.evening > 0);
+  const derivedSlot = (hasM && hasE) ? 'both' : (hasE ? 'evening' : 'morning');
+
   return {
     id: p.id || ('p_' + Date.now() + Math.random().toString(16).slice(2, 6)),
-    person: p.person || 'both',
+    person: derivedPerson,
     active: p.active === undefined ? true : !!p.active,
     deactivatedAt: p.deactivatedAt || '',
     deactivatedReason: p.deactivatedReason || '',
-    form: inferForm(p),
+    form,
     liquidHint: p.liquidHint || '',
+    powderHint: p.powderHint || '',
+    intake: { christian: cIntake, elke: eIntake },
     name: p.name || '',
     brand: p.brand || '',
     manufacturer: p.manufacturer || '',
-    slot: p.slot || 'morning',
+    slot: derivedSlot,
     dose: p.dose || '',
     servings: p.servings || '',
     quantityPieces: p.quantityPieces || splitQuantityLegacy(p.quantity || '').pieces,
@@ -1202,16 +1461,23 @@ function showToast(msg) {
   el._t = setTimeout(() => { el.style.display = 'none'; }, 3600);
 }
 function personLabel(p) { return p === 'elke' ? 'Elke' : 'Christian'; }
-function isForPerson(prod, person) { return prod.person === 'both' || prod.person === person; }
+function getPersonIntake(prod, person) {
+  return (prod.intake && prod.intake[person]) || { enabled: false, freq: 'daily', weekday: 0, morning: 0, evening: 0, unit: defaultUnitForForm(prod.form) };
+}
+function isForPerson(prod, person) {
+  const rec = getPersonIntake(prod, person);
+  return !!rec.enabled && ((rec.morning || 0) > 0 || (rec.evening || 0) > 0);
+}
 function getActiveProductsFor(person) { return products.filter(p => p.active && isForPerson(p, person)); }
 function formBadge(form) {
-  return form === 'liquid'
-    ? '<span class="chip chip-liquid">💧 Flüssigkeit</span>'
-    : '<span class="chip chip-capsule">💊 Kapseln</span>';
+  if (form === 'liquid') return '<span class="chip chip-liquid">💧 Flüssigkeit</span>';
+  if (form === 'powder') return '<span class="chip chip-powder">🥄 Pulver</span>';
+  return '<span class="chip chip-capsule">💊 Kapseln</span>';
 }
 function personBadge(p) {
   if (p === 'christian') return '<span class="chip chip-teal">👨 Christian</span>';
   if (p === 'elke') return '<span class="chip chip-capsule">👩 Elke</span>';
+  if (p === 'none') return '<span class="chip chip-muted">Ohne Einnahme</span>';
   return '<span class="chip chip-green">💑 Beide</span>';
 }
 function extractAsin(input) {
@@ -1975,7 +2241,7 @@ async function fetchFromAmazonLink() {
 
   if (settings.apiKey && navigator.onLine) {
     const ai = await callGeminiJSON(`Suche auf amazon.de nach diesem Nahrungsergänzungsmittel (ASIN: ${asinDirect}, URL: ${targetUrl}). Antworte NUR als reines JSON:
-{"name":"","brand":"","manufacturer":"","asin":"","amazonUrl":"","quantityPieces":"z.B. 180 Stück / 120 Kapseln","quantityWeight":"z.B. 112 g / 50 ml","packSize":"","price":"","servings":"","form":"liquid oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","ieAmount":0,"ieText":"","description":"","ingredientsList":"","usageHints":"","nutritionObj":{"per":"","energy":"","fat":"","satFat":"","carb":"","sugar":"","protein":"","salt":"","extra":""},"rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"","text":""}],"ingredients":[{"name":"","amount":0,"unit":"mg","ie":"","nrv":""}],"allSpecs":{}}`, true);
+{"name":"","brand":"","manufacturer":"","asin":"","amazonUrl":"","quantityPieces":"z.B. 180 Stück / 120 Kapseln","quantityWeight":"z.B. 112 g / 50 ml","packSize":"","price":"","servings":"","form":"liquid, powder oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","ieAmount":0,"ieText":"","description":"","ingredientsList":"","usageHints":"","nutritionObj":{"per":"","energy":"","fat":"","satFat":"","carb":"","sugar":"","protein":"","salt":"","extra":""},"rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"","text":""}],"ingredients":[{"name":"","amount":0,"unit":"mg","ie":"","nrv":""}],"allSpecs":{}}`, true);
     if (ai && ai.name) {
       applyParsedToForm(ai, 'Über KI-Live-Suche von Amazon.de geladen!');
       showToast('Produktdaten per KI geladen!');
@@ -2011,7 +2277,7 @@ async function refinePastedTextWithAI() {
   if (!settings.apiKey) { showToast('Kein API-Key – lokaler Parser wird ausgeführt'); runUniversalPasteImport(); return; }
   showToast('KI strukturiert alle Amazon-Daten...');
   const ai = await callGeminiJSON(`Extrahiere ALLE Produktinfos aus diesem Amazon.de-Text als reines JSON:
-{"name":"","brand":"","manufacturer":"","asin":"","quantityPieces":"z.B. 180 Stück / 120 Kapseln","quantityWeight":"z.B. 112 g / 50 ml","packSize":"","price":"","servings":"","form":"liquid oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","ieAmount":"","ieText":"","description":"","ingredientsList":"","usageHints":"","nutritionObj":{"per":"","energy":"","fat":"","satFat":"","carb":"","sugar":"","protein":"","salt":"","extra":""},"rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"","text":""}],"ingredients":[{"name":"","amount":0,"unit":"mg","ie":"","nrv":""}],"allSpecs":{}}
+{"name":"","brand":"","manufacturer":"","asin":"","quantityPieces":"z.B. 180 Stück / 120 Kapseln","quantityWeight":"z.B. 112 g / 50 ml","packSize":"","price":"","servings":"","form":"liquid, powder oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","ieAmount":"","ieText":"","description":"","ingredientsList":"","usageHints":"","nutritionObj":{"per":"","energy":"","fat":"","satFat":"","carb":"","sugar":"","protein":"","salt":"","extra":""},"rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"","text":""}],"ingredients":[{"name":"","amount":0,"unit":"mg","ie":"","nrv":""}],"allSpecs":{}}
 Text:\n${raw.slice(0, 9000)}`, false);
   if (ai && ai.name) { applyParsedToForm(ai, 'Mit Gemini-KI vollständig strukturiert!'); showToast('Fertig!'); }
   else runUniversalPasteImport();
@@ -2074,9 +2340,16 @@ function applyParsedToForm(p, bannerTitle = 'Automatisch übernommen') {
   if (p.description) document.getElementById('fDescription').value = p.description;
   if (p.ingredientsList) document.getElementById('fIngredientsList').value = p.ingredientsList;
   if (p.usageHints) document.getElementById('fUsageHints').value = p.usageHints;
-  if (p.form) selectProductForm(p.form);
+  if (p.form) selectProductForm(p.form, false);
   if (p.liquidHint) document.getElementById('fLiquidHint').value = p.liquidHint;
-  if (p.slot) document.getElementById('fSlot').value = p.slot;
+  if (p.powderHint) document.getElementById('fPowderHint').value = p.powderHint;
+  const autoForm = p.form || document.getElementById('fForm').value || 'capsule';
+  const parsedDose = parseDoseAmountAndUnit(p.dose || '', autoForm);
+  const autoSlot = p.slot || 'morning';
+  const defM = (autoSlot === 'morning' || autoSlot === 'both') ? parsedDose.amt : 0;
+  const defE = (autoSlot === 'evening' || autoSlot === 'both') ? parsedDose.amt : 0;
+  setIntakeFormValues('christian', { enabled: true, freq: parsedDose.freq, weekday: 0, morning: defM, evening: defE, unit: parsedDose.unit });
+  setIntakeFormValues('elke', { enabled: true, freq: parsedDose.freq, weekday: 0, morning: defM, evening: defE, unit: parsedDose.unit });
   if (p.imageUrl) { document.getElementById('fImageUrl').value = p.imageUrl; previewImageUrl(); }
   if (p.rating) document.getElementById('fRating').value = String(p.rating);
   if (p.reviewCount) document.getElementById('fReviewCount').value = String(p.reviewCount);
@@ -2115,7 +2388,7 @@ function applyParsedToForm(p, bannerTitle = 'Automatisch übernommen') {
   const tags = [
     p.name ? `<strong>${esc(p.name)}</strong>` : '',
     p.brand ? `Marke: ${esc(p.brand)}` : '',
-    p.form === 'liquid' ? '💧 Flüssigkeit' : '💊 Kapseln',
+    p.form === 'liquid' ? '💧 Flüssigkeit' : (p.form === 'powder' ? '🥄 Pulver' : '💊 Kapseln'),
     (p.quantityPieces || p.quantityWeight) ? `📦 ${esc(formatCombinedQuantity(p.quantityPieces, p.quantityWeight))}` : '',
     `${(p.ingredients || []).length} Inhaltsstoff(e)`,
     p.ieAmount ? `☀️ ${formatNum(Number(p.ieAmount))} I.E.` : '',
@@ -2139,6 +2412,8 @@ function setPerson(person) {
   document.getElementById('lblPersonMorning').textContent = personLabel(person);
   document.getElementById('lblPersonEvening').textContent = personLabel(person);
   document.getElementById('lblPersonTotals').textContent = personLabel(person);
+  const wLbl = document.getElementById('lblPersonWeekly');
+  if (wLbl) wLbl.textContent = personLabel(person);
   document.getElementById('ytPersonName').textContent = personLabel(person);
   renderToday(); renderProducts(); renderVideos();
   if (document.getElementById('view-aiplan').classList.contains('active')) generateSmartAIPlan(true);
@@ -2165,35 +2440,55 @@ function formatDateLabel(offset) {
 }
 function changeDay(delta) { currentDateOffset += delta; renderToday(); }
 
+function getDateObj(offset = 0) { const d = new Date(); d.setDate(d.getDate() + offset); return d; }
+
 function setTodayFormFilter(f) {
   todayFormFilter = f;
   document.getElementById('todayFilter-all').className = 'chip chip-btn' + (f === 'all' ? ' chip-teal' : '');
   document.getElementById('todayFilter-liquid').className = 'chip chip-btn' + (f === 'liquid' ? ' chip-liquid' : '');
+  document.getElementById('todayFilter-powder').className = 'chip chip-btn' + (f === 'powder' ? ' chip-powder' : '');
   document.getElementById('todayFilter-capsule').className = 'chip chip-btn' + (f === 'capsule' ? ' chip-capsule' : '');
   renderToday();
 }
 
 function renderToday() {
   const key = getDateKey(currentDateOffset);
+  const curDayOfWeek = getDateObj(currentDateOffset).getDay(); // 0=So..6=Sa
   document.getElementById('dateLabel').textContent = formatDateLabel(currentDateOffset);
   const personLog = (logs[key] && logs[key][activePerson]) || {};
   const allActive = getActiveProductsFor(activePerson);
   const filtered = todayFormFilter === 'all' ? allActive : allActive.filter(p => p.form === todayFormFilter);
-  const sortForm = (a, b) => (a.form === 'liquid' ? 0 : 1) - (b.form === 'liquid' ? 0 : 1);
-  const morning = filtered.filter(p => p.slot === 'morning' || p.slot === 'both').sort(sortForm);
-  const evening = filtered.filter(p => p.slot === 'evening' || p.slot === 'both').sort(sortForm);
+
+  const isDueToday = (p) => {
+    const rec = getPersonIntake(p, activePerson);
+    return rec.freq === 'daily' || rec.weekday === curDayOfWeek;
+  };
+  const dueToday = filtered.filter(isDueToday);
+  const otherWeekly = allActive.filter(p => {
+    const rec = getPersonIntake(p, activePerson);
+    return rec.freq === 'weekly' && rec.weekday !== curDayOfWeek;
+  });
+
+  const formOrder = { liquid: 0, powder: 1, capsule: 2 };
+  const sortForm = (a, b) => (formOrder[a.form] ?? 2) - (formOrder[b.form] ?? 2);
+  const morning = dueToday.filter(p => getPersonIntake(p, activePerson).morning > 0).sort(sortForm);
+  const evening = dueToday.filter(p => getPersonIntake(p, activePerson).evening > 0).sort(sortForm);
 
   const renderSlot = (list, slotKey, elId, statsId) => {
     const el = document.getElementById(elId);
     const liqCount = list.filter(p => p.form === 'liquid').length;
-    const capCount = list.filter(p => p.form !== 'liquid').length;
+    const powCount = list.filter(p => p.form === 'powder').length;
+    const capCount = list.filter(p => p.form === 'capsule').length;
     if (!list.length) {
-      el.innerHTML = '<div class="small-muted" style="padding:8px 4px;">Keine aktiven Präparate für diese Tageszeit.</div>';
+      el.innerHTML = '<div class="small-muted" style="padding:8px 4px;">Keine fälligen Präparate für diese Tageszeit.</div>';
       document.getElementById(statsId).textContent = '0/0';
       return 0;
     }
     let done = 0;
     el.innerHTML = list.map(p => {
+      const rec = getPersonIntake(p, activePerson);
+      const amt = slotKey === 'morning' ? rec.morning : rec.evening;
+      const amtLabel = formatIntakeAmountLabel(amt, rec.unit);
       const isDone = !!personLog[p.id + '_' + slotKey];
       if (isDone) done++;
       const chips = (p.ingredients || []).map(i => {
@@ -2201,19 +2496,30 @@ function renderToday() {
         return `<span class="chip chip-teal">${esc(i.name)}: ${i.amount} ${esc(i.unit)}${ieTag}</span>`;
       }).join('');
       const ieBadge = p.ieAmount ? `<span class="chip chip-ie">☀️ ${formatNum(Number(p.ieAmount))} I.E.</span>` : '';
-      const hintLine = p.form === 'liquid' && p.liquidHint ? `<div class="small-muted" style="color:var(--liquid);margin-top:3px;">💧 ${esc(p.liquidHint)}</div>` : '';
+      const freqBadge = rec.freq === 'weekly'
+        ? `<span class="chip chip-weekly">📅 1×/Woche (${WEEKDAY_NAMES[rec.weekday]})</span>`
+        : '';
+      const hintLine = p.form === 'liquid' && p.liquidHint
+        ? `<div class="small-muted" style="color:var(--liquid);margin-top:3px;">💧 ${esc(p.liquidHint)}</div>`
+        : (p.form === 'powder' && p.powderHint
+          ? `<div class="small-muted" style="color:var(--powder);margin-top:3px;">🥄 ${esc(p.powderHint)}</div>`
+          : '');
       return `
         <div class="intake-item form-${p.form} ${isDone ? 'done' : ''}" onclick="toggleIntake('${p.id}','${slotKey}')">
           <div class="check-box">${isDone ? '✓' : ''}</div>
           <div class="intake-body">
-            <div class="intake-name"><span>${esc(p.name)}</span> ${formBadge(p.form)} ${ieBadge}</div>
-            <div class="intake-meta">${esc(p.dose || '1 Portion')}${p.brand ? ' · ' + esc(p.brand) : ''}</div>
+            <div class="intake-name">
+              <span class="chip chip-dose">${slotKey === 'morning' ? '☀️' : '🌙'} ${esc(amtLabel)}</span>
+              <span>${esc(p.name)}</span>
+              ${formBadge(p.form)} ${freqBadge} ${ieBadge}
+            </div>
+            <div class="intake-meta">${p.brand ? esc(p.brand) + ' · ' : ''}${rec.freq === 'weekly' ? 'Einmal die Woche' : 'Täglich'}${p.dose ? ' · ' + esc(p.dose) : ''}</div>
             ${hintLine}
             <div class="ing-chips">${chips}</div>
           </div>
         </div>`;
     }).join('');
-    const sub = [liqCount ? `💧${liqCount}` : '', capCount ? `💊${capCount}` : ''].filter(Boolean).join(' · ');
+    const sub = [liqCount ? `💧${liqCount}` : '', powCount ? `🥄${powCount}` : '', capCount ? `💊${capCount}` : ''].filter(Boolean).join(' · ');
     document.getElementById(statsId).textContent = `${done}/${list.length}` + (sub ? ` (${sub})` : '');
     return done;
   };
@@ -2224,7 +2530,24 @@ function renderToday() {
   const done = mDone + eDone;
   document.getElementById('progressText').textContent = `${personLabel(activePerson)}: ${done} von ${total} abgehakt`;
   document.getElementById('progressBar').style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
-  renderTotals(allActive);
+
+  // Weekly overview card for weekly items scheduled on OTHER days
+  const wCard = document.getElementById('weeklyOverviewCard');
+  const wList = document.getElementById('weeklyOverviewList');
+  if (otherWeekly.length) {
+    wCard.style.display = 'block';
+    wList.innerHTML = otherWeekly.map(p => {
+      const rec = getPersonIntake(p, activePerson);
+      return `<div style="padding:6px 0;border-top:1px dashed #ddd6fe;font-size:13px;">
+        <strong>${esc(p.name)}</strong> ${formBadge(p.form)}<br>
+        <span class="small-muted">Jeden <strong>${WEEKDAY_NAMES[rec.weekday]}</strong>: ${formatPersonIntakeShort(rec)}</span>
+      </div>`;
+    }).join('');
+  } else {
+    wCard.style.display = 'none';
+  }
+
+  renderTotals(allActive.filter(isDueToday));
 }
 
 function toggleIntake(prodId, slotKey) {
@@ -2235,11 +2558,12 @@ function toggleIntake(prodId, slotKey) {
   saveAll(); renderToday();
 }
 
-function renderTotals(activeList) {
+function renderTotals(activeTodayList) {
   const map = {};
   const ieMap = {};
-  activeList.forEach(p => {
-    const mult = p.slot === 'both' ? 2 : 1;
+  activeTodayList.forEach(p => {
+    const rec = getPersonIntake(p, activePerson);
+    const mult = ((rec.morning > 0 ? 1 : 0) + (rec.evening > 0 ? 1 : 0)) || 1;
     (p.ingredients || []).forEach(i => {
       const k = i.name.trim().toLowerCase() + '|' + (i.unit || 'mg').trim().toLowerCase();
       if (!map[k]) map[k] = { name: i.name.trim(), unit: (i.unit || 'mg').trim(), sum: 0 };
@@ -2260,7 +2584,7 @@ function renderTotals(activeList) {
     `<div class="total-tile"><div class="t-name">${esc(e.name)}</div><div class="t-val">${formatNum(e.sum)} ${esc(e.unit)}</div></div>`
   );
   const allTiles = [...ieTiles, ...stdTiles];
-  document.getElementById('totalsGrid').innerHTML = allTiles.length ? allTiles.join('') : '<div class="small-muted">Keine aktiven Inhaltsstoffe.</div>';
+  document.getElementById('totalsGrid').innerHTML = allTiles.length ? allTiles.join('') : '<div class="small-muted">Keine fälligen Inhaltsstoffe für diesen Tag.</div>';
 }
 
 function toggleCompareMode() {
@@ -2274,10 +2598,11 @@ function renderCompareTable() {
   const sumFor = (person) => {
     const m = {};
     getActiveProductsFor(person).forEach(p => {
-      const mult = p.slot === 'both' ? 2 : 1;
+      const rec = getPersonIntake(p, person);
+      const mult = ((rec.morning > 0 ? 1 : 0) + (rec.evening > 0 ? 1 : 0)) || 1;
       (p.ingredients || []).forEach(i => {
         const k = i.name.trim().toLowerCase() + '|' + (i.unit || 'mg').trim();
-        if (!m[k]) m[k] = { name: i.name.trim(), unit: i.unit || 'mg', sum: 0, ie: 0 };
+        if (!m[k]) m[k] = { name: i.name.trim(), unit: i.unit || 'mg', sum: 0, ie: 0, weekly: rec.freq === 'weekly' };
         m[k].sum += (parseFloat(i.amount) || 0) * mult;
         m[k].ie += (parseFloat(i.ie || 0)) * mult;
       });
@@ -2286,48 +2611,59 @@ function renderCompareTable() {
   };
   const cMap = sumFor('christian'), eMap = sumFor('elke');
   const allKeys = [...new Set([...Object.keys(cMap), ...Object.keys(eMap)])].sort();
-  const fmtCell = (obj) => obj ? `${formatNum(obj.sum)} ${esc(obj.unit)}${obj.ie && obj.unit !== 'IE' ? ` <span class="small-muted">(${formatNum(obj.ie)} I.E.)</span>` : ''}` : '–';
+  const fmtCell = (obj) => obj ? `${formatNum(obj.sum)} ${esc(obj.unit)}${obj.ie && obj.unit !== 'IE' ? ` <span class="small-muted">(${formatNum(obj.ie)} I.E.)</span>` : ''}${obj.weekly ? ' <span class="small-muted">(1×/W)</span>' : ''}` : '–';
   const rows = allKeys.map(k => {
     const item = cMap[k] || eMap[k];
     return `<tr><td><strong>${esc(item.name)}</strong></td><td>${fmtCell(cMap[k])}</td><td>${fmtCell(eMap[k])}</td></tr>`;
   }).join('');
   document.getElementById('aiPlanCompareBox').innerHTML = `
     <div class="card">
-      <div class="card-title"><span>💑 Tagesmengen-Vergleich: Christian vs. Elke</span></div>
+      <div class="card-title"><span>💑 Mengen-Vergleich: Christian vs. Elke</span></div>
       <table class="nut-table"><thead><tr><th>Inhaltsstoff</th><th>👨 Christian</th><th>👩 Elke</th></tr></thead><tbody>${rows || '<tr><td colspan="3">Keine Daten</td></tr>'}</tbody></table>
     </div>`;
 }
 
-function moveProductSlot(prodId, newSlot) {
+function movePersonProductSlot(prodId, person, newSlot) {
   const p = products.find(x => x.id === prodId);
   if (!p) return;
-  p.slot = newSlot;
+  const rec = getPersonIntake(p, person);
+  if (newSlot === 'morning' && rec.evening > 0) {
+    rec.morning = (rec.morning || 0) + rec.evening;
+    rec.evening = 0;
+  } else if (newSlot === 'evening' && rec.morning > 0) {
+    rec.evening = (rec.evening || 0) + rec.morning;
+    rec.morning = 0;
+  }
+  const idx = products.findIndex(x => x.id === prodId);
+  products[idx] = normalizeProduct(p);
   saveAll(); generateSmartAIPlan(true); renderToday();
-  showToast(`"${p.name}" auf ${newSlot === 'morning' ? 'Morgens' : 'Abends'} umgestellt`);
+  showToast(`"${p.name}" für ${personLabel(person)} auf ${newSlot === 'morning' ? 'Morgens' : 'Abends'} umgestellt`);
 }
 
-function classifyStepForProduct(p) {
+function classifyStepForProduct(p, slot) {
   const txt = (p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ')).toLowerCase();
   const isOpc = /opc|traubenkern/.test(txt);
   const isFatSol = /vitamin\s*d|d3|k2|q10|ubiquinol|omega|vitamin\s*e|vitamin\s*a/.test(txt);
-  if (p.slot === 'morning' || p.slot === 'both') {
+  if (slot === 'morning') {
     if (isOpc) return { bucket: 'm1_pre', hint: 'Mit stillem Wasser ca. 30 Min. getrennt von Milchprodukten (Kasein-Abstand).' };
     if (p.form === 'liquid') return { bucket: 'm2_liq', hint: p.liquidHint || (isFatSol ? 'Flüssigkeit direkt zum fetthaltigen Frühstück (Löffel/Pipette).' : 'Flüssig morgens zum Frühstück.') };
+    if (p.form === 'powder') return { bucket: 'm2b_pow', hint: p.powderHint || 'Pulver mit dem Fülllöffel in Wasser oder Saft einrühren.' };
     return { bucket: 'm3_cap', hint: isFatSol ? 'Fettlöslich – mit etwas Fett zum Frühstück & Wasser.' : 'Mit ausreichend stillem Wasser zum Frühstück.' };
   }
   if (p.form === 'liquid') return { bucket: 'e1_liq', hint: p.liquidHint || 'Flüssigkeit abends zur Mahlzeit.' };
+  if (p.form === 'powder') return { bucket: 'e1b_pow', hint: p.powderHint || 'Pulver abends in Wasser auflösen.' };
   return { bucket: 'e2_cap', hint: /magnesium|ashwagandha|melatonin/.test(txt) ? 'Ideal am Abend für Muskeln, Nerven & Ruhe.' : 'Abends zur Mahlzeit mit Wasser.' };
 }
 
 function buildSmartPlanHTMLForPerson(person) {
   const list = getActiveProductsFor(person);
-  const morning = list.filter(p => p.slot === 'morning' || p.slot === 'both');
-  const evening = list.filter(p => p.slot === 'evening' || p.slot === 'both');
+  const morning = list.filter(p => getPersonIntake(p, person).morning > 0);
+  const evening = list.filter(p => getPersonIntake(p, person).evening > 0);
   const has = (arr, rx) => arr.filter(p => rx.test(p.name) || (p.ingredients || []).some(i => rx.test(i.name)));
 
   const alerts = [];
   has(evening, /vitamin\s*d3?|d3|q10|ubiquinol|vitamin\s*b|b12|msm/i).forEach(p => {
-    alerts.push(`<div class="alert-box alert-warn"><div class="alert-title">☀️ Optimierung (${personLabel(person)}): ${esc(p.name)}</div>Wirkt aktivierend – nach Robert Franz morgens zum Frühstück besser.<br><button class="btn btn-amber btn-sm" style="margin-top:6px;" onclick="moveProductSlot('${p.id}','morning')">Auf Morgens umstellen</button></div>`);
+    alerts.push(`<div class="alert-box alert-warn"><div class="alert-title">☀️ Optimierung (${personLabel(person)}): ${esc(p.name)}</div>Wirkt aktivierend – nach Robert Franz morgens zum Frühstück besser.<br><button class="btn btn-amber btn-sm" style="margin-top:6px;" onclick="movePersonProductSlot('${p.id}','${person}','morning')">Auf Morgens umstellen</button></div>`);
   });
   if (has(morning, /zink/i).length && has(morning, /eisen|ferro/i).length) alerts.push(`<div class="alert-box alert-err"><div class="alert-title">⚠️ Konflikt (Morgens): Zink &amp; Eisen</div>Zeitlich auf Morgens &amp; Abends trennen.</div>`);
   if (has(evening, /zink/i).length && has(evening, /eisen|ferro/i).length) alerts.push(`<div class="alert-box alert-err"><div class="alert-title">⚠️ Konflikt (Abends): Zink &amp; Eisen</div>Zeitlich auf Morgens &amp; Abends trennen.</div>`);
@@ -2343,31 +2679,54 @@ function buildSmartPlanHTMLForPerson(person) {
   const buckets = {
     m1_pre: { title: '1️⃣ Morgens getrennt von Milch (mit Wasser)', items: [] },
     m2_liq: { title: '2️⃣ Morgens zum Frühstück – 💧 Flüssigkeiten / Tropfen', items: [] },
-    m3_cap: { title: '3️⃣ Morgens zum Frühstück – 💊 Kapseln', items: [] },
-    e1_liq: { title: '4️⃣ Abends zur Mahlzeit – 💧 Flüssigkeiten / Öle', items: [] },
-    e2_cap: { title: '5️⃣ Abends – 💊 Kapseln', items: [] }
+    m2b_pow: { title: '3️⃣ Morgens zum Frühstück – 🥄 Pulver (Fülllöffel)', items: [] },
+    m3_cap: { title: '4️⃣ Morgens zum Frühstück – 💊 Kapseln', items: [] },
+    e1_liq: { title: '5️⃣ Abends zur Mahlzeit – 💧 Flüssigkeiten / Öle', items: [] },
+    e1b_pow: { title: '6️⃣ Abends – 🥄 Pulver (Fülllöffel)', items: [] },
+    e2_cap: { title: '7️⃣ Abends – 💊 Kapseln', items: [] }
   };
+
   list.forEach(p => {
-    (p.slot === 'both' ? ['morning', 'evening'] : [p.slot]).forEach(sl => {
-      const c = classifyStepForProduct({ ...p, slot: sl });
-      buckets[c.bucket].items.push({ prod: p, hint: c.hint });
-    });
+    const rec = getPersonIntake(p, person);
+    if (rec.morning > 0) {
+      const c = classifyStepForProduct(p, 'morning');
+      buckets[c.bucket].items.push({ prod: p, rec, amt: rec.morning, slot: 'morning', hint: c.hint });
+    }
+    if (rec.evening > 0) {
+      const c = classifyStepForProduct(p, 'evening');
+      buckets[c.bucket].items.push({ prod: p, rec, amt: rec.evening, slot: 'evening', hint: c.hint });
+    }
   });
 
   const stepCards = Object.values(buckets).filter(b => b.items.length).map(b => `
     <div class="ai-step-card">
       <div class="ai-step-head">${b.title}</div>
-      ${b.items.map(({ prod, hint }) => {
+      ${b.items.map(({ prod, rec, amt, slot, hint }) => {
         const ings = (prod.ingredients || []).map(i => `${esc(i.name)} ${i.amount} ${esc(i.unit)}${i.ie && i.unit !== 'IE' ? ` (${formatNum(Number(i.ie))} I.E.)` : ''}`).join(' · ');
-        return `<div class="ai-item-row"><div style="flex:1;"><div><strong>${esc(prod.name)}</strong> ${formBadge(prod.form)} ${prod.ieAmount ? `<span class="chip chip-ie">☀️ ${formatNum(Number(prod.ieAmount))} I.E.</span>` : ''}</div><div class="small-muted">${esc(prod.dose || '1 Portion')}${ings ? ' · ' + ings : ''}</div><div style="font-size:12px;color:#0f766e;margin-top:2px;">→ ${esc(hint)}</div></div></div>`;
+        const amtLabel = formatIntakeAmountLabel(amt, rec.unit);
+        const freqBadge = rec.freq === 'weekly'
+          ? `<span class="chip chip-weekly">📅 1×/Woche (${WEEKDAY_NAMES[rec.weekday]})</span>`
+          : `<span class="chip">Täglich</span>`;
+        return `<div class="ai-item-row"><div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <span class="chip chip-dose">${slot === 'morning' ? '☀️' : '🌙'} ${esc(amtLabel)}</span>
+            <strong>${esc(prod.name)}</strong> ${formBadge(prod.form)} ${freqBadge} ${prod.ieAmount ? `<span class="chip chip-ie">☀️ ${formatNum(Number(prod.ieAmount))} I.E.</span>` : ''}
+          </div>
+          ${ings ? `<div class="small-muted" style="margin-top:2px;">${ings}</div>` : ''}
+          <div style="font-size:12px;color:#0f766e;margin-top:2px;">→ ${esc(hint)}</div>
+        </div></div>`;
       }).join('')}
     </div>`).join('');
+
+  const liqC = list.filter(p => p.form === 'liquid').length;
+  const powC = list.filter(p => p.form === 'powder').length;
+  const capC = list.filter(p => p.form === 'capsule').length;
 
   return `
     <div class="card">
       <div class="card-title">
         <span>${person === 'elke' ? '👩' : '👨'} Optimierte Einnahmeliste: ${personLabel(person)}</span>
-        <span class="chip chip-teal">💧 ${list.filter(p => p.form === 'liquid').length} Flüssig · 💊 ${list.filter(p => p.form !== 'liquid').length} Kapseln</span>
+        <span class="chip chip-teal">💧 ${liqC} · 🥄 ${powC} · 💊 ${capC}</span>
       </div>
       ${alerts.join('')}
       ${stepCards || '<div class="small-muted">Keine aktiven Produkte.</div>'}
@@ -2395,17 +2754,24 @@ async function generateDeepGeminiPlan() {
   }
   const box = document.getElementById('aiDeepResultBox');
   box.innerHTML = '<div class="alert-box alert-info">🤖 Gemini-KI erstellt den Tiefenplan für Christian &amp; Elke...</div>';
-  const pack = (person) => getActiveProductsFor(person).map(p => ({
-    name: p.name, brand: p.brand, form: p.form === 'liquid' ? 'Flüssigkeit' : 'Kapseln',
-    slot: p.slot, dose: p.dose, ieAmount: p.ieAmount, ieText: p.ieText,
-    ingredients: p.ingredients, ingredientsList: p.ingredientsList,
-    usageHints: p.usageHints, nutrition: p.nutrition, rating: p.rating, cons: p.reviewCons
-  }));
+  const pack = (person) => getActiveProductsFor(person).map(p => {
+    const rec = getPersonIntake(p, person);
+    return {
+      name: p.name, brand: p.brand,
+      form: p.form === 'liquid' ? 'Flüssigkeit' : (p.form === 'powder' ? 'Pulver' : 'Kapseln'),
+      rhythmus: rec.freq === 'weekly' ? `Einmal die Woche (${WEEKDAY_NAMES[rec.weekday]})` : 'Täglich',
+      morgens: rec.morning > 0 ? formatIntakeAmountLabel(rec.morning, rec.unit) : '0',
+      abends: rec.evening > 0 ? formatIntakeAmountLabel(rec.evening, rec.unit) : '0',
+      ieAmount: p.ieAmount, ieText: p.ieText,
+      ingredients: p.ingredients, ingredientsList: p.ingredientsList,
+      usageHints: p.usageHints, nutrition: p.nutrition, rating: p.rating, cons: p.reviewCons
+    };
+  });
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(settings.apiKey)}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `Erstelle eine KI-optimierte tägliche Einnahmeliste für Christian und Elke auf Deutsch. Berücksichtige Morgens/Abends, unterscheide 💧 Flüssigkeit vs. 💊 Kapseln, prüfe I.E.-Werte, Gesamtdosierungen, Zutaten, Anwendungshinweise, Robert-Franz-Regeln und Amazon-Kundenhinweise. Klartext ohne Markdown.\nDaten:\n${JSON.stringify({ christian: pack('christian'), elke: pack('elke') })}` }] }]
+        contents: [{ parts: [{ text: `Erstelle eine KI-optimierte Einnahmeliste für Christian und Elke auf Deutsch. Nenne für jedes Produkt die exakte Einnahmemenge (Kapseln, Tropfen, Fülllöffel), Morgens/Abends sowie Täglich vs. Einmal die Woche. Prüfe I.E.-Werte, Gesamtdosierungen, Zutaten, Anwendungshinweise, Robert-Franz-Regeln und Amazon-Kundenhinweise. Klartext ohne Markdown.\nDaten:\n${JSON.stringify({ christian: pack('christian'), elke: pack('elke') })}` }] }]
       })
     });
     const j = await r.json();
@@ -2432,6 +2798,7 @@ function setProdFormFilter(f) {
   document.getElementById('pfForm-all').className = 'chip chip-btn' + (f === 'all' ? ' chip-teal' : '');
   document.getElementById('pfForm-capsule').className = 'chip chip-btn' + (f === 'capsule' ? ' chip-capsule' : '');
   document.getElementById('pfForm-liquid').className = 'chip chip-btn' + (f === 'liquid' ? ' chip-liquid' : '');
+  document.getElementById('pfForm-powder').className = 'chip chip-btn' + (f === 'powder' ? ' chip-powder' : '');
   renderProducts();
 }
 function toggleProdPersonScope() {
@@ -2485,7 +2852,7 @@ function renderProducts() {
   const slotLabel = { morning: '☀️ Morgens', evening: '🌙 Abends', both: '☀️+🌙 Morgens & Abends' };
   list.innerHTML = filtered.map(p => {
     const imgSrc = p.photo || p.imageUrl || '';
-    const thumb = imgSrc ? `<img class="prod-thumb" src="${esc(imgSrc)}" alt="Bild" />` : `<div class="prod-thumb">${p.form === 'liquid' ? '💧' : '💊'}</div>`;
+    const thumb = imgSrc ? `<img class="prod-thumb" src="${esc(imgSrc)}" alt="Bild" />` : `<div class="prod-thumb">${p.form === 'liquid' ? '💧' : (p.form === 'powder' ? '🥄' : '💊')}</div>`;
     const chips = (p.ingredients || []).map(i => {
       const iePart = i.ie && i.unit !== 'IE' ? ` · ${formatNum(Number(i.ie))} I.E.` : '';
       const nrvPart = i.nrv ? ` (${esc(i.nrv)})` : '';
@@ -2520,6 +2887,10 @@ function renderProducts() {
           </div>
         </div>
 
+        <div class="intake-summary-box">
+          <div class="intake-sum-pill ${isForPerson(p, 'christian') ? 'is-on-c' : ''}"><strong>👨 Christian:</strong> ${formatPersonIntakeShort(getPersonIntake(p, 'christian'))}</div>
+          <div class="intake-sum-pill ${isForPerson(p, 'elke') ? 'is-on-e' : ''}"><strong>👩 Elke:</strong> ${formatPersonIntakeShort(getPersonIntake(p, 'elke'))}</div>
+        </div>
         <div class="ing-chips" style="margin-top:8px;">${chips}</div>
 
         <details style="margin-top:8px;">
@@ -2531,6 +2902,7 @@ function renderProducts() {
             ${p.packSize ? `<div class="detail-kv"><b>Packung:</b><span>${esc(p.packSize)}</span></div>` : ''}
             ${p.code ? `<div class="detail-kv"><b>EAN / PZN:</b><span>${esc(p.code)}</span></div>` : ''}
             ${p.form === 'liquid' && p.liquidHint ? `<div class="detail-kv"><b>Flüssigkeit:</b><span>${esc(p.liquidHint)}</span></div>` : ''}
+            ${p.form === 'powder' && p.powderHint ? `<div class="detail-kv"><b>Pulver:</b><span>${esc(p.powderHint)}</span></div>` : ''}
             ${p.ingredientsList ? `<div class="detail-kv"><b>Zutatenliste:</b><span>${esc(p.ingredientsList)}</span></div>` : ''}
             ${p.usageHints ? `<div class="detail-kv"><b>Anwendung:</b><span style="white-space:pre-line;">${esc(p.usageHints)}</span></div>` : ''}
             ${p.nutrition ? `<div class="detail-kv"><b>Nährwerte:</b><span>${esc(p.nutrition)}</span></div>` : ''}
@@ -2547,6 +2919,7 @@ function renderProducts() {
 
         <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
           <a class="btn btn-amz btn-sm" href="${esc(amzUrl)}" target="_blank" rel="noopener">🛒 Amazon.de</a>
+          <button type="button" class="btn btn-primary btn-sm" onclick="editProduct('${p.id}', true)">📅 Einnahmemenge</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="editProduct('${p.id}')">✏️ Bearbeiten</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="copySingleProductCode('${p.id}')">📲 Teilen</button>
           <button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">🗑️</button>
@@ -2555,11 +2928,56 @@ function renderProducts() {
   }).join('');
 }
 
-function selectProductForm(form) {
+function selectProductForm(form, syncUnits = false) {
   document.getElementById('fForm').value = form;
   document.getElementById('optForm-capsule').className = 'form-opt' + (form === 'capsule' ? ' selected-capsule' : '');
   document.getElementById('optForm-liquid').className = 'form-opt' + (form === 'liquid' ? ' selected-liquid' : '');
+  document.getElementById('optForm-powder').className = 'form-opt' + (form === 'powder' ? ' selected-powder' : '');
   document.getElementById('liquidExtraBox').style.display = form === 'liquid' ? 'block' : 'none';
+  document.getElementById('powderExtraBox').style.display = form === 'powder' ? 'block' : 'none';
+  if (syncUnits) {
+    const defU = defaultUnitForForm(form);
+    document.getElementById('icUnit').value = defU;
+    document.getElementById('ieUnit').value = defU;
+  }
+}
+
+function syncIntakeCardUI(person) {
+  const pref = person === 'elke' ? 'ie' : 'ic';
+  const enabled = document.getElementById(pref + 'Enabled').checked;
+  const freq = document.getElementById(pref + 'Freq').value;
+  document.getElementById('schedCard-' + person).className = 'person-sched-card' + (enabled ? (' enabled-' + person) : '');
+  document.getElementById('schedBody-' + person).className = enabled ? '' : 'sched-disabled-body';
+  document.getElementById(pref + 'WeekdayWrap').style.display = freq === 'weekly' ? 'block' : 'none';
+}
+
+function setIntakeFormValues(person, rec) {
+  const pref = person === 'elke' ? 'ie' : 'ic';
+  document.getElementById(pref + 'Enabled').checked = !!rec.enabled;
+  document.getElementById(pref + 'Freq').value = rec.freq === 'weekly' ? 'weekly' : 'daily';
+  document.getElementById(pref + 'Weekday').value = String(rec.weekday || 0);
+  document.getElementById(pref + 'Morning').value = rec.morning ?? 0;
+  document.getElementById(pref + 'Evening').value = rec.evening ?? 0;
+  document.getElementById(pref + 'Unit').value = rec.unit || defaultUnitForForm(document.getElementById('fForm').value);
+  syncIntakeCardUI(person);
+}
+
+function readIntakeFormValues(person) {
+  const pref = person === 'elke' ? 'ie' : 'ic';
+  return {
+    enabled: document.getElementById(pref + 'Enabled').checked,
+    freq: document.getElementById(pref + 'Freq').value === 'weekly' ? 'weekly' : 'daily',
+    weekday: parseInt(document.getElementById(pref + 'Weekday').value, 10) || 0,
+    morning: Math.max(0, parseFloat(document.getElementById(pref + 'Morning').value) || 0),
+    evening: Math.max(0, parseFloat(document.getElementById(pref + 'Evening').value) || 0),
+    unit: document.getElementById(pref + 'Unit').value || defaultUnitForForm(document.getElementById('fForm').value)
+  };
+}
+
+function copyChristianToElke() {
+  const cVal = readIntakeFormValues('christian');
+  setIntakeFormValues('elke', { ...cVal, enabled: true });
+  showToast('Einnahmemenge von Christian auf Elke übernommen!');
 }
 function toggleDeactReasonField() {
   document.getElementById('deactReasonWrap').style.display = document.getElementById('fActive').value === 'true' ? 'none' : 'block';
@@ -2581,7 +2999,7 @@ function addIngredientRow(name = '', amount = '', unit = 'mg', ie = '', nrv = ''
   div.innerHTML = `
     <input type="text" class="ing-name" placeholder="Wirkstoff" value="${esc(name)}" />
     <input type="number" step="any" class="ing-amt" placeholder="Menge" value="${esc(amount)}" />
-    <select class="ing-unit">${['mg','µg','IE','g','ml','Stück','Kapseln','Tabletten','Tropfen','FU','%'].map(u => `<option value="${u}" ${u===unit?'selected':''}>${u}</option>`).join('')}</select>
+    <select class="ing-unit">${['mg','µg','IE','g','ml','Stück','Kapseln','Tabletten','Tropfen','Fülllöffel','FU','%'].map(u => `<option value="${u}" ${u===unit?'selected':''}>${u}</option>`).join('')}</select>
     <input type="text" class="ing-ie" placeholder="I.E." value="${esc(ie)}" />
     <input type="text" class="ing-nrv" placeholder="% NRV" value="${esc(nrv)}" />
     <button type="button" class="btn btn-danger btn-sm" style="padding:6px;" onclick="this.parentElement.remove()">✕</button>`;
@@ -2637,7 +3055,10 @@ function handleSimplePhotoAttach(ev) {
   reader.readAsDataURL(file); ev.target.value = '';
 }
 
-function openAddForm() { resetForm(); document.getElementById('fPerson').value = activePerson; switchView('import'); }
+function openAddForm() {
+  resetForm();
+  switchView('import');
+}
 
 function resetForm() {
   document.getElementById('formTitle').textContent = '🛒 Amazon Pro-Transfer';
@@ -2646,14 +3067,14 @@ function resetForm() {
   document.getElementById('amazonLinkInput').value = '';
   document.getElementById('extractResultBox').style.display = 'none';
   document.getElementById('formAutoBadge').style.display = 'none';
-  selectProductForm('capsule');
-  ['fLiquidHint','fName','fBrand','fManufacturer','fDeactReason','fAsin','fQuantityPieces','fQuantityWeight','fPack','fPrice','fAmazonUrl','fCode','fDose','fServings','fIeAmount','fIeText','fIngredientsList','fUsageHints','nPer','nEnergy','nFat','nSatFat','nCarb','nSugar','nProtein','nSalt','fNutritionExtra','fDescription','fRating','fReviewCount','fReviewPros','fReviewCons','fImageUrl'].forEach(id => {
+  selectProductForm('capsule', false);
+  ['fLiquidHint','fPowderHint','fName','fBrand','fManufacturer','fDeactReason','fAsin','fQuantityPieces','fQuantityWeight','fPack','fPrice','fAmazonUrl','fCode','fDose','fServings','fIeAmount','fIeText','fIngredientsList','fUsageHints','nPer','nEnergy','nFat','nSatFat','nCarb','nSugar','nProtein','nSalt','fNutritionExtra','fDescription','fRating','fReviewCount','fReviewPros','fReviewCons','fImageUrl'].forEach(id => {
     document.getElementById(id).value = '';
   });
-  document.getElementById('fPerson').value = activePerson;
-  document.getElementById('fSlot').value = 'morning';
   document.getElementById('fActive').value = 'true';
   toggleDeactReasonField();
+  setIntakeFormValues('christian', { enabled: activePerson === 'christian', freq: 'daily', weekday: 0, morning: activePerson === 'christian' ? 1 : 0, evening: 0, unit: 'Kapseln' });
+  setIntakeFormValues('elke', { enabled: activePerson === 'elke', freq: 'daily', weekday: 0, morning: activePerson === 'elke' ? 1 : 0, evening: 0, unit: 'Kapseln' });
   currentPhotoData = ''; currentComments = [];
   renderCommentsEditor();
   const prev = document.getElementById('photoPreview'); prev.style.display = 'none'; prev.src = '';
@@ -2661,22 +3082,23 @@ function resetForm() {
   document.getElementById('specsContainer').innerHTML = ''; updateSpecCount();
 }
 
-function editProduct(id) {
+function editProduct(id, scrollToIntake = false) {
   const p = products.find(x => x.id === id);
   if (!p) return;
   resetForm();
-  document.getElementById('formTitle').textContent = '✏️ Produkt bearbeiten';
+  document.getElementById('formTitle').textContent = '✏️ Produkt & Einnahmemenge bearbeiten';
   document.getElementById('editId').value = p.id;
-  selectProductForm(p.form);
+  selectProductForm(p.form, false);
   document.getElementById('fLiquidHint').value = p.liquidHint || '';
+  document.getElementById('fPowderHint').value = p.powderHint || '';
   document.getElementById('fName').value = p.name || '';
   document.getElementById('fBrand').value = p.brand || '';
   document.getElementById('fManufacturer').value = p.manufacturer || '';
-  document.getElementById('fPerson').value = p.person || 'both';
-  document.getElementById('fSlot').value = p.slot || 'morning';
   document.getElementById('fActive').value = p.active ? 'true' : 'false';
   document.getElementById('fDeactReason').value = p.deactivatedReason || '';
   toggleDeactReasonField();
+  setIntakeFormValues('christian', getPersonIntake(p, 'christian'));
+  setIntakeFormValues('elke', getPersonIntake(p, 'elke'));
   document.getElementById('fAsin').value = p.asin || '';
   document.getElementById('fQuantityPieces').value = p.quantityPieces || '';
   document.getElementById('fQuantityWeight').value = p.quantityWeight || '';
@@ -2718,6 +3140,12 @@ function editProduct(id) {
   Object.entries(p.allSpecs || {}).forEach(([k, v]) => addSpecRow(k, v));
   updateSpecCount();
   switchView('import');
+  if (scrollToIntake) {
+    setTimeout(() => {
+      const target = document.getElementById('intakeSectionHead');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
 }
 
 function deleteProduct(id) {
@@ -2746,19 +3174,23 @@ function saveProduct(silent = false) {
   const editId = document.getElementById('editId').value;
   const isAct = document.getElementById('fActive').value === 'true';
   const asin = document.getElementById('fAsin').value.trim().toUpperCase();
+  const form = document.getElementById('fForm').value || 'capsule';
+  const cIntake = readIntakeFormValues('christian');
+  const eIntake = readIntakeFormValues('elke');
+
   const obj = normalizeProduct({
     id: editId || ('p_' + Date.now()),
-    person: document.getElementById('fPerson').value || 'both',
     active: isAct,
     deactivatedAt: isAct ? '' : new Date().toISOString(),
     deactivatedReason: isAct ? '' : document.getElementById('fDeactReason').value.trim(),
-    form: document.getElementById('fForm').value || 'capsule',
+    form,
     liquidHint: document.getElementById('fLiquidHint').value.trim(),
+    powderHint: document.getElementById('fPowderHint').value.trim(),
+    intake: { christian: cIntake, elke: eIntake },
     name,
     brand: document.getElementById('fBrand').value.trim(),
     manufacturer: document.getElementById('fManufacturer').value.trim(),
-    slot: document.getElementById('fSlot').value,
-    dose: document.getElementById('fDose').value.trim() || (document.getElementById('fForm').value === 'liquid' ? '5 Tropfen täglich' : '1 Kapsel täglich'),
+    dose: document.getElementById('fDose').value.trim(),
     servings: document.getElementById('fServings').value.trim(),
     quantityPieces: document.getElementById('fQuantityPieces').value.trim(),
     quantityWeight: document.getElementById('fQuantityWeight').value.trim(),
@@ -2799,7 +3231,7 @@ function saveProduct(silent = false) {
   if (idx >= 0) products[idx] = obj;
   else { products.push(obj); document.getElementById('editId').value = obj.id; }
   saveAll();
-  if (!silent) { resetForm(); showToast('Alle Produktdaten komplett gespeichert!'); switchView('products'); }
+  if (!silent) { resetForm(); showToast('Produkt & Einnahmemengen gespeichert!'); switchView('products'); }
   return obj;
 }
 
