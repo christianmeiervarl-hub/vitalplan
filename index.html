@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan AI v8.1 – Amazon Pro (Stück & Gramm)</title>
+  <title>VitalPlan AI v8.2 – Amazon Pro (Mobile Fix)</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -381,7 +381,7 @@
     <div class="brand">
       <div class="brand-logo">💊💧</div>
       <div>
-        <h1>VitalPlan AI <span class="ver-pill">v8.1 · Amazon Pro</span></h1>
+        <h1>VitalPlan AI <span class="ver-pill">v8.2 · Amazon Pro</span></h1>
         <small>Komplett-Transfer · I.E. · Zutaten · Nährwerte · KI-Plan</small>
       </div>
     </div>
@@ -1655,71 +1655,65 @@ function parseAmazonDump(rawText, extraMeta = {}) {
 // ============================================================
 function getBookmarkletHref() {
   const appBase = location.origin + location.pathname;
-  const code = `(function(){
-    if(!/amazon\\./i.test(location.hostname)){alert('Bitte öffne zuerst eine Produktseite auf Amazon.de!');return;}
-    var clean=function(s){return (s||'').replace(/[\\u200E\\u200F]/g,'').replace(/\\s+/g,' ').trim();};
-    var txt=function(sel){var e=document.querySelector(sel);return e?clean(e.innerText):'';};
-    var rawTxt=function(sel){var e=document.querySelector(sel);return e?e.innerText.replace(/[\\u200E\\u200F]/g,'').trim():'';};
-    var bullets=Array.from(document.querySelectorAll('#feature-bullets li span.a-list-item')).map(function(e){return clean(e.innerText);}).filter(function(x){return x.length>8&&!/passt sicher|modellnummer/i.test(x);}).slice(0,8);
-    var specs={};
-    document.querySelectorAll('#productOverview_feature_div tr,#productDetails_techSpec_section_1 tr,#productDetails_detailBullets_sections1 tr,.prodDetTable tr').forEach(function(tr){
-      var th=tr.querySelector('th,td:first-child'),td=tr.querySelector('td:last-child');
-      if(th&&td&&th!==td){var k=clean(th.innerText).replace(/:$/,''),v=clean(td.innerText);if(k&&v&&k.length<55&&v.length<240)specs[k]=v;}
-    });
-    document.querySelectorAll('#detailBullets_feature_div li').forEach(function(li){
-      var sp=li.querySelectorAll('span span');
-      if(sp.length>=2){var k=clean(sp[0].innerText).replace(/:$/,''),v=clean(sp[1].innerText);if(k&&v&&k.length<55)specs[k]=v;}
-    });
-    var revs=Array.from(document.querySelectorAll('[data-hook="review"]')).slice(0,6).map(function(el){
-      var rt=el.querySelector('[data-hook="review-body"]'),st=el.querySelector('[data-hook="review-star-rating"],[data-hook="cmps-review-star-rating"]'),au=el.querySelector('.a-profile-name');
-      return{author:au?clean(au.innerText):'Amazon-Kunde',rating:st?(clean(st.innerText).match(/\\d[.,]\\d/)||[''])[0]:'',text:rt?clean(rt.innerText).slice(0,300):''};
-    }).filter(function(r){return r.text.length>15;});
-    var imgEl=document.querySelector('#landingImage,#imgBlkFront');
-    var asin=(location.pathname.match(/\\/(?:dp|gp\\/product|product)\\/([B0-9][A-Z0-9]{9})/i)||[])[1]||specs['ASIN']||'';
-    var price=txt('#corePriceDisplay_desktop_feature_div .a-price .a-offscreen')||txt('.apexPriceToPay .a-offscreen')||txt('.a-price .a-offscreen');
-    var unitPrice=txt('#corePriceDisplay_desktop_feature_div .pricePerUnit')||txt('.pricePerUnit');
-    var fullRaw=[rawTxt('#important-information'),rawTxt('#productDescription'),rawTxt('#aplus'),rawTxt('#aplus3p_feature_div')].filter(Boolean).join('\\n\\n').slice(0,12000);
-    var payload={
-      _vp:8,
-      name:txt('#productTitle'),
-      brand:txt('#bylineInfo').replace(/^Besuche den\\s+/i,'').replace(/-Store$/i,'').replace(/^Marke:\\s*/i,'')||specs['Marke']||'',
-      manufacturer:specs['Hersteller']||specs['Marke']||'',
-      asin:asin.toUpperCase(),
-      amazonUrl:asin?'https://www.amazon.de/dp/'+asin.toUpperCase():location.href.split('?')[0],
-      price:price,unitPrice:unitPrice,
-      imageUrl:imgEl?(imgEl.getAttribute('data-old-hires')||imgEl.src||''):'',
-      rating:(txt('#acrPopover').match(/\\d[.,]\\d/)||[''])[0],
-      reviewCount:txt('#acrCustomerReviewText').replace(/[^\\d.]/g,''),
-      reviewPros:txt('#cr-product-insights-cards'),
-      description:bullets.map(function(b){return '• '+b;}).join('\\n'),
-      allSpecs:specs,
-      rawText:fullRaw,
-      reviewComments:revs
-    };
-    var jsonStr=JSON.stringify(payload);
-    var clipPacket='VITALPLAN_AMZ_V8:'+jsonStr;
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(clipPacket).catch(function(){});}
-    var old=document.getElementById('vp-amz-overlay');if(old)old.remove();
-    var box=document.createElement('div');box.id='vp-amz-overlay';
-    box.style.cssText='position:fixed;top:16px;right:16px;z-index:2147483647;width:340px;max-width:92vw;background:#fff;border:3px solid #0f766e;border-radius:16px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,0.32);font-family:system-ui,sans-serif;color:#0f172a;font-size:13px;';
-    var b64=btoa(unescape(encodeURIComponent(jsonStr)));
-    var targetUrl='${appBase}#amz_v8='+encodeURIComponent(b64);
-    box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="color:#0f766e;font-size:15px;">💊 VitalPlan Pro-Transfer</strong><button id="vp-x" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:4px 8px;font-weight:800;cursor:pointer;">✕</button></div>'
-      +'<div style="font-weight:700;margin-bottom:6px;">'+(payload.name||'Produkt erkannt').slice(0,95)+'</div>'
-      +'<div style="font-size:12px;color:#475569;margin-bottom:10px;">ASIN: <b>'+(payload.asin||'–')+'</b> · Preis: <b>'+(payload.price||'–')+'</b><br>Details: <b>'+Object.keys(specs).length+'</b> · Bewertungen: <b>'+revs.length+'</b> · Volltext: <b>'+fullRaw.length+'</b> Zeichen<br><span style="color:#15803d;">✅ Komplett-Paket bereits in Zwischenablage!</span></div>'
-      +'<button id="vp-send" style="width:100%;padding:10px;border:none;border-radius:10px;background:#0f766e;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;margin-bottom:6px;">🚀 Direkt in VitalPlan öffnen</button>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
-      +'<button id="vp-copy" style="padding:8px;border:none;border-radius:9px;background:#ea580c;color:#fff;font-weight:700;font-size:12px;cursor:pointer;">📋 Paket kopieren</button>'
-      +'<button id="vp-dl" style="padding:8px;border:none;border-radius:9px;background:#e2e8f0;color:#0f172a;font-weight:700;font-size:12px;cursor:pointer;">💾 .json laden</button>'
-      +'</div>';
-    document.body.appendChild(box);
-    document.getElementById('vp-x').onclick=function(){box.remove();};
-    document.getElementById('vp-send').onclick=function(){window.open(targetUrl,'_blank');};
-    document.getElementById('vp-copy').onclick=function(){navigator.clipboard.writeText(clipPacket).then(function(){alert('Datenpaket kopiert! In VitalPlan auf "Aus Zwischenablage einfügen" klicken.');});};
-    document.getElementById('vp-dl').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([jsonStr],{type:'application/json'}));a.download='VitalPlan_'+(payload.asin||'Amazon')+'.json';a.click();};
-    window.open(targetUrl,'_blank');
-  })();`;
-  return 'javascript:' + code.replace(/\n\s*/g, '');
+  const code = `(function(){try{
+if(!/amazon\\./i.test(location.hostname)){alert('Bitte zuerst eine Produktseite auf Amazon.de oeffnen.');return;}
+var c=function(s){return(s||'').replace(/[\\u200E\\u200F]/g,'').replace(/\\s+/g,' ').trim();};
+var t=function(q){var e=document.querySelector(q);return e?c(e.innerText):'';};
+var r=function(q){var e=document.querySelector(q);return e?e.innerText.replace(/[\\u200E\\u200F]/g,'').trim():'';};
+var sp={};
+document.querySelectorAll('table tr').forEach(function(tr){
+var a=tr.querySelector('th,td:first-child'),b=tr.querySelector('td:last-child');
+if(a&&b&&a!==b){var k=c(a.innerText).replace(/:$/,''),v=c(b.innerText);if(k&&v&&k.length<50&&v.length<220)sp[k]=v;}
+});
+document.querySelectorAll('#detailBullets_feature_div li,#productFactsDesktopExpander li').forEach(function(li){
+var s=li.querySelectorAll('span span');
+if(s.length>=2){var k=c(s[0].innerText).replace(/:$/,''),v=c(s[1].innerText);if(k&&v&&k.length<50)sp[k]=v;}
+});
+var bl=Array.from(document.querySelectorAll('#feature-bullets li span.a-list-item,#featurebullets_feature_div li,#productFactsDesktop_feature_div li')).map(function(e){return c(e.innerText);}).filter(function(x){return x.length>10&&x.length<300&&!/passt sicher|modellnummer/i.test(x);}).slice(0,8);
+var rv=Array.from(document.querySelectorAll('[data-hook="review"]')).slice(0,5).map(function(el){
+var rb=el.querySelector('[data-hook="review-body"]'),st=el.querySelector('[data-hook="review-star-rating"],[data-hook="cmps-review-star-rating"]'),au=el.querySelector('.a-profile-name');
+return{author:au?c(au.innerText):'Amazon-Kunde',rating:st?(c(st.innerText).match(/\\d[.,]\\d/)||[''])[0]:'',text:rb?c(rb.innerText).slice(0,260):''};
+}).filter(function(x){return x.text.length>15;});
+var im=document.querySelector('#landingImage,#imgBlkFront,#main-image');
+var as=(location.pathname.match(/\\/(?:dp|gp\\/product|product)\\/([B0-9][A-Z0-9]{9})/i)||[])[1]||sp.ASIN||'';
+var pr=t('#corePriceDisplay_mobile_feature_div .a-price .a-offscreen')||t('#corePriceDisplay_desktop_feature_div .a-price .a-offscreen')||t('.a-price .a-offscreen');
+var up=t('.pricePerUnit');
+var raw=[r('#important-information'),r('#productDescription'),r('#productDetails_feature_div'),r('#aplus'),r('#aplus3p_feature_div')].filter(Boolean).join('\\n\\n');
+if(raw.length<200)raw=(document.body.innerText||'').slice(0,8000);
+var p={
+_vp:8,
+name:t('#productTitle')||t('#title')||document.title.replace(/\\s*:\\s*Amazon\\.de.*$/i,''),
+brand:t('#bylineInfo').replace(/^Besuche den\\s+/i,'').replace(/-Store$/i,'').replace(/^Marke:\\s*/i,'')||sp.Marke||'',
+manufacturer:sp.Hersteller||sp.Marke||'',
+asin:as.toUpperCase(),
+amazonUrl:as?'https://www.amazon.de/dp/'+as.toUpperCase():location.href.split('?')[0],
+price:pr,unitPrice:up,
+imageUrl:im?(im.getAttribute('data-old-hires')||im.src||''):'',
+rating:(t('#acrPopover,.averageStarRatingNumerical').match(/\\d[.,]\\d/)||[''])[0],
+reviewCount:t('#acrCustomerReviewText,#acrCustomerReviewLink').replace(/[^\\d.]/g,''),
+description:bl.map(function(x){return '- '+x;}).join('\\n'),
+allSpecs:sp,
+rawText:raw.slice(0,9000),
+reviewComments:rv
+};
+var fullStr=JSON.stringify(p);
+var clip='VITALPLAN_AMZ_V8:'+fullStr;
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(clip).catch(function(){});
+var pUrl=Object.assign({},p,{rawText:raw.slice(0,3500)});
+var url='${appBase}#amz_v8='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(pUrl)))));
+var old=document.getElementById('vp-ov');if(old)old.remove();
+var d=document.createElement('div');d.id='vp-ov';
+d.style.cssText='position:fixed;left:10px;right:10px;bottom:14px;z-index:2147483647;background:#fff;border:3px solid #0f766e;border-radius:16px;padding:14px;box-shadow:0 10px 35px rgba(0,0,0,.35);font-family:sans-serif;color:#0f172a;font-size:13px;';
+d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="color:#0f766e;font-size:15px;">VitalPlan Pro-Transfer</b><button id="vp-x" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:4px 10px;font-weight:700;">X</button></div>'
++'<div style="font-weight:700;margin-bottom:4px;">'+(p.name||'Produkt').slice(0,90)+'</div>'
++'<div style="font-size:12px;color:#475569;margin-bottom:10px;">ASIN: <b>'+(p.asin||'-')+'</b> | Preis: <b>'+(p.price||'-')+'</b> | Details: <b>'+Object.keys(sp).length+'</b></div>'
++'<a id="vp-go" href="'+url+'" style="display:block;text-align:center;padding:11px;border-radius:10px;background:#0f766e;color:#fff;font-weight:700;text-decoration:none;margin-bottom:8px;">In VitalPlan oeffnen</a>'
++'<button id="vp-cp" style="width:100%;padding:9px;border:none;border-radius:10px;background:#ea580c;color:#fff;font-weight:700;">Datenpaket kopieren</button>';
+document.body.appendChild(d);
+document.getElementById('vp-x').onclick=function(){d.remove();};
+document.getElementById('vp-cp').onclick=function(){navigator.clipboard.writeText(clip).then(function(){alert('Kopiert! Jetzt in VitalPlan einfuegen.');});};
+}catch(e){alert('VitalPlan Fehler: '+e.message);}})();`;
+  return 'javascript:' + encodeURIComponent(code.replace(/\n\s*/g, ''));
 }
 
 function initBookmarklet() {

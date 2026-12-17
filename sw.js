@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalplan-v8-1-stueck';
+const CACHE_NAME = 'vitalplan-v8-2-mobile-fix';
 const ASSETS = [
   './',
   './index.html',
