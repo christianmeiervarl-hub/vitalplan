@@ -1,7 +1,7 @@
 {
   "name": "VitalPlan AI – Christian & Elke",
   "short_name": "VitalPlan AI",
-  "description": "KI-gestützte Nahrungsergänzungsmittel-App mit Amazon-Suche, Bewertungen, Kapsel/Flüssigkeit-Unterscheidung, Deaktivierung und KI-Einnahmeplan für Christian & Elke.",
+  "description": "Direkter Amazon.de-Import, Inhaltsstoffe & Konzentrationen, Kapseln vs. Flüssigkeiten, Deaktivierung und KI-Einnahmeplan für Christian & Elke.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -9,6 +9,15 @@
   "background_color": "#f1f5f9",
   "theme_color": "#0f766e",
   "lang": "de",
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "share_title",
+      "text": "share_text",
+      "url": "share_url"
+    }
+  },
   "icons": [
     {
       "src": "./icon-192.png",
