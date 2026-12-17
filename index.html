@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan AI v8.5 – Infotafel & Robert-Franz-Bewertung</title>
+  <title>VitalPlan AI v8.6 – Auto Cloud-Sync (PC ↔ Handy)</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -262,6 +262,41 @@
     .form-opt.selected-liquid { border-color: var(--liquid); background: var(--liquid-bg); color: var(--liquid); }
     .form-opt.selected-powder { border-color: var(--powder); background: var(--powder-bg); color: var(--powder); }
 
+    /* Cloud-Sync Pill & Modal */
+    .status-pill { cursor: pointer; transition: background 0.15s; }
+    .status-pill:hover { background: rgba(255,255,255,0.28); }
+    .status-dot.syncing { background: #38bdf8; animation: pulseDot 1s infinite; }
+    .status-dot.error { background: #f87171; }
+    @keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.25); } }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 540px;
+      max-height: 90vh; overflow-y: auto; padding: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35); border: 1px solid var(--border);
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .sync-status-card {
+      border-radius: 14px; padding: 12px; margin-bottom: 12px;
+      border: 1.5px solid var(--border); background: #f8fafc; font-size: 13px; line-height: 1.48;
+    }
+    .sync-status-card.is-ok { background: #f0fdf4; border-color: #86efac; color: #14532d; }
+    .sync-status-card.is-warn { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
+    .sync-status-card.is-err { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
+    .sync-step-box {
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 10px; background: #fff;
+    }
+    .sync-step-box.step-pc { border-color: #99f6e4; background: #f0fdfa; }
+    .sync-step-box.step-phone { border-color: #7dd3fc; background: #f0f9ff; }
+
     /* Personal Info Board (Infotafel Christian & Elke) */
     .info-board-card {
       background: linear-gradient(180deg, #eff6ff 0%, #ffffff 35%);
@@ -480,14 +515,14 @@
     <div class="brand">
       <div class="brand-logo">💊💧</div>
       <div>
-        <h1>VitalPlan AI <span class="ver-pill">v8.5 · Infotafel &amp; RF</span></h1>
+        <h1>VitalPlan AI <span class="ver-pill">v8.6 · Cloud-Sync</span></h1>
         <small>Kapseln · Tropfen · Pulver (Fülllöffel) · Christian &amp; Elke</small>
       </div>
     </div>
-    <div class="status-pill" id="netStatus">
+    <button type="button" class="status-pill" id="netStatus" onclick="openSyncModal()" title="Cloud-Sync öffnen">
       <span class="status-dot" id="netDot"></span>
-      <span id="netText">Bereit</span>
-    </div>
+      <span id="netText">☁️ Sync</span>
+    </button>
   </div>
 </header>
 
@@ -497,8 +532,9 @@
     <button type="button" class="seg-btn" id="btnPerson-elke" onclick="setPerson('elke')">👩 Elke</button>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button type="button" class="btn btn-liquid btn-sm" onclick="openSyncModal()">☁️ Cloud-Sync</button>
     <button type="button" class="btn btn-secondary btn-sm" onclick="openInfoBoard()">📋 Infotafel</button>
-    <button type="button" class="btn btn-amz btn-sm" onclick="openAddForm()">🛒 Amazon-Transfer</button>
+    <button type="button" class="btn btn-amz btn-sm" onclick="openAddForm()">🛒 Amazon</button>
   </div>
 </div>
 
@@ -1195,6 +1231,86 @@
   </section>
 </main>
 
+
+<!-- ======================================================== -->
+<!-- CLOUD-SYNC MODAL (PC <-> HANDY DAUERHAFT SYNCHRON)       -->
+<!-- ======================================================== -->
+<div class="modal-backdrop" id="syncModal" onclick="if(event.target===this)closeSyncModal()">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div>
+        <div style="font-size:16px;font-weight:900;color:var(--primary);">☁️ Dauerhafter Cloud-Sync (PC ↔ Handy)</div>
+        <div class="small-muted">Ende-zu-Ende verschlüsselt (AES-256) · Eigener Cloudflare-Speicher</div>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm" onclick="closeSyncModal()">✕</button>
+    </div>
+
+    <div id="syncStatusCard" class="sync-status-card">
+      ⏳ Prüfe Cloud-Sync-Status...
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label style="margin-top:0;">🔑 Euer Familien-Sync-Passwort *</label>
+        <div style="display:flex;gap:5px;">
+          <input type="password" id="syncPassInput" placeholder="z.B. MeierVital2026" autocomplete="off" />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSyncPassVis()" id="btnSyncPassVis">👁</button>
+        </div>
+      </div>
+      <div>
+        <label style="margin-top:0;">💻 Gerätename</label>
+        <input type="text" id="syncDeviceLabel" placeholder="PC oder Handy" />
+      </div>
+    </div>
+    <p class="small-muted" style="margin:5px 0 10px;">
+      Verwende am <strong>PC</strong> und am <strong>Handy</strong> exakt dasselbe Passwort. Alle Produkte, Einnahmemengen, Haken und eure Infotafel werden damit vor dem Speichern verschlüsselt.
+    </p>
+
+    <!-- SCHRITT 1 & 2: KLARE INITIAL-ÜBERNAHME PC -> HANDY -->
+    <div class="sync-step-box step-pc">
+      <div style="font-weight:800;font-size:13px;color:#0f766e;margin-bottom:4px;">1️⃣ Am PC (aktuellster Stand): Master in die Cloud senden</div>
+      <div class="small-muted" style="margin-bottom:8px;">
+        Lädt alle deine aktuellen Produkte (<strong id="syncLocalCount">0</strong>), Einnahmemengen und Infotafel-Daten als neuen Master-Stand in die Cloud und schaltet den Dauer-Sync ein.
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onclick="cloudForcePushFromUI()">⬆️ Aktuellen PC-Stand jetzt in die Cloud hochladen</button>
+    </div>
+
+    <div class="sync-step-box step-phone">
+      <div style="font-weight:800;font-size:13px;color:#0369a1;margin-bottom:4px;">2️⃣ Am Handy: PC-Stand aus der Cloud übernehmen</div>
+      <div class="small-muted" style="margin-bottom:8px;">
+        Lädt den aktuellen Stand vom PC auf dieses Gerät und schaltet den automatischen Dauer-Sync ein. Danach bleiben PC &amp; Handy dauerhaft synchron!
+      </div>
+      <button type="button" class="btn btn-liquid btn-block" onclick="cloudForcePullFromUI()">⬇️ Cloud-Stand (vom PC) jetzt laden &amp; Sync starten</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+      <button type="button" class="btn btn-ok btn-sm" onclick="manualSyncNowFromUI()">🔄 Jetzt sofort abgleichen</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="testCloudSyncConnection()">🔌 Verbindung testen</button>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid var(--border);">
+      <div>
+        <div style="font-weight:800;font-size:13px;">⚡ Automatischer Dauer-Sync</div>
+        <div class="small-muted">Gleicht jede Änderung sofort &amp; alle 20 Sek. automatisch ab</div>
+      </div>
+      <div class="switch-wrap" onclick="toggleAutoSyncEnabled()">
+        <div class="switch" id="syncAutoSwitch"></div>
+        <span id="syncAutoLabel">Aus</span>
+      </div>
+    </div>
+
+    <details style="margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px;">
+      <summary style="color:#92400e;">⚙️ Einmalige Cloudflare-Einrichtung (30 Sekunden, kostenlos)</summary>
+      <ol style="font-size:12.5px;line-height:1.55;margin:8px 0 4px;padding-left:18px;color:#78350f;">
+        <li>Öffne dein <strong>Cloudflare Dashboard</strong> → links <strong>Storage &amp; Databases → KV</strong> → <strong>Create a namespace</strong> → Name: <code>VITALPLAN_KV</code> → erstellen.</li>
+        <li>Gehe zu <strong>Workers &amp; Pages → vitalplan → Einstellungen (Settings) → Bindungen (Bindings)</strong> → <strong>Hinzufügen → KV-Namespace</strong>.</li>
+        <li>Trage als Variablenname exakt <code>VITALPLAN_KV</code> ein, wähle deinen neuen Namespace <code>VITALPLAN_KV</code> und klicke auf <strong>Speichern</strong>.</li>
+        <li>Starte einmal ein Deployment (oder lade diese v8.6-Dateien auf GitHub hoch) – danach meldet <strong>Verbindung testen</strong> sofort <em>Bereit</em>!</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
 <nav class="bottom-nav">
   <button class="nav-btn active" data-view="today" onclick="switchView('today')">
     <span class="ico">📅</span><span>Heute</span>
@@ -1225,6 +1341,8 @@ const LS_SETTINGS = 'vp_settings_v8';
 const LS_AIPLAN_CACHE = 'vp_aiplan_cache_v8';
 const LS_RF_AI_CACHE = 'vp_rf_ai_cache_v8_4';
 const LS_PROFILES = 'vp_profiles_v8_5';
+const LS_SYNC_META = 'vp_sync_meta_v8_6';
+const LS_SYNC_PASS = 'vp_sync_pass_v8_6';
 
 const DEFAULT_PROFILES = {
   christian: { age: 56, gender: 'männlich', weight: '', diabetesType2: 'nein', medications: '', conditions: '' },
@@ -1602,6 +1720,39 @@ let aiPlanCache = loadJSON(LS_AIPLAN_CACHE, loadJSON('vp_aiplan_cache_v7', null)
 let rfAiCache = loadJSON(LS_RF_AI_CACHE, null);
 let userProfiles = normalizeProfiles(loadJSON(LS_PROFILES, DEFAULT_PROFILES));
 
+function detectDefaultDeviceLabel() {
+  const ua = navigator.userAgent || '';
+  if (/android|iphone|ipad|mobile/i.test(ua)) return '📱 Handy';
+  return '💻 PC';
+}
+
+let syncMeta = loadJSON(LS_SYNC_META, {
+  deviceId: 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
+  deviceLabel: detectDefaultDeviceLabel(),
+  enabled: false,
+  lastRevision: 0,
+  lastSyncedAt: '',
+  dirty: false,
+  deletedIds: {},
+  logTimestamps: {},
+  profilesUpdatedAt: 0
+});
+if (!syncMeta.deviceId) syncMeta.deviceId = 'dev_' + Math.random().toString(36).slice(2, 10);
+if (!syncMeta.deviceLabel) syncMeta.deviceLabel = detectDefaultDeviceLabel();
+if (!syncMeta.deletedIds) syncMeta.deletedIds = {};
+if (!syncMeta.logTimestamps) syncMeta.logTimestamps = {};
+
+let syncPassphrase = localStorage.getItem(LS_SYNC_PASS) || '';
+let syncState = 'idle'; // idle | syncing | ok | error | unconfigured
+let syncLastError = '';
+let syncDebounceTimer = null;
+let syncInFlight = false;
+let syncPollInterval = null;
+
+function saveSyncMeta() {
+  localStorage.setItem(LS_SYNC_META, JSON.stringify(syncMeta));
+}
+
 function normalizeProfiles(raw) {
   const mk = (src, def) => ({
     age: src && src.age !== undefined ? src.age : def.age,
@@ -1626,11 +1777,19 @@ let compareMode = false;
 let currentPhotoData = '';
 let currentComments = [];
 
-function saveAll() {
+function saveAll(fromCloudSync = false) {
   localStorage.setItem(LS_PRODUCTS, JSON.stringify(products));
   localStorage.setItem(LS_LOGS, JSON.stringify(logs));
   localStorage.setItem(LS_BOOKMARKS, JSON.stringify(bookmarks));
   localStorage.setItem(LS_PROFILES, JSON.stringify(userProfiles));
+  if (!fromCloudSync) {
+    syncMeta.dirty = true;
+    saveSyncMeta();
+    updateNetStatus();
+    if (syncMeta.enabled && syncPassphrase) {
+      scheduleCloudPush();
+    }
+  }
 }
 function saveSettings() {
   settings.apiKey = document.getElementById('geminiApiKey').value.trim();
@@ -2740,6 +2899,7 @@ function toggleIntake(prodId, slotKey) {
   if (!logs[key]) logs[key] = {};
   if (!logs[key][activePerson]) logs[key][activePerson] = {};
   logs[key][activePerson][prodId + '_' + slotKey] = !logs[key][activePerson][prodId + '_' + slotKey];
+  syncMeta.logTimestamps[key] = Date.now();
   saveAll(); renderToday();
 }
 
@@ -2820,6 +2980,7 @@ function movePersonProductSlot(prodId, person, newSlot) {
     rec.morning = 0;
   }
   const idx = products.findIndex(x => x.id === prodId);
+  p.updatedAt = new Date().toISOString();
   products[idx] = normalizeProduct(p);
   saveAll(); generateSmartAIPlan(true); renderToday();
   showToast(`"${p.name}" für ${personLabel(person)} auf ${newSlot === 'morning' ? 'Morgens' : 'Abends'} umgestellt`);
@@ -2985,6 +3146,7 @@ function saveProfilesFromUI(showMsg = false) {
     christian: readP('profC'),
     elke: readP('profE')
   });
+  syncMeta.profilesUpdatedAt = Date.now();
   saveAll();
   updateProfileD3GoalBadges();
   renderRobertFranzEvaluation();
@@ -3520,6 +3682,7 @@ function splitPersonDoseMorningEvening(prodId, person) {
     rec.evening = +(total / 2).toFixed(1);
   }
   const idx = products.findIndex(x => x.id === prodId);
+  p.updatedAt = new Date().toISOString();
   products[idx] = normalizeProduct(p);
   saveAll(); generateSmartAIPlan(true); renderToday();
   showToast(`"${p.name}" für ${personLabel(person)} auf Morgens (${rec.morning}) & Abends (${rec.evening}) aufgeteilt!`);
@@ -3540,6 +3703,7 @@ function applyAllAutoTimingFixesRF() {
             rec.evening = (rec.evening || 0) + rec.morning; rec.morning = 0; fixed++;
           }
           const idx = products.findIndex(x => x.id === p.id);
+          p.updatedAt = new Date().toISOString();
           products[idx] = normalizeProduct(p);
         }
       }
@@ -3812,6 +3976,7 @@ function toggleProductActive(id) {
     p.active = true; p.deactivatedAt = '';
     showToast(`"${p.name}" wieder aktiviert!`);
   }
+  p.updatedAt = new Date().toISOString();
   saveAll(); renderProducts(); renderToday();
 }
 
@@ -4142,6 +4307,7 @@ function editProduct(id, scrollToIntake = false) {
 function deleteProduct(id) {
   if (!confirm('Endgültig löschen? (Tipp: Zum Aufbewahren einfach auf "Aus" stellen.)')) return;
   products = products.filter(p => p.id !== id);
+  syncMeta.deletedIds[id] = Date.now();
   saveAll(); renderProducts(); renderToday(); showToast('Produkt gelöscht');
 }
 
@@ -4218,6 +4384,7 @@ function saveProduct(silent = false) {
     updatedAt: new Date().toISOString(),
     ingredients: ings
   });
+  if (syncMeta.deletedIds && syncMeta.deletedIds[obj.id]) delete syncMeta.deletedIds[obj.id];
   const idx = products.findIndex(p => p.id === obj.id);
   if (idx >= 0) products[idx] = obj;
   else { products.push(obj); document.getElementById('editId').value = obj.id; }
@@ -4270,13 +4437,627 @@ function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 function escAttr(s) { return String(s ?? '').replace(/'/g, "\\'"); }
 function formatNum(n) { return isNaN(n) ? '' : (Number.isInteger(n) ? n.toLocaleString('de-DE') : n.toLocaleString('de-DE', { maximumFractionDigits: 2 })); }
 
+// ============================================================
+// 8. AUTOMATIC CLOUD-SYNC ENGINE (CLOUDFLARE KV + AES-256-GCM)
+// ============================================================
+function bytesToBase64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function deriveSyncSlotKey(pass) {
+  return sha256Hex('vitalplan_slot_v8_6:' + pass.trim());
+}
+
+async function deriveAesKey(pass, saltBytes) {
+  const keyMat = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(pass.trim()), 'PBKDF2', false, ['deriveKey']
+  );
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+    keyMat,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+async function encryptPayloadForCloud(obj, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveAesKey(pass, salt);
+  const plainBytes = new TextEncoder().encode(JSON.stringify(obj));
+  const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plainBytes);
+  return {
+    v: 1,
+    s: bytesToBase64(salt),
+    iv: bytesToBase64(iv),
+    ct: bytesToBase64(new Uint8Array(cipherBuf))
+  };
+}
+
+async function decryptPayloadFromCloud(encObj, pass) {
+  if (!encObj || !encObj.ct) throw new Error('Ungültiges verschlüsseltes Paket.');
+  const salt = base64ToBytes(encObj.s);
+  const iv = base64ToBytes(encObj.iv);
+  const ct = base64ToBytes(encObj.ct);
+  const key = await deriveAesKey(pass, salt);
+  const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+}
+
+function buildLocalSyncSnapshot() {
+  return {
+    schema: 8.6,
+    exportedAt: new Date().toISOString(),
+    products,
+    logs,
+    bookmarks,
+    userProfiles,
+    aiPlanCache,
+    rfAiCache,
+    deletedIds: syncMeta.deletedIds || {},
+    logTimestamps: syncMeta.logTimestamps || {},
+    profilesUpdatedAt: syncMeta.profilesUpdatedAt || 0
+  };
+}
+
+function applySnapshotLocally(snap, revision, updatedAt) {
+  if (Array.isArray(snap.products)) {
+    products = snap.products.map(normalizeProduct);
+  }
+  if (snap.logs && typeof snap.logs === 'object') {
+    logs = snap.logs;
+  }
+  if (Array.isArray(snap.bookmarks)) {
+    bookmarks = snap.bookmarks;
+  }
+  if (snap.userProfiles) {
+    userProfiles = normalizeProfiles(snap.userProfiles);
+    // Avoid clobbering active typing inside the Infotafel
+    const inInfo = document.activeElement && document.activeElement.closest && document.activeElement.closest('#infoBoardCard');
+    if (!inInfo) populateProfileUI();
+  }
+  if (snap.aiPlanCache !== undefined) {
+    aiPlanCache = snap.aiPlanCache;
+    if (aiPlanCache) localStorage.setItem(LS_AIPLAN_CACHE, JSON.stringify(aiPlanCache));
+  }
+  if (snap.rfAiCache !== undefined) {
+    rfAiCache = snap.rfAiCache;
+    if (rfAiCache) localStorage.setItem(LS_RF_AI_CACHE, JSON.stringify(rfAiCache));
+  }
+  syncMeta.deletedIds = snap.deletedIds || {};
+  syncMeta.logTimestamps = snap.logTimestamps || {};
+  syncMeta.profilesUpdatedAt = snap.profilesUpdatedAt || Date.now();
+  syncMeta.lastRevision = revision;
+  syncMeta.lastSyncedAt = updatedAt || new Date().toISOString();
+  syncMeta.dirty = false;
+  saveAll(true);
+  saveSyncMeta();
+
+  // Refresh all visible UI views cleanly without resetting an open product edit form
+  renderToday();
+  renderProducts();
+  renderVideos();
+  if (document.getElementById('view-aiplan').classList.contains('active')) {
+    generateSmartAIPlan(true);
+  }
+}
+
+function smartMergeSnapshots(localSnap, remoteSnap) {
+  // 1. Merge deletion tombstones (keep latest deletion timestamp per product ID)
+  const mergedDel = { ...(remoteSnap.deletedIds || {}) };
+  Object.entries(localSnap.deletedIds || {}).forEach(([id, ts]) => {
+    mergedDel[id] = Math.max(Number(mergedDel[id] || 0), Number(ts || 0));
+  });
+
+  // 2. Merge products by ID using per-product updatedAt + tombstones
+  const prodMap = new Map();
+  const toMs = (iso) => { const t = Date.parse(iso || ''); return isNaN(t) ? 0 : t; };
+  const addOrPickNewer = (list) => {
+    (list || []).map(normalizeProduct).forEach(p => {
+      const delTs = Number(mergedDel[p.id] || 0);
+      const pTs = toMs(p.updatedAt);
+      if (delTs > 0 && delTs >= pTs) return; // Deleted more recently
+      const ex = prodMap.get(p.id);
+      if (!ex || pTs >= toMs(ex.updatedAt)) {
+        prodMap.set(p.id, p);
+      }
+    });
+  };
+  addOrPickNewer(remoteSnap.products);
+  addOrPickNewer(localSnap.products);
+
+  // 3. Merge logs per dateKey using logTimestamps
+  const mergedLogs = { ...(remoteSnap.logs || {}) };
+  const mergedLogTs = { ...(remoteSnap.logTimestamps || {}) };
+  const localLogs = localSnap.logs || {};
+  const localLogTs = localSnap.logTimestamps || {};
+  Object.keys(localLogs).forEach(dk => {
+    const lTs = Number(localLogTs[dk] || 0);
+    const rTs = Number(mergedLogTs[dk] || 0);
+    if (!mergedLogs[dk] || lTs >= rTs) {
+      mergedLogs[dk] = localLogs[dk];
+      mergedLogTs[dk] = Math.max(lTs, rTs);
+    }
+  });
+
+  // 4. Merge userProfiles using profilesUpdatedAt
+  const lProfTs = Number(localSnap.profilesUpdatedAt || 0);
+  const rProfTs = Number(remoteSnap.profilesUpdatedAt || 0);
+  const mergedProfiles = lProfTs >= rProfTs
+    ? normalizeProfiles(localSnap.userProfiles)
+    : normalizeProfiles(remoteSnap.userProfiles);
+
+  // 5. Merge bookmarks by URL
+  const bmMap = new Map();
+  [...(remoteSnap.bookmarks || []), ...(localSnap.bookmarks || [])].forEach(b => {
+    if (b && b.url && !bmMap.has(b.url)) bmMap.set(b.url, b);
+  });
+
+  return {
+    schema: 8.6,
+    exportedAt: new Date().toISOString(),
+    products: [...prodMap.values()],
+    logs: mergedLogs,
+    bookmarks: [...bmMap.values()],
+    userProfiles: mergedProfiles,
+    aiPlanCache: localSnap.aiPlanCache || remoteSnap.aiPlanCache || null,
+    rfAiCache: localSnap.rfAiCache || remoteSnap.rfAiCache || null,
+    deletedIds: mergedDel,
+    logTimestamps: mergedLogTs,
+    profilesUpdatedAt: Math.max(lProfTs, rProfTs)
+  };
+}
+
 function updateNetStatus() {
   const dot = document.getElementById('netDot'), txt = document.getElementById('netText');
-  if (navigator.onLine) { dot.classList.remove('offline'); txt.textContent = 'Online · Pro-Transfer bereit'; }
-  else { dot.classList.add('offline'); txt.textContent = 'Offline · Lokaler Speicher'; }
+  if (!dot || !txt) return;
+  dot.className = 'status-dot';
+
+  if (!navigator.onLine) {
+    dot.classList.add('offline');
+    txt.textContent = syncMeta.dirty ? 'Offline · lokal gemerkt' : 'Offline · lokal';
+    return;
+  }
+  if (!syncMeta.enabled || !syncPassphrase) {
+    txt.textContent = '☁️ Sync einrichten';
+    return;
+  }
+  if (syncState === 'syncing') {
+    dot.classList.add('syncing');
+    txt.textContent = '☁️ Gleiche ab...';
+    return;
+  }
+  if (syncState === 'unconfigured') {
+    dot.classList.add('offline');
+    txt.textContent = '☁️ KV einrichten';
+    return;
+  }
+  if (syncState === 'error') {
+    dot.classList.add('error');
+    txt.textContent = '☁️ Sync-Fehler';
+    return;
+  }
+  const tStr = syncMeta.lastSyncedAt
+    ? new Date(syncMeta.lastSyncedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+    : '';
+  txt.textContent = tStr ? `☁️ Synchron · ${tStr}` : '☁️ Synchron';
 }
-window.addEventListener('online', updateNetStatus);
+
+function renderSyncModalStatus() {
+  const card = document.getElementById('syncStatusCard');
+  const sw = document.getElementById('syncAutoSwitch');
+  const lbl = document.getElementById('syncAutoLabel');
+  const cnt = document.getElementById('syncLocalCount');
+  if (cnt) cnt.textContent = products.length;
+  if (sw) sw.className = 'switch' + (syncMeta.enabled ? ' on' : '');
+  if (lbl) lbl.textContent = syncMeta.enabled ? 'An' : 'Aus';
+  if (!card) return;
+
+  const lastStr = syncMeta.lastSyncedAt
+    ? new Date(syncMeta.lastSyncedAt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    : 'noch nie';
+
+  if (syncState === 'unconfigured') {
+    card.className = 'sync-status-card is-warn';
+    card.innerHTML = `<strong>⚠️ Cloudflare KV-Speicher noch nicht verbunden</strong><br>
+      Die App ist bereit, aber in Cloudflare Pages fehlt noch die kostenlose KV-Bindung <code>VITALPLAN_KV</code> (siehe 30-Sek.-Anleitung ganz unten in diesem Fenster).`;
+  } else if (syncState === 'error') {
+    card.className = 'sync-status-card is-err';
+    card.innerHTML = `<strong>❌ Sync-Hinweis:</strong> ${esc(syncLastError || 'Verbindungsfehler')}<br>
+      <span class="small-muted">Lokale Produkte auf diesem Gerät: <strong>${products.length}</strong> (alles sicher lokal gespeichert)</span>`;
+  } else if (syncMeta.enabled && syncPassphrase) {
+    card.className = 'sync-status-card is-ok';
+    card.innerHTML = `<strong>✅ Dauer-Sync aktiv (${esc(syncMeta.deviceLabel)})</strong><br>
+      Cloud-Stand: <strong>Version #${syncMeta.lastRevision || 0}</strong> · Letzter Abgleich: <strong>${esc(lastStr)}</strong><br>
+      Produkte lokal: <strong>${products.length}</strong>${syncMeta.dirty ? ' · <em>ungesendete Änderung wartet</em>' : ' · <em>100 % aktuell</em>'}`;
+  } else {
+    card.className = 'sync-status-card';
+    card.innerHTML = `<strong>☁️ Cloud-Sync noch nicht aktiviert</strong><br>
+      Trage euer gemeinsames Passwort ein und wähle unten <strong>1️⃣ Am PC hochladen</strong> oder <strong>2️⃣ Am Handy laden</strong>.<br>
+      <span class="small-muted">Aktuell auf diesem Gerät (${esc(syncMeta.deviceLabel)}): <strong>${products.length} Produkte</strong></span>`;
+  }
+}
+
+function openSyncModal() {
+  document.getElementById('syncPassInput').value = syncPassphrase || '';
+  document.getElementById('syncDeviceLabel').value = syncMeta.deviceLabel || detectDefaultDeviceLabel();
+  renderSyncModalStatus();
+  document.getElementById('syncModal').classList.add('open');
+  if (navigator.onLine && location.protocol.startsWith('http')) {
+    testCloudSyncConnection(true);
+  }
+}
+
+function closeSyncModal() {
+  document.getElementById('syncModal').classList.remove('open');
+}
+
+function toggleSyncPassVis() {
+  const inp = document.getElementById('syncPassInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function readSyncCredentialsFromUI() {
+  const pass = document.getElementById('syncPassInput').value.trim();
+  const label = document.getElementById('syncDeviceLabel').value.trim() || detectDefaultDeviceLabel();
+  if (pass.length < 4) {
+    alert('Bitte ein persönliches Familien-Sync-Passwort mit mindestens 4 Zeichen eingeben (z.B. MeierVital2026).');
+    return null;
+  }
+  syncPassphrase = pass;
+  localStorage.setItem(LS_SYNC_PASS, pass);
+  syncMeta.deviceLabel = label;
+  saveSyncMeta();
+  return pass;
+}
+
+async function testCloudSyncConnection(silent = false) {
+  if (!navigator.onLine) {
+    if (!silent) showToast('Keine Internetverbindung.');
+    return false;
+  }
+  if (!location.protocol.startsWith('http')) {
+    syncState = 'error';
+    syncLastError = 'Cloud-Sync funktioniert nur über https://vitalplan.pages.dev (nicht als lokale Datei).';
+    renderSyncModalStatus(); updateNetStatus();
+    return false;
+  }
+  try {
+    const r = await fetch('./api/sync?ping=1', { cache: 'no-store' });
+    const j = await r.json();
+    if (j && j.notConfigured) {
+      syncState = 'unconfigured';
+      syncLastError = j.error || '';
+      renderSyncModalStatus(); updateNetStatus();
+      if (!silent) showToast('KV-Speicher VITALPLAN_KV noch in Cloudflare verbinden.');
+      return false;
+    }
+    if (j && j.ok) {
+      if (syncState === 'unconfigured' || syncState === 'error') syncState = 'ok';
+      syncLastError = '';
+      renderSyncModalStatus(); updateNetStatus();
+      if (!silent) showToast('✅ Verbindung zu Cloudflare KV steht!');
+      return true;
+    }
+  } catch (e) {
+    syncState = 'error';
+    syncLastError = 'Sync-Server nicht erreichbar (v8.6 schon auf Cloudflare Pages deployed?).';
+    renderSyncModalStatus(); updateNetStatus();
+    if (!silent) showToast(syncLastError);
+  }
+  return false;
+}
+
+async function cloudForcePushFromUI() {
+  const pass = readSyncCredentialsFromUI();
+  if (!pass) return;
+  if (!confirm(`Aktuellen Stand dieses Geräts (${products.length} Produkte + Infotafel + Einnahmemengen) als neuen Master-Stand in die Cloud hochladen?`)) return;
+  syncMeta.enabled = true;
+  saveSyncMeta();
+  const ok = await pushToCloud(true, false);
+  if (ok) {
+    startSyncPolling();
+    showToast(`✅ ${products.length} Produkte in die Cloud hochgeladen! Jetzt am Handy laden.`);
+  }
+}
+
+async function cloudForcePullFromUI() {
+  const pass = readSyncCredentialsFromUI();
+  if (!pass) return;
+  if (!confirm('Den aktuellen Stand aus der Cloud (vom PC) jetzt auf dieses Gerät laden und Dauer-Sync aktivieren?')) return;
+  syncMeta.enabled = true;
+  saveSyncMeta();
+  const ok = await pullFromCloud(true, false);
+  if (ok) {
+    startSyncPolling();
+    showToast(`✅ Cloud-Stand (${products.length} Produkte) übernommen & Dauer-Sync aktiv!`);
+  }
+}
+
+async function manualSyncNowFromUI() {
+  const pass = readSyncCredentialsFromUI();
+  if (!pass) return;
+  syncMeta.enabled = true;
+  saveSyncMeta();
+  await syncNow({ silent: false });
+  startSyncPolling();
+}
+
+function toggleAutoSyncEnabled() {
+  if (!syncMeta.enabled) {
+    const pass = readSyncCredentialsFromUI();
+    if (!pass) return;
+    syncMeta.enabled = true;
+    saveSyncMeta();
+    startSyncPolling();
+    syncNow({ silent: false });
+  } else {
+    syncMeta.enabled = false;
+    saveSyncMeta();
+    stopSyncPolling();
+    showToast('Automatischer Cloud-Sync pausiert');
+  }
+  renderSyncModalStatus();
+  updateNetStatus();
+}
+
+function scheduleCloudPush() {
+  clearTimeout(syncDebounceTimer);
+  syncDebounceTimer = setTimeout(() => {
+    if (syncMeta.enabled && syncPassphrase && navigator.onLine) {
+      syncNow({ silent: true });
+    }
+  }, 1200);
+}
+
+async function pushToCloud(force = false, silent = true) {
+  if (!navigator.onLine || !syncPassphrase || !location.protocol.startsWith('http')) return false;
+  if (syncInFlight) return false;
+  syncInFlight = true;
+  syncState = 'syncing';
+  updateNetStatus();
+
+  try {
+    const slotKey = await deriveSyncSlotKey(syncPassphrase);
+    const localSnap = buildLocalSyncSnapshot();
+    const encData = await encryptPayloadForCloud(localSnap, syncPassphrase);
+
+    const r = await fetch('./api/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        key: slotKey,
+        baseRevision: syncMeta.lastRevision || 0,
+        force: !!force,
+        deviceId: syncMeta.deviceId,
+        deviceLabel: syncMeta.deviceLabel,
+        productCount: products.length,
+        encrypted: true,
+        data: encData
+      })
+    });
+    const j = await r.json();
+
+    if (j.notConfigured) {
+      syncState = 'unconfigured';
+      syncLastError = j.error || '';
+      if (!silent) showToast('Bitte zuerst VITALPLAN_KV in Cloudflare verbinden.');
+      return false;
+    }
+
+    // Conflict: Cloud has newer changes from the other device -> smart merge & re-push!
+    if (j.conflict && j.data) {
+      let remoteSnap;
+      try {
+        remoteSnap = j.encrypted ? await decryptPayloadFromCloud(j.data, syncPassphrase) : j.data;
+      } catch (decErr) {
+        syncState = 'error';
+        syncLastError = 'Falsches Sync-Passwort für die vorhandenen Cloud-Daten!';
+        if (!silent) alert(syncLastError);
+        return false;
+      }
+      const merged = smartMergeSnapshots(localSnap, remoteSnap);
+      applySnapshotLocally(merged, j.revision, j.updatedAt);
+      const mergedEnc = await encryptPayloadForCloud(merged, syncPassphrase);
+      const r2 = await fetch('./api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          key: slotKey,
+          baseRevision: j.revision,
+          force: false,
+          deviceId: syncMeta.deviceId,
+          deviceLabel: syncMeta.deviceLabel,
+          productCount: merged.products.length,
+          encrypted: true,
+          data: mergedEnc
+        })
+      });
+      const j2 = await r2.json();
+      if (j2.ok) {
+        syncMeta.lastRevision = j2.revision;
+        syncMeta.lastSyncedAt = j2.updatedAt;
+        syncMeta.dirty = false;
+        saveSyncMeta();
+        syncState = 'ok';
+        syncLastError = '';
+        if (!silent) showToast('☁️ Änderungen von PC & Handy sauber zusammengeführt!');
+        return true;
+      }
+      throw new Error(j2.error || 'Merge-Push fehlgeschlagen');
+    }
+
+    if (!j.ok) throw new Error(j.error || 'Upload fehlgeschlagen');
+
+    syncMeta.lastRevision = j.revision;
+    syncMeta.lastSyncedAt = j.updatedAt;
+    syncMeta.dirty = false;
+    saveSyncMeta();
+    syncState = 'ok';
+    syncLastError = '';
+    return true;
+  } catch (e) {
+    syncState = 'error';
+    syncLastError = String(e.message || e);
+    if (!silent) showToast('Sync-Fehler: ' + syncLastError);
+    return false;
+  } finally {
+    syncInFlight = false;
+    updateNetStatus();
+    renderSyncModalStatus();
+  }
+}
+
+async function pullFromCloud(forceOverwriteLocal = false, silent = true) {
+  if (!navigator.onLine || !syncPassphrase || !location.protocol.startsWith('http')) return false;
+  if (syncInFlight) return false;
+  syncInFlight = true;
+  syncState = 'syncing';
+  updateNetStatus();
+
+  try {
+    const slotKey = await deriveSyncSlotKey(syncPassphrase);
+    const r = await fetch('./api/sync?key=' + encodeURIComponent(slotKey), { cache: 'no-store' });
+    const j = await r.json();
+
+    if (j.notConfigured) {
+      syncState = 'unconfigured';
+      syncLastError = j.error || '';
+      if (!silent) showToast('Bitte zuerst VITALPLAN_KV in Cloudflare verbinden.');
+      return false;
+    }
+    if (!j.ok) throw new Error(j.error || 'Abruf fehlgeschlagen');
+    if (!j.exists) {
+      syncState = 'ok';
+      syncLastError = '';
+      if (!silent) showToast('Noch kein Stand in der Cloud – lade zuerst am PC hoch!');
+      return false;
+    }
+
+    let remoteSnap;
+    try {
+      remoteSnap = j.encrypted ? await decryptPayloadFromCloud(j.data, syncPassphrase) : j.data;
+    } catch (decErr) {
+      syncState = 'error';
+      syncLastError = 'Passwort stimmt nicht mit dem Cloud-Stand überein!';
+      if (!silent) alert('Passwort stimmt nicht mit dem am PC verwendeten Sync-Passwort überein.');
+      return false;
+    }
+
+    if (forceOverwriteLocal || !syncMeta.dirty) {
+      applySnapshotLocally(remoteSnap, j.revision, j.updatedAt);
+      syncState = 'ok';
+      syncLastError = '';
+      if (!silent) showToast(`☁️ Aktueller Stand (#${j.revision}) geladen!`);
+      return true;
+    }
+
+    // Both local and remote changed -> smart merge & push back
+    const merged = smartMergeSnapshots(buildLocalSyncSnapshot(), remoteSnap);
+    applySnapshotLocally(merged, j.revision, j.updatedAt);
+    syncMeta.dirty = true;
+    saveSyncMeta();
+    syncInFlight = false;
+    return await pushToCloud(false, silent);
+  } catch (e) {
+    syncState = 'error';
+    syncLastError = String(e.message || e);
+    if (!silent) showToast('Sync-Fehler: ' + syncLastError);
+    return false;
+  } finally {
+    syncInFlight = false;
+    updateNetStatus();
+    renderSyncModalStatus();
+  }
+}
+
+async function syncNow({ silent = true } = {}) {
+  if (!navigator.onLine || !syncMeta.enabled || !syncPassphrase || !location.protocol.startsWith('http')) {
+    updateNetStatus();
+    return;
+  }
+  if (syncInFlight) return;
+
+  // If local has unsent changes -> push (which auto-merges on conflict!)
+  if (syncMeta.dirty) {
+    await pushToCloud(false, silent);
+    return;
+  }
+
+  // Otherwise lightweight meta-check first to save bandwidth
+  try {
+    const slotKey = await deriveSyncSlotKey(syncPassphrase);
+    const mr = await fetch('./api/sync?key=' + encodeURIComponent(slotKey) + '&meta=1', { cache: 'no-store' });
+    const mj = await mr.json();
+    if (mj.notConfigured) {
+      syncState = 'unconfigured';
+      syncLastError = mj.error || '';
+      updateNetStatus(); renderSyncModalStatus();
+      return;
+    }
+    if (!mj.ok) return;
+    if (!mj.exists) {
+      // Cloud is empty, initialize it from this device
+      await pushToCloud(false, silent);
+      return;
+    }
+    if (Number(mj.revision || 0) > Number(syncMeta.lastRevision || 0)) {
+      await pullFromCloud(false, silent);
+      if (silent) showToast(`☁️ Aktualisiert von ${mj.deviceLabel || 'anderem Gerät'}`);
+    } else {
+      syncState = 'ok';
+      syncMeta.lastSyncedAt = new Date().toISOString();
+      saveSyncMeta();
+      updateNetStatus(); renderSyncModalStatus();
+      if (!silent) showToast(`☁️ Bereits 100 % synchron (Version #${syncMeta.lastRevision})`);
+    }
+  } catch (e) {
+    syncState = 'error';
+    syncLastError = String(e.message || e);
+    updateNetStatus(); renderSyncModalStatus();
+  }
+}
+
+function startSyncPolling() {
+  stopSyncPolling();
+  if (!syncMeta.enabled || !syncPassphrase) return;
+  syncPollInterval = setInterval(() => {
+    if (document.visibilityState === 'visible' && navigator.onLine) {
+      syncNow({ silent: true });
+    }
+  }, 20000);
+}
+
+function stopSyncPolling() {
+  if (syncPollInterval) { clearInterval(syncPollInterval); syncPollInterval = null; }
+}
+
+window.addEventListener('online', () => { updateNetStatus(); if (syncMeta.enabled) syncNow({ silent: true }); });
 window.addEventListener('offline', updateNetStatus);
+window.addEventListener('focus', () => { if (syncMeta.enabled && navigator.onLine) syncNow({ silent: true }); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && syncMeta.enabled && navigator.onLine) {
+    syncNow({ silent: true });
+  }
+});
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').then(r => r.update().catch(() => {})).catch(() => {}); });
@@ -4300,6 +5081,10 @@ updateNetStatus();
 setPerson(activePerson);
 renderRFGuide();
 checkIncomingImports();
+if (syncMeta.enabled && syncPassphrase) {
+  startSyncPolling();
+  setTimeout(() => syncNow({ silent: true }), 900);
+}
 </script>
 </body>
 </html>

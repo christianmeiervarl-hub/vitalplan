@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalplan-v8-5-infotafel-rf';
+const CACHE_NAME = 'vitalplan-v8-6-cloud-sync';
 const ASSETS = [
   './',
   './index.html',
