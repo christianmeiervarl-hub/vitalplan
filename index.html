@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan Offline – Nahrungsergänzung</title>
+  <title>VitalPlan Offline – Christian & Elke</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -42,17 +42,16 @@
       overflow-x: hidden;
     }
 
-    /* Header */
     header {
       position: sticky; top: 0; z-index: 50;
       background: linear-gradient(135deg, #0f766e, #0d9488);
       color: #fff;
-      padding: 14px 16px 12px;
+      padding: 12px 16px;
       box-shadow: 0 2px 12px rgba(15, 118, 110, 0.25);
     }
     .header-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      max-width: 680px; margin: 0 auto;
+      max-width: 720px; margin: 0 auto;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
@@ -62,7 +61,7 @@
       font-size: 20px; font-weight: 800;
     }
     .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.2px; }
-    .brand small { display: block; font-size: 11px; opacity: 0.88; }
+    .brand small { display: block; font-size: 11px; opacity: 0.9; }
 
     .status-pill {
       display: inline-flex; align-items: center; gap: 6px;
@@ -74,48 +73,49 @@
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
     .status-dot.offline { background: #fbbf24; }
 
-    /* Main Container */
+    /* Person Switcher Bar */
+    .person-bar {
+      max-width: 720px; margin: 10px auto 0; padding: 0 14px;
+      display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    }
+    .seg-group {
+      display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 12px; gap: 3px;
+    }
+    .seg-btn {
+      border: none; background: transparent; padding: 7px 14px; border-radius: 9px;
+      font-weight: 800; font-size: 13px; cursor: pointer; color: #334155;
+    }
+    .seg-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
     main {
-      max-width: 680px; margin: 0 auto;
-      padding: 14px 14px calc(86px + var(--safe-bottom));
+      max-width: 720px; margin: 0 auto;
+      padding: 10px 14px calc(88px + var(--safe-bottom));
     }
 
     .view { display: none; animation: fadeIn 0.18s ease; }
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Cards */
     .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 15px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
+      background: var(--card); border-radius: var(--radius); padding: 15px;
+      margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid var(--border);
     }
     .card-title {
       font-size: 15px; font-weight: 700; margin: 0 0 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
 
-    /* Progress Bar */
-    .date-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 10px;
-    }
+    .date-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .date-btn {
       border: 1px solid var(--border); background: #fff; color: var(--text);
       border-radius: 10px; padding: 6px 12px; font-weight: 700; cursor: pointer;
     }
-    .progress-wrap {
-      background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin: 8px 0 4px;
-    }
+    .progress-wrap { background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin: 8px 0 4px; }
     .progress-fill {
       height: 100%; background: linear-gradient(90deg, #0d9488, #10b981);
       width: 0%; transition: width 0.25s ease;
     }
 
-    /* Slot headers */
     .slot-header {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 12px; border-radius: 12px; margin-bottom: 10px;
@@ -124,12 +124,10 @@
     .slot-morning { background: #fef3c7; color: #92400e; }
     .slot-evening { background: #e0e7ff; color: #3730a3; }
 
-    /* Check Item */
     .intake-item {
       display: flex; align-items: flex-start; gap: 12px;
-      padding: 12px; border-radius: 12px;
-      border: 1px solid var(--border); margin-bottom: 8px;
-      background: #fff; cursor: pointer; transition: all 0.15s;
+      padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      margin-bottom: 8px; background: #fff; cursor: pointer; transition: all 0.15s;
     }
     .intake-item.done { background: #f0fdf4; border-color: #86efac; }
     .intake-item.done .intake-name { text-decoration: line-through; color: #166534; }
@@ -152,8 +150,8 @@
     .chip-amber { background: var(--accent-bg); color: #b45309; border-color: #fde68a; }
     .chip-red { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
     .chip-green { background: var(--ok-bg); color: var(--ok); border-color: #bbf7d0; }
+    .chip-purple { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
 
-    /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 10px 14px; border-radius: 12px; border: none;
@@ -167,7 +165,6 @@
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
-    /* Forms */
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin: 10px 0 4px; }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px;
@@ -183,7 +180,6 @@
       margin-bottom: 8px; align-items: center;
     }
 
-    /* Scanner */
     .scanner-box {
       position: relative; width: 100%; border-radius: 14px; overflow: hidden;
       background: #0f172a; min-height: 210px; display: none; margin-bottom: 10px;
@@ -199,7 +195,6 @@
       border: 1px solid var(--border); background: #f8fafc; margin-top: 8px; display: none;
     }
 
-    /* Alerts / Compatibility */
     .alert-box {
       padding: 12px; border-radius: 12px; margin-bottom: 10px;
       border-left: 4px solid; font-size: 13px; line-height: 1.45;
@@ -210,17 +205,13 @@
     .alert-info { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; }
     .alert-title { font-weight: 800; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
-    /* Totals Table */
-    .totals-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px;
-    }
+    .totals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
     .total-tile {
       background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
     }
     .total-tile .t-name { font-size: 11px; color: var(--muted); font-weight: 600; }
     .total-tile .t-val { font-size: 15px; font-weight: 800; color: var(--primary); margin-top: 2px; }
 
-    /* Product Card */
     .prod-card {
       border: 1px solid var(--border); border-radius: 14px; padding: 12px;
       margin-bottom: 10px; background: #fff;
@@ -232,7 +223,12 @@
       display: flex; align-items: center; justify-content: center; font-size: 22px;
     }
 
-    /* Bottom Navigation */
+    .plan-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .plan-table th, .plan-table td {
+      text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top;
+    }
+    .plan-table th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
+
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
       background: #ffffff; border-top: 1px solid var(--border);
@@ -254,7 +250,6 @@
       border: 3px solid #fff;
     }
 
-    /* Toast */
     #toast {
       position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
@@ -262,7 +257,6 @@
       box-shadow: 0 6px 20px rgba(0,0,0,0.25); max-width: 90%; text-align: center;
     }
 
-    /* Install Banner */
     #installBanner {
       display: none; background: #ecfdf5; border: 1px solid #6ee7b7;
       border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
@@ -286,7 +280,7 @@
       <div class="brand-logo">💊</div>
       <div>
         <h1>VitalPlan</h1>
-        <small>Netzwerkunabhängige Supplement-App</small>
+        <small>Einnahmeplan &amp; Scanner · Christian &amp; Elke</small>
       </div>
     </div>
     <div class="status-pill" id="netStatus">
@@ -296,6 +290,14 @@
   </div>
 </header>
 
+<div class="person-bar">
+  <div class="seg-group" role="group" aria-label="Person auswählen">
+    <button type="button" class="seg-btn active" id="btnPerson-christian" onclick="setPerson('christian')">👨 Christian</button>
+    <button type="button" class="seg-btn" id="btnPerson-elke" onclick="setPerson('elke')">👩 Elke</button>
+  </div>
+  <button type="button" class="btn btn-secondary btn-sm" onclick="openCouplePlanModal()">📋 Plan Christian &amp; Elke</button>
+</div>
+
 <div id="toast"></div>
 
 <main>
@@ -303,6 +305,18 @@
     <span>📲 <strong>Als Handy-App installieren</strong> (funktioniert im Flugmodus)</span>
     <button class="btn btn-primary btn-sm" id="btnInstall">Installieren</button>
   </div>
+
+  <!-- COUPLE PLAN OVERVIEW CARD (TOGGLABLE) -->
+  <section id="couplePlanCard" class="card" style="display:none; border-color:#99f6e4; background:#f0fdfa;">
+    <div class="card-title">
+      <span>💑 Einnehmeplan: Christian &amp; Elke (Morgens &amp; Abends)</span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="toggleCouplePlanCard(false)">Schließen ✕</button>
+    </div>
+    <p class="small-muted" style="margin:0 0 10px;">
+      Übersicht nach Robert-Franz-Prinzipien: Fettlösliche &amp; aktivierende Vitalstoffe morgens zum Frühstück, beruhigende bzw. ergänzende Bausteine abends.
+    </p>
+    <div id="couplePlanContent"></div>
+  </section>
 
   <!-- VIEW 1: HEUTE -->
   <section id="view-today" class="view active">
@@ -320,7 +334,7 @@
 
     <div class="card">
       <div class="slot-header slot-morning">
-        <span>☀️ Morgens zum Frühstück</span>
+        <span>☀️ Morgens zum Frühstück (<span id="activePersonMorningLabel">Christian</span>)</span>
         <span id="morningCount">0/0</span>
       </div>
       <div id="morningList"></div>
@@ -328,7 +342,7 @@
 
     <div class="card">
       <div class="slot-header slot-evening">
-        <span>🌙 Abends</span>
+        <span>🌙 Abends (<span id="activePersonEveningLabel">Christian</span>)</span>
         <span id="eveningCount">0/0</span>
       </div>
       <div id="eveningList"></div>
@@ -336,8 +350,8 @@
 
     <div class="card">
       <details open>
-        <summary>📊 Tages-Gesamtmengen aller Inhaltsstoffe</summary>
-        <p class="small-muted" style="margin:6px 0 10px;">Automatisch summiert aus allen aktiven Produkten (Morgens + Abends).</p>
+        <summary>📊 Tages-Gesamtmengen (<span id="activePersonTotalsLabel">Christian</span>)</summary>
+        <p class="small-muted" style="margin:6px 0 10px;">Automatisch summiert aus allen für diese Person aktiven Produkten (Morgens + Abends).</p>
         <div id="totalsGrid" class="totals-grid"></div>
       </details>
     </div>
@@ -347,10 +361,17 @@
   <section id="view-products" class="view">
     <div class="card">
       <div class="card-title">
-        <span>📦 Meine Produkte (<span id="prodCount">0</span>)</span>
-        <button class="btn btn-primary btn-sm" onclick="openAddForm()">+ Neu</button>
+        <span>📦 Produkte (<span id="prodCount">0</span>)</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-secondary btn-sm" onclick="toggleCouplePlanCard(true)">💑 Plan Elke &amp; Christian</button>
+          <button class="btn btn-primary btn-sm" onclick="openAddForm()">+ Neu</button>
+        </div>
       </div>
-      <input type="search" id="prodSearch" placeholder="Produkt oder Inhaltsstoff suchen..." oninput="renderProducts()" />
+      <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+        <button type="button" class="chip chip-teal" style="cursor:pointer;" id="filter-active" onclick="setProdFilter('active')">Aktive Person</button>
+        <button type="button" class="chip" style="cursor:pointer;" id="filter-all" onclick="setProdFilter('all')">Alle Produkte</button>
+      </div>
+      <input type="search" id="prodSearch" placeholder="Produkt, Person oder Inhaltsstoff suchen..." oninput="renderProducts()" />
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
         <button class="btn btn-secondary btn-sm" onclick="exportBackup()">💾 Backup speichern (JSON)</button>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('importFile').click()">📂 Backup laden</button>
@@ -364,14 +385,14 @@
   <section id="view-scan" class="view">
     <div class="card">
       <div class="card-title">
-        <span id="formTitle">➕ Produkt erfassen</span>
+        <span id="formTitle">➕ Produkt erfassen &amp; automatisch auslesen</span>
         <button class="btn btn-secondary btn-sm" onclick="resetForm()">Zurücksetzen</button>
       </div>
 
-      <!-- Offline Scanner Controls -->
+      <!-- Auto Scan & Photo Controls -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <button class="btn btn-primary" type="button" onclick="toggleScanner()">📷 QR / Barcode</button>
-        <button class="btn btn-amber" type="button" onclick="document.getElementById('labelPhotoInput').click()">🖼️ Etikett-Foto</button>
+        <button class="btn btn-primary" type="button" onclick="toggleScanner()">📷 QR / Barcode Auto-Scan</button>
+        <button class="btn btn-amber" type="button" onclick="document.getElementById('labelPhotoInput').click()">🖼️ Etikett-Foto auslesen</button>
       </div>
       <input type="file" id="labelPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handleLabelPhoto(event)" />
 
@@ -382,13 +403,45 @@
       <div id="scannerStatus" class="small-muted" style="margin-bottom:8px;"></div>
       <img id="photoPreview" class="photo-preview" alt="Etikett-Vorschau" />
 
+      <!-- Optional KI-Etiketten-Texterkennung (Gemini API Key lokal speicherbar) + Offline-Textparser -->
+      <details style="margin-bottom:10px; background:#f8fafc; padding:10px; border-radius:12px; border:1px solid var(--border);">
+        <summary>✨ Automatische Etiketten-Erkennung (Foto-KI oder Etikettentext einfügen)</summary>
+        <label>Optionaler Gemini API-Key (für automatisches Auslesen von Produktname &amp; Inhaltsstoffen aus dem Foto)</label>
+        <input type="password" id="geminiApiKey" placeholder="AIza... (wird nur lokal im Browser gespeichert)" onchange="saveApiKey()" />
+        <label>Oder Etikettentext einfügen / automatisch auslesen lassen:</label>
+        <textarea id="rawLabelText" rows="3" placeholder="z.B. Vitamin D3 + K2 Tropfen&#10;Vitamin D3 5000 IE, Vitamin K2 200 µg, Magnesium 300 mg"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="parseLabelTextIntoForm()">⚡ Name &amp; Inhaltsstoffe übernehmen</button>
+          <button type="button" class="btn btn-amber btn-sm" onclick="analyzePhotoWithGemini()">🤖 Foto per KI auslesen</button>
+        </div>
+      </details>
+
       <!-- Quick Templates -->
-      <label>Schnell-Vorlagen (1 Klick, 100% Offline)</label>
+      <label>Schnell-Vorlagen (1 Klick)</label>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;" id="templateChips"></div>
 
       <input type="hidden" id="editId" />
       <label>Produktname *</label>
-      <input type="text" id="fName" placeholder="z.B. Vitamin D3 + K2 Tropfen" />
+      <input type="text" id="fName" placeholder="Wird beim Scan/Foto automatisch ausgefüllt oder hier eingeben" />
+
+      <div class="row-2">
+        <div>
+          <label>Zugeordnet für *</label>
+          <select id="fPerson">
+            <option value="both">💑 Christian &amp; Elke (Beide)</option>
+            <option value="christian">👨 Nur Christian</option>
+            <option value="elke">👩 Nur Elke</option>
+          </select>
+        </div>
+        <div>
+          <label>Einnahmezeit *</label>
+          <select id="fSlot">
+            <option value="morning">☀️ Morgens zum Frühstück</option>
+            <option value="evening">🌙 Abends</option>
+            <option value="both">☀️+🌙 Morgens &amp; Abends</option>
+          </select>
+        </div>
+      </div>
 
       <div class="row-2">
         <div>
@@ -396,34 +449,22 @@
           <input type="text" id="fBrand" placeholder="z.B. Robert Franz" />
         </div>
         <div>
-          <label>Einnahmezeit *</label>
-          <select id="fSlot">
-            <option value="morning">☀️ Morgens zum Frühstück</option>
-            <option value="evening">🌙 Abends</option>
-            <option value="both">☀️+🌙 Morgens & Abends</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div>
           <label>Dosierung / Portion</label>
           <input type="text" id="fDose" placeholder="z.B. 1 Kapsel / 5 Tropfen" />
         </div>
-        <div>
-          <label>Barcode / QR-Code</label>
-          <input type="text" id="fCode" placeholder="EAN oder QR-Text" />
-        </div>
       </div>
 
-      <label>Inhaltsstoffe & Konzentrationen (pro Portion)</label>
+      <label>Barcode / QR-Code</label>
+      <input type="text" id="fCode" placeholder="Wird beim Scan automatisch eingetragen" />
+
+      <label>Erkannte Inhaltsstoffe &amp; Konzentrationen (pro Portion)</label>
       <div id="ingContainer"></div>
       <button type="button" class="btn btn-secondary btn-sm" onclick="addIngredientRow()">+ Inhaltsstoff hinzufügen</button>
 
       <label>Notizen / Einnahmehinweis</label>
-      <textarea id="fNotes" rows="2" placeholder="z.B. Mit etwas Fett einnehmen, 30 Min. Abstand zu Milch..."></textarea>
+      <textarea id="fNotes" rows="2" placeholder="z.B. Mit etwas Fett zum Frühstück, Abstand zu Milchprodukten..."></textarea>
 
-      <button type="button" class="btn btn-primary btn-block" style="margin-top:14px;" onclick="saveProduct()">💾 Produkt lokal speichern</button>
+      <button type="button" class="btn btn-primary btn-block" style="margin-top:14px;" onclick="saveProduct()">💾 Produkt speichern &amp; zuordnen</button>
     </div>
   </section>
 
@@ -431,17 +472,17 @@
   <section id="view-check" class="view">
     <div class="card">
       <div class="card-title">
-        <span>🛡️ Offline-Einnahme-Check</span>
+        <span>🛡️ Einnahme-Check für <span id="checkPersonName">Christian</span></span>
         <span class="chip chip-teal">Robert-Franz-Regeln</span>
       </div>
       <p class="small-muted" style="margin:0 0 10px;">
-        Prüft komplett ohne Internet, welche deiner Morgen- und Abend-Produkte ideal zusammenpassen oder besser zeitlich getrennt werden sollten.
+        Prüft, welche Morgen- und Abend-Produkte bei <strong id="checkPersonName2">Christian</strong> zusammenpassen oder zeitlich getrennt werden sollten.
       </p>
       <div id="checkResults"></div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>📚 Robert-Franz-Nachschlagewerk (Offline)</span></div>
+      <div class="card-title"><span>📚 Robert-Franz-Nachschlagewerk</span></div>
       <input type="search" id="rfSearch" placeholder="Nach Vitalstoff suchen (z.B. OPC, D3, MSM, Q10)..." oninput="renderRFGuide()" style="margin-bottom:10px;" />
       <div id="rfGuideList"></div>
     </div>
@@ -452,14 +493,14 @@
     <div class="card">
       <div class="card-title"><span>▶️ Robert Franz YouTube-Suche</span></div>
       <p class="small-muted" style="margin:0 0 10px;">
-        Deine Merkliste & Themen sind immer offline verfügbar. Zum Abspielen eines YouTube-Videos wird eine Internetverbindung benötigt.
+        Merkliste &amp; Themen bleiben offline gespeichert; zum Abspielen wird eine Internetverbindung benötigt.
       </p>
       <div style="display:flex;gap:8px;">
         <input type="text" id="ytQuery" placeholder="Thema oder Vitalstoff eingeben..." onkeydown="if(event.key==='Enter')searchYouTube()" />
         <button class="btn btn-primary" onclick="searchYouTube()">Suchen</button>
       </div>
 
-      <label style="margin-top:12px;">Schnellsuche für deine gespeicherten Produkte:</label>
+      <label style="margin-top:12px;">Schnellsuche für Produkte von <span id="ytPersonName">Christian</span>:</label>
       <div id="ytProductChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
 
       <label style="margin-top:12px;">Beliebte Robert-Franz-Themen:</label>
@@ -467,7 +508,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>🔖 Eigene Video-Merkliste (Offline gespeichert)</span></div>
+      <div class="card-title"><span>🔖 Eigene Video-Merkliste</span></div>
       <input type="text" id="bmTitle" placeholder="Titel (z.B. Robert Franz zu OPC & Vitamin C)" style="margin-bottom:6px;" />
       <input type="url" id="bmUrl" placeholder="YouTube-Link (https://youtube.com/...)" style="margin-bottom:6px;" />
       <input type="text" id="bmNote" placeholder="Kurze Notiz (z.B. Dosierung ab Min. 4:20)" style="margin-bottom:8px;" />
@@ -496,161 +537,180 @@
 </nav>
 
 <script>
-// ============================================================
-// 1. OFFLINE STORAGE & STARTER DATA
-// ============================================================
-const LS_PRODUCTS = 'vp_offline_products_v1';
-const LS_LOGS = 'vp_offline_logs_v1';
-const LS_BOOKMARKS = 'vp_offline_bookmarks_v1';
+const LS_PRODUCTS = 'vp_couple_products_v1';
+const LS_LOGS = 'vp_couple_logs_v1';
+const LS_BOOKMARKS = 'vp_couple_bookmarks_v1';
+const LS_PERSON = 'vp_active_person_v1';
+const LS_GEMINI_KEY = 'vp_gemini_key_v1';
 
+// Personalized starter intake plan for Christian and Elke (Morgens zum Frühstück & Abends)
 const DEFAULT_PRODUCTS = [
   {
-    id: 'p_d3k2',
-    name: 'Vitamin D3 + K2 Tropfen',
-    brand: 'Robert Franz / Standard',
+    id: 'p_chr_d3k2',
+    person: 'christian',
+    name: 'Vitamin D3 + K2 Tropfen (Christian)',
+    brand: 'Robert Franz',
     slot: 'morning',
-    dose: '5 Tropfen (zum Frühstück)',
+    dose: '5 Tropfen zum Frühstück',
     code: '',
     photo: '',
-    notes: 'Fettlöslich: Immer mit einer Mahlzeit/Fett einnehmen. Morgens ideal, da D3 wach machen kann.',
+    notes: 'Morgens zum fetthaltigen Frühstück; K2 unterstützt die Calcium-Verwertung.',
     ingredients: [
       { name: 'Vitamin D3', amount: 5000, unit: 'IE' },
       { name: 'Vitamin K2 (MK-7)', amount: 200, unit: 'µg' }
     ]
   },
   {
-    id: 'p_opc',
+    id: 'p_both_opc',
+    person: 'both',
     name: 'OPC Traubenkernextrakt',
     brand: 'Robert Franz',
     slot: 'morning',
-    dose: '1 Kapsel',
+    dose: '1 Kapsel morgens',
     code: '',
     photo: '',
-    notes: 'Nach Robert Franz ideal mit Vitamin C kombinieren. Ca. 30 Min. Abstand zu Milchprodukten halten.',
+    notes: 'Ca. 30 Min. Abstand zu Milchprodukten halten; ideal zusammen mit Vitamin C.',
     ingredients: [
       { name: 'OPC', amount: 140, unit: 'mg' },
       { name: 'Vitamin C', amount: 80, unit: 'mg' }
     ]
   },
   {
-    id: 'p_msm',
-    name: 'MSM (Organischer Schwefel)',
+    id: 'p_chr_msm_q10',
+    person: 'christian',
+    name: 'MSM + Q10 Ubiquinol (Christian)',
     brand: 'Standard',
     slot: 'morning',
-    dose: '2 Kapseln / 1 Messlöffel',
+    dose: 'Morgens zum Frühstück',
     code: '',
     photo: '',
-    notes: 'Gut in Kombination mit Vitamin C. Eher morgens/mittags, da es abends leicht anregend wirken kann.',
+    notes: 'Aktiviert morgens Zellenergie (Q10) und Schwefelstoffwechsel (MSM).',
     ingredients: [
-      { name: 'MSM', amount: 2000, unit: 'mg' }
-    ]
-  },
-  {
-    id: 'p_q10',
-    name: 'Q10 Ubiquinol',
-    brand: 'Standard',
-    slot: 'morning',
-    dose: '1 Kapsel',
-    code: '',
-    photo: '',
-    notes: 'Fettlöslich & energieliefernd für die Mitochondrien – optimal morgens zum Frühstück.',
-    ingredients: [
+      { name: 'MSM', amount: 2000, unit: 'mg' },
       { name: 'Coenzym Q10', amount: 100, unit: 'mg' }
     ]
   },
   {
-    id: 'p_garlic',
-    name: 'Schwarzer Knoblauch Extrakt',
+    id: 'p_both_mag_ev',
+    person: 'both',
+    name: 'Magnesium Komplex',
     brand: 'Standard',
     slot: 'evening',
-    dose: '1 Kapsel',
+    dose: '2 Kapseln abends',
     code: '',
     photo: '',
-    notes: 'Gut verträglich, geruchsfrei, abends zum Essen einnehmen.',
+    notes: 'Abends für Muskeln, Nerven & Ruhe; zugleich wichtiger Co-Faktor zu Vitamin D3.',
+    ingredients: [
+      { name: 'Magnesium', amount: 300, unit: 'mg' }
+    ]
+  },
+  {
+    id: 'p_chr_garlic_ev',
+    person: 'christian',
+    name: 'Schwarzer Knoblauch Extrakt (Christian)',
+    brand: 'Standard',
+    slot: 'evening',
+    dose: '1 Kapsel abends',
+    code: '',
+    photo: '',
+    notes: 'Abends zur Mahlzeit einnehmen.',
     ingredients: [
       { name: 'Schwarzer Knoblauch Extrakt', amount: 500, unit: 'mg' }
     ]
   },
   {
-    id: 'p_mag',
-    name: 'Magnesium Komplex',
-    brand: 'Standard',
-    slot: 'evening',
-    dose: '2 Kapseln',
+    id: 'p_elke_d3k2',
+    person: 'elke',
+    name: 'Vitamin D3 + K2 Tropfen (Elke)',
+    brand: 'Robert Franz',
+    slot: 'morning',
+    dose: '3–4 Tropfen zum Frühstück',
     code: '',
     photo: '',
-    notes: 'Unterstützt Entspannung am Abend und ist wichtiger Co-Faktor für Vitamin D3.',
+    notes: 'Morgens zum Frühstück mit etwas Fett einnehmen.',
     ingredients: [
-      { name: 'Magnesium', amount: 300, unit: 'mg' }
+      { name: 'Vitamin D3', amount: 4000, unit: 'IE' },
+      { name: 'Vitamin K2 (MK-7)', amount: 200, unit: 'µg' }
+    ]
+  },
+  {
+    id: 'p_elke_omega_ev',
+    person: 'elke',
+    name: 'Omega-3 & Zink / Abendpflege (Elke)',
+    brand: 'Standard',
+    slot: 'evening',
+    dose: 'Abends zur Mahlzeit',
+    code: '',
+    photo: '',
+    notes: 'Abends zur Mahlzeit einnehmen (bei Eisen-Einnahme zeitlichen Abstand zu Zink beachten).',
+    ingredients: [
+      { name: 'Omega-3', amount: 1000, unit: 'mg' },
+      { name: 'Zink', amount: 15, unit: 'mg' }
     ]
   }
 ];
 
+// Known barcode & QR product lookup database (works 100% offline for scanned codes)
+const KNOWN_BARCODES = {
+  '4260341720019': {
+    name: 'Vitamin D3 + K2 Tropfen',
+    brand: 'Robert Franz',
+    dose: '5 Tropfen',
+    slot: 'morning',
+    ingredients: [{ name: 'Vitamin D3', amount: 5000, unit: 'IE' }, { name: 'Vitamin K2 (MK-7)', amount: 200, unit: 'µg' }]
+  },
+  '4260341720026': {
+    name: 'OPC Traubenkernextrakt',
+    brand: 'Robert Franz',
+    dose: '1 Kapsel',
+    slot: 'morning',
+    ingredients: [{ name: 'OPC', amount: 140, unit: 'mg' }]
+  }
+};
+
 const QUICK_TEMPLATES = [
-  { label: 'D3 + K2', name: 'Vitamin D3 + K2', slot: 'morning', dose: '5 Tropfen', ings: [{name:'Vitamin D3',amount:5000,unit:'IE'},{name:'Vitamin K2 (MK-7)',amount:200,unit:'µg'}] },
+  { label: 'D3 + K2', name: 'Vitamin D3 + K2 Tropfen', slot: 'morning', dose: '5 Tropfen', ings: [{name:'Vitamin D3',amount:5000,unit:'IE'},{name:'Vitamin K2 (MK-7)',amount:200,unit:'µg'}] },
   { label: 'OPC', name: 'OPC Traubenkernextrakt', slot: 'morning', dose: '1 Kapsel', ings: [{name:'OPC',amount:140,unit:'mg'}] },
-  { label: 'MSM', name: 'MSM Organischer Schwefel', slot: 'morning', dose: '2 g', ings: [{name:'MSM',amount:2000,unit:'mg'}] },
-  { label: 'Vitamin C', name: 'Vitamin C (Acerola/Ascorbinsäure)', slot: 'morning', dose: '1 Kapsel', ings: [{name:'Vitamin C',amount:500,unit:'mg'}] },
+  { label: 'MSM', name: 'MSM Organischer Schwefel', slot: 'morning', dose: '2 Kapseln', ings: [{name:'MSM',amount:2000,unit:'mg'}] },
+  { label: 'Vitamin C', name: 'Vitamin C (Acerola)', slot: 'morning', dose: '1 Kapsel', ings: [{name:'Vitamin C',amount:500,unit:'mg'}] },
   { label: 'Q10', name: 'Coenzym Q10 Ubiquinol', slot: 'morning', dose: '1 Kapsel', ings: [{name:'Coenzym Q10',amount:100,unit:'mg'}] },
-  { label: 'Magnesium', name: 'Magnesium', slot: 'evening', dose: '2 Kapseln', ings: [{name:'Magnesium',amount:300,unit:'mg'}] },
-  { label: 'Zink', name: 'Zink Bisglycinat', slot: 'evening', dose: '1 Kapsel', ings: [{name:'Zink',amount:25,unit:'mg'}] },
-  { label: 'Omega-3', name: 'Omega-3 Fischöl / Algenöl', slot: 'morning', dose: '2 Kapseln', ings: [{name:'EPA',amount:600,unit:'mg'},{name:'DHA',amount:400,unit:'mg'}] },
-  { label: 'B-Komplex', name: 'Vitamin B-Komplex', slot: 'morning', dose: '1 Kapsel', ings: [{name:'Vitamin B12',amount:100,unit:'µg'},{name:'Vitamin B6',amount:5,unit:'mg'}] },
-  { label: 'Selen', name: 'Selen (Natriumselenit)', slot: 'morning', dose: '1 Tablette', ings: [{name:'Selen',amount:100,unit:'µg'}] }
+  { label: 'Magnesium', name: 'Magnesium Komplex', slot: 'evening', dose: '2 Kapseln', ings: [{name:'Magnesium',amount:300,unit:'mg'}] },
+  { label: 'Omega-3', name: 'Omega-3 Öl', slot: 'morning', dose: '2 Kapseln', ings: [{name:'Omega-3',amount:1000,unit:'mg'}] },
+  { label: 'Zink', name: 'Zink', slot: 'evening', dose: '1 Kapsel', ings: [{name:'Zink',amount:15,unit:'mg'}] }
 ];
 
 const RF_GUIDE = [
   {
     title: 'Vitamin D3 + K2 + Magnesium (Basis-Trias)',
     slot: '☀️ Morgens (D3/K2) & 🌙 Abends (Magnesium)',
-    text: 'Nach Robert Franz gehört zu Vitamin D3 immer Vitamin K2 (MK-7) für die korrekte Calcium-Verwertung sowie Magnesium als Co-Faktor. D3 und K2 sind fettlöslich und werden am besten morgens zum Frühstück mit etwas Fett eingenommen, damit der Schlaf abends nicht gestört wird.'
+    text: 'Nach Robert Franz gehören zu Vitamin D3 immer Vitamin K2 (MK-7) und Magnesium. D3 und K2 sind fettlöslich und werden am besten morgens zum Frühstück mit etwas Fett eingenommen.'
   },
   {
     title: 'OPC (Traubenkernextrakt)',
     slot: '☀️ Morgens (Abstand zu Milchprodukten)',
-    text: 'OPC verstärkt die Wirkung von Vitamin C. Wichtig laut Anwendungshinweis: Milchprodukte (Kasein) können OPC im Magen binden – daher idealerweise ca. 30 Minuten Abstand zu Milch, Käse oder Quark halten und mit Wasser einnehmen.'
+    text: 'OPC verstärkt Vitamin C. Ca. 30 Minuten Abstand zu Milchprodukten (Kasein) halten, damit OPC nicht gebunden wird.'
   },
   {
-    title: 'MSM (Organischer Schwefel)',
-    slot: '☀️ Morgens / Mittags',
-    text: 'MSM harmoniert sehr gut mit Vitamin C (z.B. Acerola). Da MSM bei manchen Menschen anregend wirkt, empfiehlt sich die Einnahme eher morgens oder mittags statt spät abends.'
-  },
-  {
-    title: 'Vitamin C (Acerola / Ascorbinsäure)',
-    slot: '☀️ Morgens (oder verteilt)',
-    text: 'Wasserlöslich und idealer Partner für OPC, MSM und Eisen. Bei gleichzeitiger Einnahme von Natriumselenit (anorganisches Selen) 1–2 Stunden Abstand halten, da Vitamin C dessen Aufnahme mindern kann.'
-  },
-  {
-    title: 'Coenzym Q10 (Ubiquinol)',
+    title: 'MSM & Coenzym Q10',
     slot: '☀️ Morgens zum Frühstück',
-    text: 'Fettlöslich und zentral für die Zellenergie. Immer zu einer fetthaltigen Mahlzeit morgens oder mittags nehmen – abends kann es zu wach machen.'
+    text: 'Beide passen ideal an den Morgen zum Frühstück; abends eingenommen können sie bei manchen Menschen zu wach machen.'
   },
   {
-    title: 'Magnesium',
-    slot: '🌙 Abends (oder aufgeteilt)',
-    text: 'Perfekt am Abend für Muskeln, Nerven und ruhigen Schlaf. Gleichzeitig unverzichtbarer Partner für die Aktivierung von Vitamin D3 im Körper.'
-  },
-  {
-    title: 'Zink, Eisen & Calcium (Abstand beachten!)',
-    slot: '↔️ Zeitlich trennen',
-    text: 'Mineralstoffe wie Zink, Eisen, Kupfer und hochdosiertes Calcium konkurrieren im Darm um dieselben Aufnahmewege. Beispiel: Eisen oder Calcium morgens, Zink oder Magnesium abends einnehmen.'
-  },
-  {
-    title: 'Schwarzer Knoblauch & Omega-3',
-    slot: '☀️ oder 🌙 zur Mahlzeit',
-    text: 'Omega-3 ist fettlöslich und passt ideal zum Frühstück oder Abendessen. Schwarzer Knoblauch ist magenfreundlich und lässt sich flexibel morgens oder abends zur Mahlzeit einnehmen.'
+    title: 'Magnesium & Zink / Eisen',
+    slot: '🌙 Abends bzw. zeitversetzt',
+    text: 'Magnesium passt hervorragend an den Abend. Mineralstoffe wie Zink, Eisen und Calcium sollten bei Bedarf zeitlich versetzt eingenommen werden.'
   }
 ];
 
 const YT_PRESETS = [
   { title: 'Robert Franz: Vitamin D3, K2 & Magnesium richtig einnehmen', q: 'Robert Franz Vitamin D3 K2 Magnesium Einnahme' },
   { title: 'Robert Franz: OPC Anwendung & Kombination mit Vitamin C', q: 'Robert Franz OPC Vitamin C Anwendung' },
-  { title: 'Robert Franz: MSM Organischer Schwefel Tipps', q: 'Robert Franz MSM Schwefel Einnahme' },
-  { title: 'Robert Franz: Q10 & Zellenergie', q: 'Robert Franz Q10 Ubiquinol' },
-  { title: 'Robert Franz: Schwarzer Knoblauch & Gefäße', q: 'Robert Franz Knoblauch Anwendung' },
+  { title: 'Robert Franz: MSM & Q10 Einnahme', q: 'Robert Franz MSM Q10 Einnahme' },
   { title: 'Robert Franz: Grundversorgung & Reihenfolge', q: 'Robert Franz Grundversorgung Reihenfolge' }
 ];
 
+let activePerson = localStorage.getItem(LS_PERSON) || 'christian';
+let prodFilter = 'active';
 let products = loadJSON(LS_PRODUCTS, DEFAULT_PRODUCTS);
 let logs = loadJSON(LS_LOGS, {});
 let bookmarks = loadJSON(LS_BOOKMARKS, []);
@@ -658,6 +718,72 @@ let currentDateOffset = 0;
 let currentPhotoData = '';
 let scannerStream = null;
 let scannerTimer = null;
+
+function personDisplayName(p) {
+  return p === 'elke' ? 'Elke' : 'Christian';
+}
+
+function isProductForPerson(prod, person) {
+  return prod.person === 'both' || prod.person === person;
+}
+
+function setPerson(person) {
+  activePerson = person;
+  localStorage.setItem(LS_PERSON, person);
+  document.getElementById('btnPerson-christian').classList.toggle('active', person === 'christian');
+  document.getElementById('btnPerson-elke').classList.toggle('active', person === 'elke');
+  document.getElementById('activePersonMorningLabel').textContent = personDisplayName(person);
+  document.getElementById('activePersonEveningLabel').textContent = personDisplayName(person);
+  document.getElementById('activePersonTotalsLabel').textContent = personDisplayName(person);
+  document.getElementById('checkPersonName').textContent = personDisplayName(person);
+  document.getElementById('checkPersonName2').textContent = personDisplayName(person);
+  document.getElementById('ytPersonName').textContent = personDisplayName(person);
+
+  renderToday();
+  renderProducts();
+  renderCheck();
+  renderVideos();
+  if (document.getElementById('couplePlanCard').style.display !== 'none') {
+    renderCouplePlan();
+  }
+}
+
+function toggleCouplePlanCard(show) {
+  const card = document.getElementById('couplePlanCard');
+  card.style.display = show ? 'block' : 'none';
+  if (show) renderCouplePlan();
+}
+
+function openCouplePlanModal() {
+  const card = document.getElementById('couplePlanCard');
+  const next = card.style.display === 'none';
+  toggleCouplePlanCard(next);
+}
+
+function renderCouplePlan() {
+  const buildPersonTable = (person) => {
+    const label = personDisplayName(person);
+    const list = products.filter(p => isProductForPerson(p, person));
+    const morning = list.filter(p => p.slot === 'morning' || p.slot === 'both');
+    const evening = list.filter(p => p.slot === 'evening' || p.slot === 'both');
+    const fmtList = (arr) => arr.length
+      ? arr.map(p => {
+          const ings = (p.ingredients || []).map(i => `${esc(i.name)} (${i.amount} ${esc(i.unit)})`).join(', ');
+          return `<div style="margin-bottom:5px;"><strong>${esc(p.name)}</strong><br><span class="small-muted">${esc(p.dose || '')}${ings ? ' · ' + ings : ''}</span></div>`;
+        }).join('')
+      : '<span class="small-muted">–</span>';
+    return `
+      <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px;">
+        <div style="font-weight:800;font-size:14px;color:var(--primary);margin-bottom:6px;">${person === 'elke' ? '👩' : '👨'} Plan für ${label}</div>
+        <table class="plan-table">
+          <thead><tr><th style="width:50%;">☀️ Morgens zum Frühstück</th><th style="width:50%;">🌙 Abends</th></tr></thead>
+          <tbody><tr><td>${fmtList(morning)}</td><td>${fmtList(evening)}</td></tr></tbody>
+        </table>
+      </div>
+    `;
+  };
+  document.getElementById('couplePlanContent').innerHTML = buildPersonTable('christian') + buildPersonTable('elke');
+}
 
 function loadJSON(key, fallback) {
   try {
@@ -672,6 +798,10 @@ function saveAll() {
   localStorage.setItem(LS_LOGS, JSON.stringify(logs));
   localStorage.setItem(LS_BOOKMARKS, JSON.stringify(bookmarks));
 }
+function saveApiKey() {
+  localStorage.setItem(LS_GEMINI_KEY, document.getElementById('geminiApiKey').value.trim());
+  showToast('API-Key lokal gespeichert');
+}
 
 function showToast(msg) {
   const el = document.getElementById('toast');
@@ -681,9 +811,6 @@ function showToast(msg) {
   el._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
 }
 
-// ============================================================
-// 2. NAVIGATION & DATE HELPERS
-// ============================================================
 function switchView(name) {
   stopScanner();
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -703,7 +830,6 @@ function getDateKey(offset = 0) {
   d.setDate(d.getDate() + offset);
   return d.toISOString().slice(0, 10);
 }
-
 function formatDateLabel(offset) {
   if (offset === 0) return 'Heute (' + new Date().toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ')';
   if (offset === -1) return 'Gestern';
@@ -712,37 +838,27 @@ function formatDateLabel(offset) {
   d.setDate(d.getDate() + offset);
   return d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
 }
+function changeDay(delta) { currentDateOffset += delta; renderToday(); }
 
-function changeDay(delta) {
-  currentDateOffset += delta;
-  renderToday();
-}
-
-// ============================================================
-// 3. RENDER TODAY VIEW
-// ============================================================
 function renderToday() {
   const key = getDateKey(currentDateOffset);
   document.getElementById('dateLabel').textContent = formatDateLabel(currentDateOffset);
-  const dayLog = logs[key] || {};
+  const personLog = (logs[key] && logs[key][activePerson]) || {};
 
-  const morningProds = products.filter(p => p.slot === 'morning' || p.slot === 'both');
-  const eveningProds = products.filter(p => p.slot === 'evening' || p.slot === 'both');
-
-  let totalTasks = morningProds.length + eveningProds.length;
-  let doneTasks = 0;
-  let mDone = 0, eDone = 0;
+  const personProds = products.filter(p => isProductForPerson(p, activePerson));
+  const morningProds = personProds.filter(p => p.slot === 'morning' || p.slot === 'both');
+  const eveningProds = personProds.filter(p => p.slot === 'evening' || p.slot === 'both');
 
   const renderSlot = (list, slotKey, containerId) => {
     const el = document.getElementById(containerId);
     if (!list.length) {
-      el.innerHTML = '<div class="small-muted" style="padding:8px 4px;">Keine Produkte für diese Tageszeit hinterlegt.</div>';
+      el.innerHTML = `<div class="small-muted" style="padding:8px 4px;">Keine Produkte für ${esc(personDisplayName(activePerson))} (${slotKey === 'morning' ? 'Morgens' : 'Abends'}) hinterlegt.</div>`;
       return 0;
     }
     let countDone = 0;
     el.innerHTML = list.map(p => {
       const logKey = p.id + '_' + slotKey;
-      const isDone = !!dayLog[logKey];
+      const isDone = !!personLog[logKey];
       if (isDone) countDone++;
       const chips = (p.ingredients || []).map(i =>
         `<span class="chip chip-teal">${esc(i.name)}: ${i.amount} ${esc(i.unit)}</span>`
@@ -761,31 +877,32 @@ function renderToday() {
     return countDone;
   };
 
-  mDone = renderSlot(morningProds, 'morning', 'morningList');
-  eDone = renderSlot(eveningProds, 'evening', 'eveningList');
-  doneTasks = mDone + eDone;
+  const mDone = renderSlot(morningProds, 'morning', 'morningList');
+  const eDone = renderSlot(eveningProds, 'evening', 'eveningList');
+  const totalTasks = morningProds.length + eveningProds.length;
+  const doneTasks = mDone + eDone;
 
   document.getElementById('morningCount').textContent = `${mDone}/${morningProds.length}`;
   document.getElementById('eveningCount').textContent = `${eDone}/${eveningProds.length}`;
-  document.getElementById('progressText').textContent = `${doneTasks} von ${totalTasks} eingenommen`;
-  const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
-  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${personDisplayName(activePerson)}: ${doneTasks} von ${totalTasks} eingenommen`;
+  document.getElementById('progressBar').style.width = (totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0) + '%';
 
-  renderTotals();
+  renderTotals(personProds);
 }
 
 function toggleIntake(prodId, slotKey) {
   const key = getDateKey(currentDateOffset);
   if (!logs[key]) logs[key] = {};
+  if (!logs[key][activePerson]) logs[key][activePerson] = {};
   const k = prodId + '_' + slotKey;
-  logs[key][k] = !logs[key][k];
+  logs[key][activePerson][k] = !logs[key][activePerson][k];
   saveAll();
   renderToday();
 }
 
-function renderTotals() {
+function renderTotals(personProds) {
   const map = {};
-  products.forEach(p => {
+  personProds.forEach(p => {
     const mult = p.slot === 'both' ? 2 : 1;
     (p.ingredients || []).forEach(ing => {
       const cleanName = ing.name.trim();
@@ -810,13 +927,24 @@ function renderTotals() {
   `).join('');
 }
 
-// ============================================================
-// 4. PRODUCTS LIST & BACKUP
-// ============================================================
+function setProdFilter(f) {
+  prodFilter = f;
+  document.getElementById('filter-active').className = f === 'active' ? 'chip chip-teal' : 'chip';
+  document.getElementById('filter-all').className = f === 'all' ? 'chip chip-teal' : 'chip';
+  renderProducts();
+}
+
+function personBadge(p) {
+  if (p === 'christian') return '<span class="chip chip-teal">👨 Christian</span>';
+  if (p === 'elke') return '<span class="chip chip-purple">👩 Elke</span>';
+  return '<span class="chip chip-green">💑 Christian &amp; Elke</span>';
+}
+
 function renderProducts() {
   const q = (document.getElementById('prodSearch').value || '').toLowerCase();
-  document.getElementById('prodCount').textContent = products.length;
-  const filtered = products.filter(p =>
+  const base = prodFilter === 'active' ? products.filter(p => isProductForPerson(p, activePerson)) : products;
+  document.getElementById('prodCount').textContent = base.length;
+  const filtered = base.filter(p =>
     p.name.toLowerCase().includes(q) ||
     (p.brand || '').toLowerCase().includes(q) ||
     (p.ingredients || []).some(i => i.name.toLowerCase().includes(q))
@@ -843,7 +971,8 @@ function renderProducts() {
           <div style="flex:1;min-width:0;">
             <div style="font-weight:800;font-size:15px;">${esc(p.name)}</div>
             <div class="small-muted">${esc(p.brand || 'Ohne Hersteller')} · ${esc(p.dose || '')}</div>
-            <div style="margin-top:4px;">
+            <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">
+              ${personBadge(p.person || 'both')}
               <span class="chip chip-amber">${slotLabel[p.slot] || p.slot}</span>
               ${p.code ? `<span class="chip">Code: ${esc(p.code)}</span>` : ''}
             </div>
@@ -862,6 +991,7 @@ function renderProducts() {
 
 function openAddForm() {
   resetForm();
+  document.getElementById('fPerson').value = activePerson;
   switchView('scan');
 }
 
@@ -872,6 +1002,7 @@ function editProduct(id) {
   document.getElementById('formTitle').textContent = '✏️ Produkt bearbeiten';
   document.getElementById('editId').value = p.id;
   document.getElementById('fName').value = p.name || '';
+  document.getElementById('fPerson').value = p.person || 'both';
   document.getElementById('fBrand').value = p.brand || '';
   document.getElementById('fSlot').value = p.slot || 'morning';
   document.getElementById('fDose').value = p.dose || '';
@@ -898,11 +1029,11 @@ function deleteProduct(id) {
 }
 
 function exportBackup() {
-  const data = { version: 1, exportedAt: new Date().toISOString(), products, logs, bookmarks };
+  const data = { version: 2, exportedAt: new Date().toISOString(), products, logs, bookmarks };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'VitalPlan_Backup_' + getDateKey(0) + '.json';
+  a.download = 'VitalPlan_Christian_Elke_' + getDateKey(0) + '.json';
   a.click();
   showToast('Backup heruntergeladen');
 }
@@ -914,11 +1045,12 @@ function importBackup(ev) {
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
-      if (Array.isArray(data.products)) products = data.products;
+      if (Array.isArray(data.products)) products = data.products.map(p => ({ person: 'both', ...p }));
       if (data.logs && typeof data.logs === 'object') logs = data.logs;
       if (Array.isArray(data.bookmarks)) bookmarks = data.bookmarks;
       saveAll();
       renderProducts();
+      renderToday();
       showToast('Backup erfolgreich geladen!');
     } catch (e) {
       alert('Ungültige Backup-Datei.');
@@ -928,12 +1060,8 @@ function importBackup(ev) {
   ev.target.value = '';
 }
 
-// ============================================================
-// 5. SCANNER (OFFLINE BARCODE/QR + PHOTO) & FORM
-// ============================================================
 function initTemplates() {
-  const wrap = document.getElementById('templateChips');
-  wrap.innerHTML = QUICK_TEMPLATES.map((t, idx) =>
+  document.getElementById('templateChips').innerHTML = QUICK_TEMPLATES.map((t, idx) =>
     `<button type="button" class="chip chip-teal" style="cursor:pointer;" onclick="applyTemplate(${idx})">+ ${esc(t.label)}</button>`
   ).join('');
 }
@@ -943,9 +1071,10 @@ function applyTemplate(idx) {
   document.getElementById('fName').value = t.name;
   document.getElementById('fSlot').value = t.slot;
   document.getElementById('fDose').value = t.dose;
+  document.getElementById('fPerson').value = activePerson;
   document.getElementById('ingContainer').innerHTML = '';
   t.ings.forEach(i => addIngredientRow(i.name, i.amount, i.unit));
-  showToast('Vorlage "' + t.label + '" geladen');
+  showToast('Vorlage "' + t.label + '" für ' + personDisplayName(activePerson) + ' geladen');
 }
 
 function addIngredientRow(name = '', amount = '', unit = 'mg') {
@@ -964,14 +1093,16 @@ function addIngredientRow(name = '', amount = '', unit = 'mg') {
 
 function resetForm() {
   stopScanner();
-  document.getElementById('formTitle').textContent = '➕ Produkt erfassen';
+  document.getElementById('formTitle').textContent = '➕ Produkt erfassen & automatisch auslesen';
   document.getElementById('editId').value = '';
   document.getElementById('fName').value = '';
+  document.getElementById('fPerson').value = activePerson;
   document.getElementById('fBrand').value = '';
   document.getElementById('fSlot').value = 'morning';
   document.getElementById('fDose').value = '';
   document.getElementById('fCode').value = '';
   document.getElementById('fNotes').value = '';
+  document.getElementById('rawLabelText').value = '';
   document.getElementById('scannerStatus').textContent = '';
   currentPhotoData = '';
   const img = document.getElementById('photoPreview');
@@ -996,6 +1127,7 @@ function saveProduct() {
   const editId = document.getElementById('editId').value;
   const obj = {
     id: editId || ('p_' + Date.now()),
+    person: document.getElementById('fPerson').value || 'both',
     name,
     brand: document.getElementById('fBrand').value.trim(),
     slot: document.getElementById('fSlot').value,
@@ -1014,8 +1146,84 @@ function saveProduct() {
   }
   saveAll();
   resetForm();
-  showToast('Produkt lokal gespeichert!');
+  showToast('Produkt gespeichert & zugeordnet!');
   switchView('products');
+}
+
+// Automatic extraction from pasted/recognized label text into Name + Ingredient rows
+function parseLabelTextIntoForm() {
+  const raw = (document.getElementById('rawLabelText').value || '').trim();
+  if (!raw) { showToast('Bitte zuerst Etikettentext einfügen'); return; }
+
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!document.getElementById('fName').value.trim() && lines.length > 0) {
+    // First non-ingredient-looking line as product name
+    const candidate = lines.find(l => !/\d+\s*(mg|µg|ug|ie|iu|g|ml)\b/i.test(l)) || lines[0];
+    document.getElementById('fName').value = candidate.slice(0, 80);
+  }
+
+  // Match patterns like "Vitamin D3 5000 IE" or "OPC: 140 mg" or "Magnesium 300µg"
+  const regex = /([A-Za-zÄÖÜäöüß0-9\-\+\s\(\)\/]{2,36}?)[:\s]+(\d+(?:[.,]\d+)?)\s*(mg|µg|ug|ie|iu|g|ml|tropfen|%)\b/gi;
+  const found = [];
+  let m;
+  while ((m = regex.exec(raw)) !== null) {
+    let ingName = m[1].replace(/^[,;\-\•\·\*\d\.\)\s]+/, '').trim();
+    if (!ingName || /^(portion|pro|tagesdosis|nrv|inhalt|zutaten|menge|davon)\b/i.test(ingName)) continue;
+    const amt = parseFloat(m[2].replace(',', '.'));
+    let unit = m[3];
+    if (/^ug$/i.test(unit)) unit = 'µg';
+    if (/^iu$/i.test(unit)) unit = 'IE';
+    if (/^tropfen$/i.test(unit)) unit = 'Tropfen';
+    if (!isNaN(amt)) found.push({ name: ingName, amount: amt, unit });
+  }
+
+  if (found.length) {
+    document.getElementById('ingContainer').innerHTML = '';
+    found.forEach(item => addIngredientRow(item.name, item.amount, item.unit));
+    showToast(`${found.length} Inhaltsstoffe automatisch übernommen`);
+  } else {
+    showToast('Name übernommen – bitte Konzentrationen prüfen/ergänzen');
+  }
+}
+
+async function analyzePhotoWithGemini() {
+  const apiKey = (document.getElementById('geminiApiKey').value || localStorage.getItem(LS_GEMINI_KEY) || '').trim();
+  if (!currentPhotoData) { showToast('Bitte zuerst ein Etikett-Foto aufnehmen oder wählen'); return; }
+  if (!apiKey) {
+    showToast('Kein Gemini API-Key hinterlegt – nutze den Text-Parser oder trage Werte ein');
+    return;
+  }
+  const base64 = currentPhotoData.split(',')[1];
+  showToast('Foto wird automatisch ausgewertet...');
+  try {
+    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { inline_data: { mime_type: 'image/jpeg', data: base64 } },
+            { text: 'Lies dieses Supplement-Etikett aus und antworte NUR mit reinem JSON: {"name":"","brand":"","dose":"","ingredients":[{"name":"","amount":0,"unit":"mg"}]}. Einheiten nur aus ["mg","µg","IE","g","ml","Tropfen","%"].' }
+          ]
+        }]
+      })
+    });
+    const data = await resp.json();
+    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const match = txt.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('Kein JSON erkannt');
+    const parsed = JSON.parse(match[0]);
+    if (parsed.name) document.getElementById('fName').value = parsed.name;
+    if (parsed.brand) document.getElementById('fBrand').value = parsed.brand;
+    if (parsed.dose) document.getElementById('fDose').value = parsed.dose;
+    if (Array.isArray(parsed.ingredients) && parsed.ingredients.length) {
+      document.getElementById('ingContainer').innerHTML = '';
+      parsed.ingredients.forEach(i => addIngredientRow(i.name, i.amount, i.unit || 'mg'));
+    }
+    showToast('Name & Inhaltsstoffe automatisch aus Foto erfasst!');
+  } catch (e) {
+    showToast('Foto-KI nicht erreichbar/fehlerhaft – Werte ggf. direkt eintragen');
+  }
 }
 
 function handleLabelPhoto(ev) {
@@ -1025,8 +1233,7 @@ function handleLabelPhoto(ev) {
   reader.onload = (e) => {
     const img = new Image();
     img.onload = () => {
-      // Compress photo locally via Canvas so localStorage stays fast & small
-      const maxDim = 640;
+      const maxDim = 800;
       let w = img.width, h = img.height;
       if (w > maxDim || h > maxDim) {
         if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -1035,11 +1242,24 @@ function handleLabelPhoto(ev) {
       const canvas = document.createElement('canvas');
       canvas.width = w; canvas.height = h;
       canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      currentPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+      currentPhotoData = canvas.toDataURL('image/jpeg', 0.75);
       const prev = document.getElementById('photoPreview');
       prev.src = currentPhotoData;
       prev.style.display = 'block';
-      showToast('Etikett-Foto lokal gespeichert – Werte darunter eintragen');
+
+      if (!document.getElementById('fName').value.trim()) {
+        const baseName = (file.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        if (baseName && !/^img_|^pxl_|^photo/i.test(baseName)) {
+          document.getElementById('fName').value = baseName;
+        }
+      }
+
+      const savedKey = localStorage.getItem(LS_GEMINI_KEY);
+      if (savedKey && navigator.onLine) {
+        analyzePhotoWithGemini();
+      } else {
+        showToast('Foto erfasst – Name & Inhaltsstoffe unten zuordnen');
+      }
     };
     img.src = e.target.result;
   };
@@ -1054,7 +1274,7 @@ async function toggleScanner() {
   const video = document.getElementById('scannerVideo');
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    status.textContent = 'Kamera-Zugriff erfordert HTTPS (z.B. Cloudflare/GitHub Pages) oder localhost. Code kann unten manuell eingegeben werden.';
+    status.textContent = 'Kamera-Zugriff erfordert HTTPS. Code kann manuell eingetragen werden.';
     return;
   }
 
@@ -1067,22 +1287,20 @@ async function toggleScanner() {
     box.classList.add('active');
 
     if ('BarcodeDetector' in window) {
-      status.textContent = '📡 Offline-Scanner aktiv – Barcode oder QR-Code in den Rahmen halten...';
+      status.textContent = '📡 Scanner aktiv – Barcode oder QR-Code in den Rahmen halten...';
       const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'qr_code', 'code_128', 'upc_a'] });
       scannerTimer = setInterval(async () => {
         if (!scannerStream) return;
         try {
           const codes = await detector.detect(video);
-          if (codes.length > 0) {
-            onCodeDetected(codes[0].rawValue);
-          }
+          if (codes.length > 0) onCodeDetected(codes[0].rawValue);
         } catch (e) {}
-      }, 350);
+      }, 300);
     } else {
-      status.textContent = 'Kamera aktiv. Hinweis: Direkte Offline-Barcode-Erkennung wird von Chrome (Android) nativ unterstützt. Alternativ Etikett abfotografieren oder EAN eingeben.';
+      status.textContent = 'Kamera aktiv. Nutze alternativ "Etikett-Foto" oder trage den Code unten ein.';
     }
   } catch (err) {
-    status.textContent = 'Kamera konnte nicht gestartet werden (' + err.message + '). Nutze stattdessen "Etikett-Foto".';
+    status.textContent = 'Kamera konnte nicht gestartet werden (' + err.message + ').';
   }
 }
 
@@ -1096,20 +1314,58 @@ function stopScanner() {
   if (box) box.classList.remove('active');
 }
 
+function applyStructuredProductData(info, code) {
+  if (info.name) document.getElementById('fName').value = info.name;
+  if (info.brand) document.getElementById('fBrand').value = info.brand;
+  if (info.dose) document.getElementById('fDose').value = info.dose;
+  if (info.slot) document.getElementById('fSlot').value = info.slot;
+  document.getElementById('fPerson').value = activePerson;
+  if (Array.isArray(info.ingredients) && info.ingredients.length) {
+    document.getElementById('ingContainer').innerHTML = '';
+    info.ingredients.forEach(i => addIngredientRow(i.name, i.amount, i.unit || 'mg'));
+  }
+  showToast(`Automatisch erfasst: ${info.name || code}`);
+}
+
 function onCodeDetected(code) {
   stopScanner();
   document.getElementById('fCode').value = code;
-  // Check if product already exists locally
+  document.getElementById('scannerStatus').textContent = '✅ Code erkannt: ' + code;
+
+  // 1. Existing local product with same code
   const existing = products.find(p => p.code === code);
   if (existing) {
     showToast('Bekanntes Produkt erkannt: ' + existing.name);
     editProduct(existing.id);
     return;
   }
-  showToast('Code erkannt: ' + code);
-  document.getElementById('scannerStatus').textContent = '✅ Code erfasst: ' + code;
 
-  // Optional online lookup (fails silently when offline!)
+  // 2. Built-in offline barcode dictionary
+  if (KNOWN_BARCODES[code]) {
+    applyStructuredProductData(KNOWN_BARCODES[code], code);
+    return;
+  }
+
+  // 3. Structured QR text (e.g. JSON or "Produktname | D3 5000 IE, K2 200 µg")
+  try {
+    const obj = JSON.parse(code);
+    if (obj && (obj.name || obj.ingredients)) {
+      applyStructuredProductData(obj, code);
+      return;
+    }
+  } catch (e) {}
+
+  if (code.includes('|')) {
+    const parts = code.split('|');
+    if (!document.getElementById('fName').value) document.getElementById('fName').value = parts[0].trim();
+    if (parts[1]) {
+      document.getElementById('rawLabelText').value = parts.slice(1).join('\n');
+      parseLabelTextIntoForm();
+    }
+    return;
+  }
+
+  // 4. Optional online lookup via Open Food Facts
   if (navigator.onLine && /^\d{8,14}$/.test(code)) {
     fetch('https://world.openfoodfacts.org/api/v0/product/' + code + '.json')
       .then(r => r.json())
@@ -1117,15 +1373,16 @@ function onCodeDetected(code) {
         if (d && d.status === 1 && d.product) {
           if (!document.getElementById('fName').value) document.getElementById('fName').value = d.product.product_name || '';
           if (!document.getElementById('fBrand').value) document.getElementById('fBrand').value = d.product.brands || '';
-          showToast('Produktdaten online ergänzt');
+          if (d.product.ingredients_text) {
+            document.getElementById('rawLabelText').value = d.product.ingredients_text;
+            parseLabelTextIntoForm();
+          }
+          showToast('Produktdaten aus Code automatisch übernommen');
         }
       }).catch(() => {});
   }
 }
 
-// ============================================================
-// 6. OFFLINE COMPATIBILITY ENGINE (ROBERT FRANZ PRINCIPLES)
-// ============================================================
 function hasIng(prodList, regex) {
   return prodList.filter(p =>
     regex.test(p.name) || (p.ingredients || []).some(i => regex.test(i.name))
@@ -1138,66 +1395,45 @@ function moveProductSlot(prodId, newSlot) {
   p.slot = newSlot;
   saveAll();
   renderCheck();
+  renderToday();
   showToast(`"${p.name}" auf ${newSlot === 'morning' ? 'Morgens' : 'Abends'} verschoben`);
 }
 
 function renderCheck() {
-  const morning = products.filter(p => p.slot === 'morning' || p.slot === 'both');
-  const evening = products.filter(p => p.slot === 'evening' || p.slot === 'both');
-  const all = products;
+  const personProds = products.filter(p => isProductForPerson(p, activePerson));
+  const morning = personProds.filter(p => p.slot === 'morning' || p.slot === 'both');
+  const evening = personProds.filter(p => p.slot === 'evening' || p.slot === 'both');
   const alerts = [];
 
-  // --- A. TIMING CHECKS (Evening items that belong in the morning) ---
   const eveningStimulants = hasIng(evening, /vitamin\s*d3?|d3|q10|ubiquinol|vitamin\s*b|b12|b-komplex|msm/i);
   eveningStimulants.forEach(p => {
     alerts.push({
       type: 'warn',
       title: `☀️ Besser morgens einnehmen: ${p.name}`,
-      text: 'Vitamin D3, Q10, B-Vitamine und MSM wirken häufig aktivierend und können abends das Einschlafen erschweren. Nach Robert Franz gehören diese idealerweise an den Morgen.',
+      text: 'Aktiviert tendenziell – nach Robert Franz besser morgens zum Frühstück einnehmen.',
       action: `<button class="btn btn-amber btn-sm" style="margin-top:6px;" onclick="moveProductSlot('${p.id}','morning')">Auf Morgens verschieben</button>`
     });
   });
 
-  // --- B. CONFLICT CHECKS WITHIN SAME SLOT ---
   const checkSlotConflicts = (list, slotLabel, otherSlot) => {
     const zink = hasIng(list, /zink/i);
     const eisen = hasIng(list, /eisen|ferro/i);
-    const kupfer = hasIng(list, /kupfer/i);
     const calcium = hasIng(list, /calcium|kalzium/i);
     const mag = hasIng(list, /magnesium/i);
-    const vitC = hasIng(list, /vitamin\s*c|ascorbin|acerola/i);
-    const selen = hasIng(list, /selen/i);
-
     if (zink.length && eisen.length) {
       alerts.push({
         type: 'err',
         title: `⚠️ Konflikt (${slotLabel}): Zink & Eisen gleichzeitig`,
-        text: 'Zink und Eisen hemmen sich bei gleichzeitiger Einnahme gegenseitig im Darm. Besser eines morgens und eines abends nehmen.',
+        text: 'Hemmen sich gegenseitig bei der Aufnahme – zeitlich trennen (morgens / abends).',
         action: `<button class="btn btn-danger btn-sm" style="margin-top:6px;" onclick="moveProductSlot('${zink[0].id}','${otherSlot}')">${esc(zink[0].name)} verschieben</button>`
-      });
-    }
-    if (zink.length && kupfer.length) {
-      alerts.push({
-        type: 'warn',
-        title: `⚠️ Abstand empfohlen (${slotLabel}): Zink & Kupfer`,
-        text: 'Hochdosiertes Zink kann die Kupferaufnahme blockieren. Zeitlicher Abstand (morgens / abends) ist günstiger.',
-        action: `<button class="btn btn-amber btn-sm" style="margin-top:6px;" onclick="moveProductSlot('${kupfer[0].id}','${otherSlot}')">${esc(kupfer[0].name)} verschieben</button>`
       });
     }
     if (calcium.length && (eisen.length || mag.length)) {
       alerts.push({
         type: 'warn',
         title: `⚠️ Konkurrenz (${slotLabel}): Calcium mit Eisen/Magnesium`,
-        text: 'Hohe Calcium-Mengen können die Aufnahme von Eisen und Magnesium reduzieren. Besser zeitlich trennen.',
+        text: 'Hohe Calcium-Mengen können die Aufnahme reduzieren – zeitlich trennen.',
         action: `<button class="btn btn-amber btn-sm" style="margin-top:6px;" onclick="moveProductSlot('${calcium[0].id}','${otherSlot}')">${esc(calcium[0].name)} verschieben</button>`
-      });
-    }
-    if (vitC.length && selen.length) {
-      alerts.push({
-        type: 'warn',
-        title: `⚠️ Hinweis (${slotLabel}): Vitamin C & Selen`,
-        text: 'Bei Natriumselenit (anorganisches Selen) kann zeitgleiches Vitamin C die Aufnahme verringern. 1–2 Stunden Abstand halten (gilt nicht für Selenmethionin).',
-        action: ''
       });
     }
   };
@@ -1205,106 +1441,30 @@ function renderCheck() {
   checkSlotConflicts(morning, 'Morgens', 'evening');
   checkSlotConflicts(evening, 'Abends', 'morning');
 
-  // --- C. ROBERT FRANZ SYNERGIES & SPECIAL RULES ---
-  const d3All = hasIng(all, /vitamin\s*d3?|d3/i);
-  const k2All = hasIng(all, /vitamin\s*k2|k2|mk-?7/i);
-  const magAll = hasIng(all, /magnesium/i);
-
-  if (d3All.length) {
-    if (k2All.length && magAll.length) {
-      alerts.push({
-        type: 'ok',
-        title: '✅ Robert-Franz-Basis komplett: D3 + K2 + Magnesium',
-        text: 'Hervorragend! Vitamin D3 wird durch K2 (MK-7) und Magnesium optimal ergänzt. Denke morgens an etwas Fett zum Frühstück für die D3/K2-Aufnahme.'
-      });
-    } else {
-      const missing = [];
-      if (!k2All.length) missing.push('Vitamin K2 (MK-7)');
-      if (!magAll.length) missing.push('Magnesium');
-      alerts.push({
-        type: 'warn',
-        title: '💡 Robert-Franz-Hinweis zu Vitamin D3',
-        text: `Du nimmst Vitamin D3 ein, aber es fehlt noch: ${missing.join(' und ')}. Beide gelten als wichtige Partner für eine sinnvolle D3-Verwertung.`
-      });
-    }
+  const d3All = hasIng(personProds, /vitamin\s*d3?|d3/i);
+  const k2All = hasIng(personProds, /vitamin\s*k2|k2|mk-?7/i);
+  const magAll = hasIng(personProds, /magnesium/i);
+  if (d3All.length && k2All.length && magAll.length) {
+    alerts.push({
+      type: 'ok',
+      title: `✅ Robert-Franz-Basis komplett (${personDisplayName(activePerson)}): D3 + K2 + Magnesium`,
+      text: 'Vitamin D3 wird durch K2 und Magnesium sinnvoll ergänzt; morgens an etwas Fett zum Frühstück denken.'
+    });
   }
 
   const opcMorning = hasIng(morning, /opc|traubenkern/i);
-  const vitCMorning = hasIng(morning, /vitamin\s*c|ascorbin|acerola/i);
   if (opcMorning.length) {
     alerts.push({
       type: 'info',
-      title: '🍇 OPC-Regel zum Frühstück (Robert Franz)',
-      text: 'Falls dein Frühstück Milchprodukte (Milch, Käse, Quark, Joghurt) enthält: Halte zu OPC ca. 30 Minuten Abstand, da Milcheiweiß OPC binden kann.'
-    });
-    if (vitCMorning.length) {
-      alerts.push({
-        type: 'ok',
-        title: '✅ Top-Synergie (Morgens): OPC + Vitamin C',
-        text: 'OPC und Vitamin C verstärken sich gegenseitig – eine der bekanntesten Kombinationen nach Robert Franz.'
-      });
-    }
-  }
-
-  const msmMorning = hasIng(morning, /msm|schwefel/i);
-  if (msmMorning.length && vitCMorning.length) {
-    alerts.push({
-      type: 'ok',
-      title: '✅ Top-Synergie (Morgens): MSM + Vitamin C',
-      text: 'Vitamin C verbessert die Verwertung von organischem Schwefel (MSM) ideal.'
+      title: '🍇 OPC-Hinweis (Robert Franz)',
+      text: 'Ca. 30 Minuten Abstand zu Milchprodukten halten und idealerweise mit Vitamin C kombinieren.'
     });
   }
-
-  const fatSolubleMorning = hasIng(morning, /vitamin\s*d|k2|q10|ubiquinol|omega|vitamin\s*e|vitamin\s*a/i);
-  if (fatSolubleMorning.length) {
-    alerts.push({
-      type: 'info',
-      title: '🥑 Fettlösliche Vitalstoffe morgens',
-      text: `${fatSolubleMorning.map(p => p.name).join(', ')} sind fettlöslich. Zusammen mit einem Frühstück mit gesunden Fetten (z.B. Butter, Ei, Nüsse, Öl) deutlich besser aufnehmbar.`
-    });
-  }
-
-  const magEvening = hasIng(evening, /magnesium/i);
-  if (magEvening.length) {
-    alerts.push({
-      type: 'ok',
-      title: '✅ Optimale Abend-Einnahme: Magnesium',
-      text: 'Magnesium am Abend unterstützt Muskeln, Nerven und eine ruhige Regeneration über Nacht.'
-    });
-  }
-
-  // --- D. DUPLICATE INGREDIENT CHECK ---
-  const ingSources = {};
-  all.forEach(p => {
-    (p.ingredients || []).forEach(i => {
-      const k = i.name.trim().toLowerCase();
-      if (!ingSources[k]) ingSources[k] = { name: i.name.trim(), prods: [] };
-      if (!ingSources[k].prods.includes(p.name)) ingSources[k].prods.push(p.name);
-    });
-  });
-  Object.values(ingSources).forEach(entry => {
-    if (entry.prods.length > 1) {
-      alerts.push({
-        type: 'info',
-        title: `🔎 Mehrfach enthalten: ${entry.name}`,
-        text: `Kommt in mehreren Produkten vor (${entry.prods.join(', ')}). Prüfe die Gesamtsumme unter "Heute → Tages-Gesamtmengen".`
-      });
-    }
-  });
 
   const box = document.getElementById('checkResults');
-  if (!alerts.length) {
-    box.innerHTML = '<div class="alert-box alert-ok"><div class="alert-title">✅ Alles stimmig</div>Keine Konflikte erkannt.</div>';
-    return;
-  }
-
-  box.innerHTML = alerts.map(a => `
-    <div class="alert-box alert-${a.type}">
-      <div class="alert-title">${a.title}</div>
-      <div>${a.text}</div>
-      ${a.action || ''}
-    </div>
-  `).join('');
+  box.innerHTML = alerts.length
+    ? alerts.map(a => `<div class="alert-box alert-${a.type}"><div class="alert-title">${a.title}</div><div>${a.text}</div>${a.action || ''}</div>`).join('')
+    : '<div class="alert-box alert-ok"><div class="alert-title">✅ Alles stimmig</div>Keine Konflikte erkannt.</div>';
 }
 
 function renderRFGuide() {
@@ -1319,27 +1479,19 @@ function renderRFGuide() {
   `).join('');
 }
 
-// ============================================================
-// 7. YOUTUBE SEARCH & OFFLINE BOOKMARKS
-// ============================================================
 function openYouTubeQuery(queryText) {
-  if (!navigator.onLine) {
-    showToast('Du bist offline – YouTube öffnet sich, sobald wieder Netz da ist.');
-  }
-  const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(queryText);
-  window.open(url, '_blank', 'noopener');
+  if (!navigator.onLine) showToast('Du bist offline – YouTube öffnet sich, sobald wieder Netz da ist.');
+  window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(queryText), '_blank', 'noopener');
 }
-
 function searchYouTube() {
   const q = document.getElementById('ytQuery').value.trim();
   if (!q) { showToast('Bitte Suchbegriff eingeben'); return; }
-  const fullQ = q.toLowerCase().includes('robert franz') ? q : ('Robert Franz ' + q);
-  openYouTubeQuery(fullQ);
+  openYouTubeQuery(q.toLowerCase().includes('robert franz') ? q : ('Robert Franz ' + q));
 }
-
 function renderVideos() {
   const chipBox = document.getElementById('ytProductChips');
-  const names = [...new Set(products.flatMap(p => (p.ingredients || []).map(i => i.name)))].slice(0, 12);
+  const personProds = products.filter(p => isProductForPerson(p, activePerson));
+  const names = [...new Set(personProds.flatMap(p => (p.ingredients || []).map(i => i.name)))].slice(0, 12);
   chipBox.innerHTML = names.map(n =>
     `<button class="chip chip-teal" style="cursor:pointer;" onclick="openYouTubeQuery('Robert Franz ${escAttr(n)}')">▶ ${esc(n)}</button>`
   ).join('') || '<span class="small-muted">Noch keine Produkte vorhanden.</span>';
@@ -1369,7 +1521,6 @@ function renderVideos() {
     </div>
   `).join('');
 }
-
 function addBookmark() {
   const title = document.getElementById('bmTitle').value.trim();
   const url = document.getElementById('bmUrl').value.trim();
@@ -1381,50 +1532,27 @@ function addBookmark() {
   document.getElementById('bmUrl').value = '';
   document.getElementById('bmNote').value = '';
   renderVideos();
-  showToast('Video in deiner Offline-Merkliste gespeichert');
+  showToast('Video in Merkliste gespeichert');
 }
+function removeBookmark(idx) { bookmarks.splice(idx, 1); saveAll(); renderVideos(); }
 
-function removeBookmark(idx) {
-  bookmarks.splice(idx, 1);
-  saveAll();
-  renderVideos();
-}
-
-// ============================================================
-// 8. UTILITIES, ONLINE/OFFLINE STATUS & PWA INSTALL
-// ============================================================
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function escAttr(s) {
-  return String(s ?? '').replace(/'/g, "\\'");
-}
-function formatNum(n) {
-  return Number.isInteger(n) ? n.toLocaleString('de-DE') : n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
-}
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escAttr(s) { return String(s ?? '').replace(/'/g, "\\'"); }
+function formatNum(n) { return Number.isInteger(n) ? n.toLocaleString('de-DE') : n.toLocaleString('de-DE', { maximumFractionDigits: 2 }); }
 
 function updateNetStatus() {
   const dot = document.getElementById('netDot');
   const txt = document.getElementById('netText');
-  if (navigator.onLine) {
-    dot.classList.remove('offline');
-    txt.textContent = 'Online · Offline-Cache aktiv';
-  } else {
-    dot.classList.add('offline');
-    txt.textContent = 'Offline-Modus aktiv';
-  }
+  if (navigator.onLine) { dot.classList.remove('offline'); txt.textContent = 'Online · Offline-Cache aktiv'; }
+  else { dot.classList.add('offline'); txt.textContent = 'Offline-Modus aktiv'; }
 }
 window.addEventListener('online', updateNetStatus);
 window.addEventListener('offline', updateNetStatus);
 
-// Service Worker Registration
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
 }
 
-// PWA Install Prompt
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -1439,11 +1567,11 @@ document.getElementById('btnInstall').addEventListener('click', async () => {
   document.getElementById('installBanner').style.display = 'none';
 });
 
-// Init App
+document.getElementById('geminiApiKey').value = localStorage.getItem(LS_GEMINI_KEY) || '';
 initTemplates();
 addIngredientRow();
 updateNetStatus();
-renderToday();
+setPerson(activePerson);
 </script>
 </body>
 </html>
