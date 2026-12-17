@@ -1,7 +1,7 @@
 {
   "name": "VitalPlan AI – Christian & Elke",
   "short_name": "VitalPlan AI",
-  "description": "VitalPlan AI für Christian & Elke: Druck- & PDF-Export für den Robert-Franz-Einnahmeplan, Auto Cloud-Sync, Infotafel & Amazon-Transfer.",
+  "description": "VitalPlan AI v8.9 für Christian & Elke: Robert-Franz-Optimierung per Klick übernehmen & speichern, Druck/PDF, Geräte-Profil & Multi-Handy Cloud-Sync.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

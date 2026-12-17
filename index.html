@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan AI v8.7 – Druck & PDF (Robert Franz)</title>
+  <title>VitalPlan AI v8.9 – RF-Auto-Übernahme & Multi-Handy-Sync</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -332,6 +332,23 @@
       display: flex; justify-content: space-between; font-size: 9.5px; color: #64748b;
     }
 
+    .ps-sum-strip {
+      display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 8px;
+      background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 8px; padding: 6px 10px;
+      font-size: 10.5px; color: #115e59;
+    }
+    .ps-opt-tag {
+      display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+      border-radius: 4px; padding: 0px 4px; font-size: 8.5px; font-weight: 800; margin-top: 2px;
+    }
+    .ps-rec-card {
+      background: #f5f3ff; border: 1px solid #c4b5fd; border-left: 4px solid #7c3aed;
+      border-radius: 8px; padding: 7px 10px; margin-bottom: 6px; font-size: 10.5px;
+    }
+    .ps-rec-card.is-house {
+      background: #ecfdf5; border-color: #6ee7b7; border-left-color: #059669;
+    }
+
     #printSheetRoot { display: none; }
 
     @media print {
@@ -443,6 +460,18 @@
     .rf-opt-item.opt-synergy { border-left-color: #0284c7; background: #f0f9ff; }
     .rf-opt-item.opt-partner { border-left-color: #7c3aed; background: #f5f3ff; }
     .rf-opt-item.opt-conflict { border-left-color: #dc2626; background: #fef2f2; }
+    .rf-accept-box {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+      border: 2px solid #10b981; border-radius: 14px; padding: 12px; margin: 10px 0;
+    }
+    .rf-diff-row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;
+      background: #fff; border: 1px solid #d1fae5; border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 6px; font-size: 12.5px; line-height: 1.45;
+    }
+    .rf-diff-old { color: #64748b; text-decoration: line-through; }
+    .rf-diff-new { color: #0f766e; font-weight: 800; }
+
     .rf-quote {
       background: #fff; border-left: 4px solid #d97706; border-radius: 10px;
       padding: 10px 12px; margin: 8px 0; font-size: 13px; line-height: 1.5; color: #1e293b;
@@ -603,7 +632,7 @@
     <div class="brand">
       <div class="brand-logo">💊💧</div>
       <div>
-        <h1>VitalPlan AI <span class="ver-pill">v8.7 · Druck &amp; PDF</span></h1>
+        <h1>VitalPlan AI <span class="ver-pill">v8.9 · RF-AutoSave</span></h1>
         <small>Kapseln · Tropfen · Pulver (Fülllöffel) · Christian &amp; Elke</small>
       </div>
     </div>
@@ -708,6 +737,7 @@
         <button type="button" class="btn btn-primary btn-sm" onclick="generateSmartAIPlan(false)">⚡ Neu bewerten</button>
         <button type="button" class="btn btn-amz btn-sm" onclick="generateRobertFranzAIGutachten()">✨ KI-Gutachten</button>
         <button type="button" class="btn btn-ok btn-sm" onclick="openPrintPdfModal()">🖨️ Drucken / PDF</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="scrollToEffectsAndRecs()">💊 Wirkung &amp; Empfehlungen</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="toggleCompareMode()" id="btnToggleCompare">💑 Vergleich</button>
       </div>
     </div>
@@ -806,6 +836,7 @@
     <div id="aiDeepResultBox"></div>
     <div id="aiPlanCompareBox" style="display:none;"></div>
     <div id="aiPlanContainer"></div>
+    <div id="rfEffectsAndRecsBox"></div>
   </section>
 
   <!-- ======================================================== -->
@@ -963,7 +994,10 @@
       <!-- 1b. INDIVIDUELLE EINNAHMEMENGE FÜR CHRISTIAN & ELKE -->
       <div class="sec-head" id="intakeSectionHead">
         <span>📅 Einnahmemenge: Christian &amp; Elke</span>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="copyChristianToElke()">📋 Christian → Elke</button>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-amber btn-sm" onclick="applyRFOptimizationToOpenForm()">🦁 RF-Vorschlag übernehmen</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyChristianToElke()">📋 Christian → Elke</button>
+        </div>
       </div>
       <div class="intake-sched-grid">
         <!-- CHRISTIAN -->
@@ -1353,8 +1387,25 @@
       </div>
     </div>
     <p class="small-muted" style="margin:5px 0 10px;">
-      Verwende am <strong>PC</strong> und am <strong>Handy</strong> exakt dasselbe Passwort. Alle Produkte, Einnahmemengen, Haken und eure Infotafel werden damit vor dem Speichern verschlüsselt.
+      Verwende am <strong>PC</strong> und auf <strong>euren Handys (Christian &amp; Elke)</strong> exakt dasselbe Passwort. Alle Produkte, Einnahmemengen, Haken (getrennt pro Person!) und eure Infotafel werden verschlüsselt synchronisiert.
     </p>
+
+    <div style="background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:12px;padding:10px 12px;margin-bottom:10px;">
+      <div class="row-2" style="align-items:end;">
+        <div>
+          <label style="margin-top:0;color:#5b21b6;">👤 Standard-Ansicht auf diesem Gerät</label>
+          <select id="syncDefaultPerson" onchange="saveDefaultDevicePerson()">
+            <option value="">Zuletzt gewählte Person merken</option>
+            <option value="christian">👨 Immer direkt als Christian öffnen</option>
+            <option value="elke">👩 Immer direkt als Elke öffnen</option>
+          </select>
+        </div>
+        <div>
+          <button type="button" class="btn btn-secondary btn-sm btn-block" onclick="copyElkeStartLink()">📲 Direkt-Link für Elkes Handy kopieren</button>
+        </div>
+      </div>
+      <div class="small-muted" style="margin-top:5px;">Elke öffnet ihren Link am Handy, tippt auf „Zum Startbildschirm hinzufügen“ und gibt euer gemeinsames Sync-Passwort ein – fertig!</div>
+    </div>
 
     <!-- SCHRITT 1 & 2: KLARE INITIAL-ÜBERNAHME PC -> HANDY -->
     <div class="sync-step-box step-pc">
@@ -1395,7 +1446,7 @@
         <li>Öffne dein <strong>Cloudflare Dashboard</strong> → links <strong>Storage &amp; Databases → KV</strong> → <strong>Create a namespace</strong> → Name: <code>VITALPLAN_KV</code> → erstellen.</li>
         <li>Gehe zu <strong>Workers &amp; Pages → vitalplan → Einstellungen (Settings) → Bindungen (Bindings)</strong> → <strong>Hinzufügen → KV-Namespace</strong>.</li>
         <li>Trage als Variablenname exakt <code>VITALPLAN_KV</code> ein, wähle deinen neuen Namespace <code>VITALPLAN_KV</code> und klicke auf <strong>Speichern</strong>.</li>
-        <li>Starte einmal ein Deployment (oder lade diese v8.6-Dateien auf GitHub hoch) – danach meldet <strong>Verbindung testen</strong> sofort <em>Bereit</em>!</li>
+        <li>Starte einmal ein Deployment (oder lade diese v8.9-Dateien auf GitHub hoch) – danach meldet <strong>Verbindung testen</strong> sofort <em>Bereit</em>!</li>
       </ol>
     </details>
   </div>
@@ -1403,53 +1454,69 @@
 
 
 <!-- ======================================================== -->
-<!-- DRUCK- & PDF-EXPORT MODAL (ROBERT-FRANZ-EINNAHMEPLAN)    -->
+<!-- DRUCK- & PDF-EXPORT MODAL (ROBERT-FRANZ-KOMPLETTPLAN)  -->
 <!-- ======================================================== -->
 <div class="modal-backdrop" id="printPdfModal" onclick="if(event.target===this)closePrintPdfModal()">
-  <div class="modal-sheet" style="max-width:640px;">
+  <div class="modal-sheet" style="max-width:660px;">
     <div class="modal-head">
       <div>
-        <div style="font-size:16px;font-weight:900;color:var(--primary);">🖨️ Drucken &amp; PDF speichern (Robert Franz)</div>
-        <div class="small-muted">Sauberes DIN-A4-Format für Drucker &amp; direkten Offline-PDF-Download</div>
+        <div style="font-size:16px;font-weight:900;color:var(--primary);">🖨️ Drucken &amp; PDF speichern (Robert Franz Komplett)</div>
+        <div class="small-muted">Einnahmeplan (Morgens/Abends) · Wirkungs-Übersicht · Weitere Produkt-Empfehlungen</div>
       </div>
       <button type="button" class="btn btn-danger btn-sm" onclick="closePrintPdfModal()">✕</button>
     </div>
 
-    <label style="margin-top:0;">👤 Für wen soll der Einnahmeplan erstellt werden?</label>
-    <select id="printPersonScope" onchange="refreshPrintPreviewIfOpen()">
-      <option value="both">💑 Christian &amp; Elke (je eine eigene A4-Seite)</option>
-      <option value="christian">👨 Nur Christian</option>
-      <option value="elke">👩 Nur Elke</option>
-    </select>
+    <div class="row-2">
+      <div>
+        <label style="margin-top:0;">👤 Personen-Auswahl</label>
+        <select id="printPersonScope" onchange="refreshPrintPreviewIfOpen()">
+          <option value="both">💑 Christian &amp; Elke (je eigene A4-Seiten)</option>
+          <option value="christian">👨 Nur Christian</option>
+          <option value="elke">👩 Nur Elke</option>
+        </select>
+      </div>
+      <div>
+        <label style="margin-top:0;">⚡ Plan-Modus</label>
+        <select id="printPlanMode" onchange="refreshPrintPreviewIfOpen()">
+          <option value="rf_optimized">🦁 Nach Robert-Franz-Optimierungsvorschlag</option>
+          <option value="current">📋 Aktuell gespeicherter Ist-Stand</option>
+        </select>
+      </div>
+    </div>
 
-    <label style="margin-top:10px;">📋 Inhalte auswählen:</label>
+    <label style="margin-top:10px;">📋 Inhalte für Druck &amp; PDF auswählen:</label>
     <div class="print-opt-grid">
       <label class="print-check-item">
         <input type="checkbox" id="poPlan" checked onchange="refreshPrintPreviewIfOpen()" />
-        <span>📅 Optimierter Einnahmeplan (Morgens / Abends)</span>
+        <span>📅 Einnahmeplan (Anzahl Morgens / Abends)</span>
       </label>
       <label class="print-check-item">
         <input type="checkbox" id="poWeekGrid" checked onchange="refreshPrintPreviewIfOpen()" />
         <span>☑️ Wochen-Abhakliste (Mo–So Kästchen)</span>
       </label>
       <label class="print-check-item">
+        <input type="checkbox" id="poEffects" checked onchange="refreshPrintPreviewIfOpen()" />
+        <span>💊 Zusammenfassung &amp; Wirkung aller NEM</span>
+      </label>
+      <label class="print-check-item">
+        <input type="checkbox" id="poRecommendations" checked onchange="refreshPrintPreviewIfOpen()" />
+        <span>💡 Empfehlungen für weitere Produkte (nicht im Plan)</span>
+      </label>
+      <label class="print-check-item">
         <input type="checkbox" id="poRfEval" checked onchange="refreshPrintPreviewIfOpen()" />
-        <span>🦁 Robert-Franz-Bewertung &amp; Optimierungen</span>
+        <span>🦁 Robert-Franz-Bewertung &amp; Hinweise</span>
       </label>
       <label class="print-check-item">
         <input type="checkbox" id="poInfoBoard" checked onchange="refreshPrintPreviewIfOpen()" />
-        <span>📋 Persönliche Infotafel (Gewicht, Diabetes, Med.)</span>
+        <span>📋 Persönliche Infotafel &amp; Tages-Gesamtmengen</span>
       </label>
-      <label class="print-check-item">
-        <input type="checkbox" id="poTotals" checked onchange="refreshPrintPreviewIfOpen()" />
-        <span>📊 Tages-Gesamtmengen &amp; I.E.</span>
-      </label>
-      <label class="print-check-item">
+      <label class="print-check-item" style="grid-column: 1 / -1;">
         <input type="checkbox" id="poAiText" checked onchange="refreshPrintPreviewIfOpen()" />
-        <span>✨ Gespeichertes KI-Gutachten (falls vorhanden)</span>
+        <span>✨ Gespeichertes KI-Gutachten anhängen (falls erstellt)</span>
       </label>
     </div>
 
+    <div id="printRfSyncNotice" style="display:none;margin-top:8px;"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
       <button type="button" class="btn btn-primary btn-lg" onclick="printRobertFranzPlan()">🖨️ Jetzt drucken</button>
       <button type="button" class="btn btn-amz btn-lg" onclick="downloadRobertFranzPDF()">📄 Als PDF speichern (.pdf)</button>
@@ -1457,7 +1524,7 @@
 
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
       <button type="button" class="btn btn-secondary btn-sm" onclick="togglePrintPreview()" id="btnTogglePrintPreview">👁️ A4-Druckvorschau anzeigen</button>
-      <span class="small-muted">Tipp: „Jetzt drucken“ nutzt den System-Druckdialog (auch für Browser-PDF). „Als PDF speichern“ lädt direkt eine fertige .pdf-Datei herunter.</span>
+      <span class="small-muted">Alle Änderungen aus euren gespeicherten Amazon-Produkten fließen automatisch ein.</span>
     </div>
 
     <div id="printPreviewWrap" class="print-preview-wrap"></div>
@@ -3055,7 +3122,9 @@ function toggleIntake(prodId, slotKey) {
   if (!logs[key]) logs[key] = {};
   if (!logs[key][activePerson]) logs[key][activePerson] = {};
   logs[key][activePerson][prodId + '_' + slotKey] = !logs[key][activePerson][prodId + '_' + slotKey];
-  syncMeta.logTimestamps[key] = Date.now();
+  const nowTs = Date.now();
+  syncMeta.logTimestamps[key + '|' + activePerson] = nowTs;
+  syncMeta.logTimestamps[key] = nowTs;
   saveAll(); renderToday();
 }
 
@@ -3251,6 +3320,10 @@ function scrollToRFEval() {
   const el = document.getElementById('rfEvaluationBox');
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+function scrollToEffectsAndRecs() {
+  const el = document.getElementById('rfEffectsAndRecsBox');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 function populateProfileUI() {
   const setP = (pref, pr) => {
@@ -3306,6 +3379,7 @@ function saveProfilesFromUI(showMsg = false) {
   saveAll();
   updateProfileD3GoalBadges();
   renderRobertFranzEvaluation();
+  if (typeof renderEffectsAndRecommendationsOnScreen === 'function') renderEffectsAndRecommendationsOnScreen();
   if (showMsg) {
     showToast('Infotafel gespeichert & Robert-Franz-Bewertung aktualisiert!');
     setTimeout(scrollToRFEval, 150);
@@ -3455,7 +3529,7 @@ function evaluatePersonRF(person) {
           type: 'timing',
           title: `⚖️ D3-Tropfenzahl ans Gewicht (${weight} kg) anpassen`,
           text: `Bei ${weight} kg entspricht der Erhaltungs-Richtwert ca. ${formatNum(d3Goal.low)}–${formatNum(d3Goal.high)} I.E./Tag. Ihr könnt die Tropfenzahl bei "${d3Prods[0].name}" direkt in der Einnahmemenge feinjustieren (z. B. nach Blutwert 25-OH-Vitamin-D).`,
-          action: `<button class="btn btn-amber btn-sm" style="margin-top:5px;" onclick="editProduct('${d3Prods[0].id}', true)">Tropfenmenge prüfen</button>`
+          action: `<button class="btn btn-amber btn-sm" style="margin-top:5px;" onclick="applySingleRFChangeAndSave('${d3Prods[0].id}','${person}')">✅ Menge automatisch anpassen &amp; speichern</button>`
         });
       }
     }
@@ -3465,7 +3539,7 @@ function evaluatePersonRF(person) {
         type: 'timing',
         title: `D3 lieber täglich statt 1×/Woche (${personLabel(person)})`,
         text: `"${d3Prods[0].name}" steht aktuell auf 1× pro Woche. Eine gleichmäßige tägliche Gabe zum Frühstück hält den Vitamin-D-Spiegel nach Robert Franz deutlich stabiler.`,
-        action: `<button class="btn btn-amber btn-sm" style="margin-top:5px;" onclick="editProduct('${d3Prods[0].id}', true)">Rhythmus anpassen</button>`
+        action: `<button class="btn btn-amber btn-sm" style="margin-top:5px;" onclick="applySingleRFChangeAndSave('${d3Prods[0].id}','${person}')">✅ Auf Täglich umstellen &amp; speichern</button>`
       });
     }
   } else {
@@ -3614,7 +3688,7 @@ function evaluatePersonRF(person) {
           text: partnerQ10
             ? `Statine blockieren denselben Stoffwechselweg wie körpereigenes Q10. Ihr habt "${partnerQ10.name}" bereits im Haus – nach Robert Franz bei Statin-Einnahme ein extrem wichtiger Begleiter!`
             : 'Statine reduzieren die körpereigene Q10-Synthese deutlich (häufige Ursache für Muskelmüdigkeit). Q10 Ubiquinol morgens zum Frühstück ist hier nach Robert Franz besonders relevant.',
-          action: partnerQ10 ? `<button class="btn btn-amber btn-sm" style="margin-top:5px;" onclick="editProduct('${partnerQ10.id}', true)">Vorhandenes Q10 aktivieren</button>` : ''
+          action: partnerQ10 ? `<button class="btn btn-amber btn-sm" style="margin-top:5px;" onclick="activateInHouseProductForPersonRF('${partnerQ10.id}','${person}')">✅ Q10 für ${personLabel(person)} aktivieren &amp; speichern</button>` : ''
         });
       } else {
         strengths.push('Sehr gut: Bei Statin-Einnahme ist Q10 Ubiquinol bereits fest im Plan.');
@@ -3776,21 +3850,21 @@ function evaluatePersonRF(person) {
         type: 'partner',
         title: `🏠 Bereits im Haus (${personLabel(otherPerson)}): ${p.name}`,
         text: `"${p.name}" ist bereits im Bestand, aber aktuell nur für ${personLabel(otherPerson)} aktiviert. Omega-3 ist laut Robert Franz eine starke Ergänzung für Herz, Gehirn und Entzündungsbalance.`,
-        action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="editProduct('${p.id}', true)">Für ${personLabel(person)} prüfen</button>`
+        action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="activateInHouseProductForPersonRF('${p.id}','${person}')">✅ Für ${personLabel(person)} aktivieren &amp; speichern</button>`
       });
     } else if (/q10|ubiquinol/i.test(pTxt) && !q10Prods.length) {
       optimizations.push({
         type: 'partner',
         title: `🏠 Bereits im Haus (${personLabel(otherPerson)}): ${p.name}`,
         text: `"${p.name}" steht bereits im Schrank (aktuell nur für ${personLabel(otherPerson)}). ${age >= 50 ? `Mit ${age} Jahren` : 'Ab 50+'} empfiehlt Robert Franz Q10 oft beiden Partnern morgens für Zell- und Herzenergie.`,
-        action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="editProduct('${p.id}', true)">Für ${personLabel(person)} prüfen</button>`
+        action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="activateInHouseProductForPersonRF('${p.id}','${person}')">✅ Für ${personLabel(person)} aktivieren &amp; speichern</button>`
       });
     } else if ((/\bopc\b|traubenkern/i.test(pTxt) && !opcProds.length) || (/magnesium/i.test(pTxt) && !magProds.length) || (/vitamin\s*c|acerola/i.test(pTxt) && !vitCProds.length)) {
       optimizations.push({
         type: 'partner',
         title: `🏠 Im gemeinsamen Bestand vorhanden: ${p.name}`,
         text: `Ist bei ${personLabel(otherPerson)} bereits aktiv und könnte ohne Neukauf auch bei ${personLabel(person)} ergänzt werden.`,
-        action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="editProduct('${p.id}', true)">Einnahmemenge öffnen</button>`
+        action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="activateInHouseProductForPersonRF('${p.id}','${person}')">✅ Für ${personLabel(person)} aktivieren &amp; speichern</button>`
       });
     }
   });
@@ -3807,7 +3881,7 @@ function evaluatePersonRF(person) {
         type: 'partner',
         title: `📦 Im Archiv gefunden: "${p.name}"`,
         text: `Dieses Präparat ist deaktiviert im Archiv, würde aber eine offene Lücke bei ${personLabel(person)} schließen.`,
-        action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="editProduct('${p.id}', true)">Ansehen / Reaktivieren</button>`
+        action: `<button class="btn btn-secondary btn-sm" style="margin-top:5px;" onclick="activateInHouseProductForPersonRF('${p.id}','${person}')">✅ Reaktivieren &amp; speichern</button>`
       });
     }
   });
@@ -3844,33 +3918,322 @@ function splitPersonDoseMorningEvening(prodId, person) {
   showToast(`"${p.name}" für ${personLabel(person)} auf Morgens (${rec.morning}) & Abends (${rec.evening}) aufgeteilt!`);
 }
 
-function applyAllAutoTimingFixesRF() {
-  let fixed = 0;
-  ['christian', 'elke'].forEach(person => {
-    const ev = evaluatePersonRF(person);
-    ev.optimizations.forEach(opt => {
-      if (opt.autoFix) {
-        const p = products.find(x => x.id === opt.autoFix.prodId);
-        if (p) {
-          const rec = getPersonIntake(p, person);
-          if (opt.autoFix.newSlot === 'morning' && rec.evening > 0) {
-            rec.morning = (rec.morning || 0) + rec.evening; rec.evening = 0; fixed++;
-          } else if (opt.autoFix.newSlot === 'evening' && rec.morning > 0) {
-            rec.evening = (rec.evening || 0) + rec.morning; rec.morning = 0; fixed++;
+
+// ============================================================
+// ROBERT-FRANZ OPTIMIERUNGSVORSCHLAG: BERECHNUNG & AUTO-ÜBERNAHME
+// ============================================================
+function estimateD3IePerUnit(prod, rec) {
+  const txt = [prod.ieText, prod.name, prod.dose, prod.description].filter(Boolean).join(' ');
+  const perDropM = txt.match(/(\d{1,3}(?:\.\d{3})+|\d+)\s*(?:i\.?\s?e\.?|iu)\s*(?:pro|je|\/)\s*(?:1\s*)?(?:tropfen|kapsel|tablette|stück)/i);
+  if (perDropM) {
+    const val = parseGermanNum(perDropM[1]);
+    if (val && val >= 100 && val <= 20000) return val;
+  }
+  const curDailyCount = (rec.morning || 0) + (rec.evening || 0);
+  const d3Ing = (prod.ingredients || []).find(i => /vitamin\s*d3?|d3/i.test(i.name));
+  const totalIE = parseFloat((d3Ing && (d3Ing.ie || (d3Ing.unit === 'IE' ? d3Ing.amount : 0))) || prod.ieAmount || 0);
+  if (totalIE > 0 && curDailyCount > 0) {
+    // Check if product dose mentions a specific reference count (e.g. "5 Tropfen liefern 5.000 IE")
+    const refM = txt.match(/(\d+)\s*(?:tropfen|kapseln?|tabletten?)\s*(?:liefern|enthalten|=|:)\s*(?:\d+\s*µg\s*\()?\s*(\d{1,3}(?:\.\d{3})+|\d+)\s*(?:i\.?\s?e\.?|iu)/i);
+    if (refM) {
+      const cnt = parseFloat(refM[1]), ie = parseGermanNum(refM[2]);
+      if (cnt > 0 && ie > 0) return Math.round(ie / cnt);
+    }
+    const ratio = totalIE / curDailyCount;
+    if (ratio >= 200 && ratio <= 5000) return Math.round(ratio);
+  }
+  return prod.form === 'liquid' ? 1000 : 0;
+}
+
+function buildAutoDoseSummaryLine(prod) {
+  const c = getPersonIntake(prod, 'christian');
+  const e = getPersonIntake(prod, 'elke');
+  const fmtOne = (lbl, rec) => {
+    if (!rec.enabled || ((rec.morning || 0) <= 0 && (rec.evening || 0) <= 0)) return '';
+    const f = rec.freq === 'weekly' ? `1×/Woche (${WEEKDAY_SHORT[rec.weekday]})` : 'täglich';
+    const slots = [];
+    if (rec.morning > 0) slots.push(`${formatIntakeAmountLabel(rec.morning, rec.unit)} morgens`);
+    if (rec.evening > 0) slots.push(`${formatIntakeAmountLabel(rec.evening, rec.unit)} abends`);
+    return `${lbl}: ${slots.join(' & ')} (${f})`;
+  };
+  const parts = [fmtOne('Christian', c), fmtOne('Elke', e)].filter(Boolean);
+  return parts.join(' · ');
+}
+
+function computeRFOptimizationChangesForPerson(person) {
+  const list = getActiveProductsFor(person);
+  const prof = userProfiles[person] || DEFAULT_PROFILES[person];
+  const weight = parseFloat(prof.weight) || 0;
+  const medsLow = (prof.medications || '').toLowerCase();
+  const hasD3 = list.some(p => /vitamin\s*d3?|d3/i.test(p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ')));
+  const hasThyroxin = /thyroxin|euthyrox|levothyroxin|l-?thyrox/i.test(medsLow);
+  const hasEisenActive = list.some(p => /eisen|ferro/i.test(p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ')));
+  const d3Goal = calcWeightBasedD3Goal(weight);
+
+  const changes = [];
+
+  list.forEach(p => {
+    const oldRec = getPersonIntake(p, person);
+    const newRec = { ...oldRec };
+    const reasons = [];
+    const txt = (p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ')).toLowerCase();
+    const isD3 = /vitamin\s*d3?|cholecalciferol|\bd3\b/i.test(txt);
+    const isStimulant = /vitamin\s*d3?|d3|q10|ubiquinol|vitamin\s*b|b12|msm/i.test(txt);
+    const isMagnesium = /magnesium/i.test(txt);
+    const isOmega = /omega-?3|\bepa\b|\bdha\b/i.test(txt);
+    const isZink = /zink/i.test(txt);
+    const isCalcium = /calcium|kalzium/i.test(txt);
+
+    const totalAmt = (newRec.morning || 0) + (newRec.evening || 0);
+
+    // 1. D3: Weekly -> Daily & Weight-based drop count adjustment
+    if (isD3) {
+      if (newRec.freq === 'weekly') {
+        newRec.freq = 'daily';
+        reasons.push('Auf tägliche Einnahme umstellen (stabilerer Vitamin-D3-Spiegel)');
+      }
+      if (d3Goal && p.form === 'liquid') {
+        const iePerUnit = estimateD3IePerUnit(p, oldRec);
+        if (iePerUnit > 0) {
+          const curDailyIE = Math.round(((newRec.morning || 0) + (newRec.evening || 0)) * iePerUnit);
+          if (curDailyIE < d3Goal.low || curDailyIE > d3Goal.high + 1500) {
+            const targetDrops = Math.max(1, Math.round(d3Goal.mid / iePerUnit));
+            if (targetDrops !== ((newRec.morning || 0) + (newRec.evening || 0))) {
+              newRec.morning = targetDrops;
+              newRec.evening = 0;
+              reasons.push(`Menge ans Gewicht (${weight} kg) angepasst: ${formatIntakeAmountLabel(targetDrops, newRec.unit)} ≈ ${formatNum(targetDrops * iePerUnit)} I.E./Tag`);
+            }
           }
-          const idx = products.findIndex(x => x.id === p.id);
-          p.updatedAt = new Date().toISOString();
-          products[idx] = normalizeProduct(p);
         }
       }
-    });
+    }
+
+    // 2. Activating supplements: Evening -> Morning
+    if (isStimulant && newRec.evening > 0) {
+      newRec.morning = (newRec.morning || 0) + newRec.evening;
+      newRec.evening = 0;
+      reasons.push('Aktivierend → komplett auf Morgens zum Frühstück gelegt');
+    }
+
+    // 3. Magnesium: L-Thyroxin protection, Morning -> Evening, or Split Morning/Evening
+    if (isMagnesium) {
+      if (hasThyroxin && newRec.morning > 0) {
+        newRec.evening = (newRec.morning || 0) + (newRec.evening || 0);
+        newRec.morning = 0;
+        reasons.push('Wegen L-Thyroxin komplett auf Abends (Abstand zu Mineralstoffen)');
+      } else if (newRec.morning > 0 && newRec.evening === 0) {
+        newRec.evening = newRec.morning;
+        newRec.morning = 0;
+        reasons.push('Beruhigend → auf Abends verschoben');
+      } else if (newRec.evening >= 2 && newRec.morning === 0 && hasD3 && !hasThyroxin) {
+        newRec.morning = Math.floor(totalAmt / 2);
+        newRec.evening = totalAmt - newRec.morning;
+        reasons.push('Aufgeteilt: morgens als D3-Co-Faktor, abends zur Entspannung');
+      }
+    }
+
+    // 4. Omega-3 Oil: Bundle with morning D3/K2 as fat carrier
+    if (isOmega && newRec.evening > 0 && newRec.morning === 0 && hasD3) {
+      newRec.morning = newRec.evening;
+      newRec.evening = 0;
+      reasons.push('Morgens zum Frühstück gebündelt (Fett-Träger für D3/K2)');
+    }
+
+    // 5. Mineral conflicts: Zink vs Eisen, Calcium vs Magnesium
+    if (isZink && hasEisenActive && newRec.morning > 0 && newRec.evening === 0) {
+      newRec.evening = newRec.morning;
+      newRec.morning = 0;
+      reasons.push('Von Eisen getrennt auf Abends verlegt');
+    }
+    if (isCalcium && newRec.evening > 0 && newRec.morning === 0 && !hasThyroxin) {
+      newRec.morning = newRec.evening;
+      newRec.evening = 0;
+      reasons.push('Von Abend-Magnesium getrennt auf Morgens verlegt');
+    }
+
+    const changed =
+      newRec.freq !== oldRec.freq ||
+      newRec.morning !== oldRec.morning ||
+      newRec.evening !== oldRec.evening ||
+      newRec.unit !== oldRec.unit;
+
+    if (changed) {
+      changes.push({
+        prodId: p.id,
+        prodName: p.name,
+        person,
+        oldRec,
+        newRec,
+        reason: reasons.join(' · ')
+      });
+    }
   });
-  if (fixed > 0) {
-    saveAll(); generateSmartAIPlan(true); renderToday();
-    showToast(`${fixed} Timing-Optimierung(en) nach Robert Franz angewendet!`);
-  } else {
-    showToast('Euer Timing (Morgens/Abends) ist bereits optimal eingestellt!');
+
+  return changes;
+}
+
+function getAllRFOptimizationChanges() {
+  return [
+    ...computeRFOptimizationChangesForPerson('christian'),
+    ...computeRFOptimizationChangesForPerson('elke')
+  ];
+}
+
+function syncOpenProductFormIfMatching(prodId) {
+  const editEl = document.getElementById('editId');
+  if (editEl && editEl.value === prodId) {
+    const p = products.find(x => x.id === prodId);
+    if (p) {
+      setIntakeFormValues('christian', getPersonIntake(p, 'christian'));
+      setIntakeFormValues('elke', getPersonIntake(p, 'elke'));
+      document.getElementById('fDose').value = p.dose || '';
+    }
   }
+}
+
+function applySingleRFChangeAndSave(prodId, person) {
+  const changes = computeRFOptimizationChangesForPerson(person);
+  const ch = changes.find(c => c.prodId === prodId);
+  if (!ch) { showToast('Dieses Produkt entspricht bereits dem Robert-Franz-Vorschlag.'); return; }
+  const idx = products.findIndex(x => x.id === prodId);
+  if (idx < 0) return;
+
+  const p = products[idx];
+  p.intake[person] = { ...ch.newRec };
+  p.dose = buildAutoDoseSummaryLine(p) || p.dose;
+  p.updatedAt = new Date().toISOString();
+  products[idx] = normalizeProduct(p);
+
+  saveAll();
+  syncOpenProductFormIfMatching(prodId);
+  renderToday();
+  renderProducts();
+  generateSmartAIPlan(true);
+  refreshPrintPreviewIfOpen();
+  showToast(`✅ "${p.name}" für ${personLabel(person)} aktualisiert & gespeichert!`);
+}
+
+function acceptAllRFOptimizationsAndSave(goToAiPlan = false) {
+  const changes = getAllRFOptimizationChanges();
+  if (!changes.length) {
+    showToast('✅ Alle Produkte entsprechen bereits dem Robert-Franz-Optimierungsvorschlag!');
+    if (goToAiPlan) { switchView('aiplan'); generateSmartAIPlan(true); }
+    return;
+  }
+
+  // Backup previous state for 1-click Undo if needed
+  window._lastRfUndoSnapshot = JSON.parse(JSON.stringify(products));
+
+  const touchedIds = new Set();
+  changes.forEach(ch => {
+    const idx = products.findIndex(x => x.id === ch.prodId);
+    if (idx < 0) return;
+    const p = products[idx];
+    p.intake[ch.person] = { ...ch.newRec };
+    touchedIds.add(p.id);
+  });
+
+  touchedIds.forEach(id => {
+    const idx = products.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    const p = products[idx];
+    p.dose = buildAutoDoseSummaryLine(p) || p.dose;
+    p.updatedAt = new Date().toISOString();
+    products[idx] = normalizeProduct(p);
+    syncOpenProductFormIfMatching(id);
+  });
+
+  saveAll();
+  renderToday();
+  renderProducts();
+  generateSmartAIPlan(true);
+  refreshPrintPreviewIfOpen();
+  updatePrintRfSyncNotice();
+
+  const msg = `✅ ${changes.length} Robert-Franz-Optimierung(en) bei ${touchedIds.size} Produkt(en) übernommen & komplett gespeichert!`;
+  showToast(msg);
+
+  if (goToAiPlan) {
+    closePrintPdfModal();
+    switchView('aiplan');
+    setTimeout(() => {
+      const el = document.getElementById('aiPlanContainer');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+}
+
+function undoLastRFOptimization() {
+  if (!window._lastRfUndoSnapshot) { showToast('Kein vorheriger Stand zum Rückgängigmachen vorhanden.'); return; }
+  products = window._lastRfUndoSnapshot.map(normalizeProduct);
+  products.forEach(p => { p.updatedAt = new Date().toISOString(); });
+  window._lastRfUndoSnapshot = null;
+  saveAll();
+  renderToday();
+  renderProducts();
+  generateSmartAIPlan(true);
+  showToast('↩️ Vorherige Einnahmemengen wiederhergestellt & gespeichert');
+}
+
+function activateInHouseProductForPersonRF(prodId, person) {
+  const idx = products.findIndex(x => x.id === prodId);
+  if (idx < 0) return;
+  const p = products[idx];
+  const other = person === 'christian' ? 'elke' : 'christian';
+  const otherRec = getPersonIntake(p, other);
+  const parsed = parseDoseAmountAndUnit(p.dose || '', p.form);
+  const txt = (p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ')).toLowerCase();
+  const isEveningPref = /magnesium|knoblauch|zink|melatonin|ashwagandha/i.test(txt) && !/vitamin\s*d|q10|opc|msm|omega/i.test(txt);
+
+  let amt = (otherRec.enabled ? ((otherRec.morning || 0) + (otherRec.evening || 0)) : 0) || parsed.amt || 1;
+  let unit = (otherRec.enabled && otherRec.unit) ? otherRec.unit : parsed.unit;
+
+  p.active = true;
+  p.deactivatedAt = '';
+  p.intake[person] = {
+    enabled: true,
+    freq: 'daily',
+    weekday: 0,
+    morning: isEveningPref ? 0 : amt,
+    evening: isEveningPref ? amt : 0,
+    unit
+  };
+  p.dose = buildAutoDoseSummaryLine(p) || p.dose;
+  p.updatedAt = new Date().toISOString();
+  products[idx] = normalizeProduct(p);
+
+  saveAll();
+  syncOpenProductFormIfMatching(prodId);
+  renderToday();
+  renderProducts();
+  generateSmartAIPlan(true);
+  showToast(`✅ "${p.name}" für ${personLabel(person)} aktiviert (${formatIntakeAmountLabel(amt, unit)} ${isEveningPref ? 'abends' : 'morgens'}) & gespeichert!`);
+}
+
+function applyRFOptimizationToOpenForm() {
+  const editId = document.getElementById('editId').value;
+  if (!editId) {
+    showToast('Bitte Produkt erst einmal speichern, dann berechnet Robert Franz die optimale Einnahme.');
+    return;
+  }
+  const chC = computeRFOptimizationChangesForPerson('christian').find(c => c.prodId === editId);
+  const chE = computeRFOptimizationChangesForPerson('elke').find(c => c.prodId === editId);
+  if (!chC && !chE) {
+    showToast('✅ Dieses Produkt ist bereits optimal nach Robert Franz eingestellt!');
+    return;
+  }
+  if (chC) setIntakeFormValues('christian', chC.newRec);
+  if (chE) setIntakeFormValues('elke', chE.newRec);
+  const tempP = normalizeProduct({
+    ...products.find(x => x.id === editId),
+    intake: { christian: readIntakeFormValues('christian'), elke: readIntakeFormValues('elke') }
+  });
+  document.getElementById('fDose').value = buildAutoDoseSummaryLine(tempP) || document.getElementById('fDose').value;
+  showToast('🦁 Robert-Franz-Vorschlag ins Formular übernommen – jetzt unten speichern!');
+}
+
+function applyAllAutoTimingFixesRF() {
+  acceptAllRFOptimizationsAndSave(false);
 }
 
 function formatProfileBadgesHTML(prof) {
@@ -3890,6 +4253,7 @@ function renderRobertFranzEvaluation() {
   if (!box) return;
   const evalC = evaluatePersonRF('christian');
   const evalE = evaluatePersonRF('elke');
+  const allPendingChanges = getAllRFOptimizationChanges();
 
   const scoreColor = (s) => s >= 85 ? 'rf-score-good' : (s >= 68 ? 'rf-score-mid' : 'rf-score-low');
   const barBg = (s) => s >= 85 ? 'linear-gradient(90deg,#15803d,#22c55e)' : (s >= 68 ? 'linear-gradient(90deg,#d97706,#f59e0b)' : 'linear-gradient(90deg,#dc2626,#ef4444)');
@@ -3908,11 +4272,49 @@ function renderRobertFranzEvaluation() {
       </div>
     </div>`;
 
-  const allAutoFixCount = [...evalC.optimizations, ...evalE.optimizations].filter(o => o.autoFix).length;
   const allMedAlerts = [
     ...evalC.medicalAlerts.map(m => `<div class="rf-med-alert">👨 <strong>Christian:</strong> ${m}</div>`),
     ...evalE.medicalAlerts.map(m => `<div class="rf-med-alert">👩 <strong>Elke:</strong> ${m}</div>`)
   ].join('');
+
+  // Concrete Accept-and-Save Box for all daily intake & dosage proposals!
+  let acceptBoxHtml = '';
+  if (allPendingChanges.length) {
+    const diffRows = allPendingChanges.map(ch => `
+      <div class="rf-diff-row">
+        <div style="flex:1;min-width:200px;">
+          <div><strong>${ch.person === 'elke' ? '👩 Elke' : '👨 Christian'} · ${esc(ch.prodName)}</strong></div>
+          <div style="margin-top:2px;">
+            <span class="rf-diff-old">${stripHtmlTags(formatPersonIntakeShort(ch.oldRec))}</span>
+            &nbsp;→&nbsp;
+            <span class="rf-diff-new">${stripHtmlTags(formatPersonIntakeShort(ch.newRec))}</span>
+          </div>
+          <div class="small-muted" style="margin-top:2px;">${esc(ch.reason)}</div>
+        </div>
+        <button type="button" class="btn btn-ok btn-sm" onclick="applySingleRFChangeAndSave('${ch.prodId}','${ch.person}')">✅ Übernehmen</button>
+      </div>`).join('');
+
+    acceptBoxHtml = `
+      <div class="rf-accept-box">
+        <div style="font-weight:900;font-size:14px;color:#065f46;margin-bottom:4px;">
+          ✨ Robert-Franz-Optimierungsvorschlag zur täglichen Einnahme &amp; Menge (${allPendingChanges.length} Anpassung${allPendingChanges.length > 1 ? 'en' : ''})
+        </div>
+        <div class="small-muted" style="margin-bottom:8px;">
+          Wenn du den Vorschlag akzeptierst, werden Rhythmus, Morgens/Abends und Mengen <strong>automatisch bei allen betroffenen Produkten aktualisiert</strong> und sofort gespeichert (inkl. Cloud-Sync).
+        </div>
+        ${diffRows}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+          <button type="button" class="btn btn-ok" onclick="acceptAllRFOptimizationsAndSave(false)">💾 Akzeptieren &amp; Komplett speichern</button>
+          <button type="button" class="btn btn-liquid" onclick="acceptAllRFOptimizationsAndSave(true)">🤖 Akzeptieren, Speichern &amp; KI-Plan</button>
+        </div>
+      </div>`;
+  } else {
+    acceptBoxHtml = `
+      <div class="alert-box alert-ok" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span>✅ <strong>Eure Produkt-Einnahmen sind bereits 100 % nach dem Robert-Franz-Optimierungsvorschlag gespeichert!</strong></span>
+        ${window._lastRfUndoSnapshot ? `<button type="button" class="btn btn-secondary btn-sm" onclick="undoLastRFOptimization()">↩️ Letzte Übernahme rückgängig</button>` : ''}
+      </div>`;
+  }
 
   const activeUnique = products.filter(p => p.active && (isForPerson(p, 'christian') || isForPerson(p, 'elke')));
   const prodAuditRows = activeUnique.map(p => {
@@ -3965,21 +4367,22 @@ function renderRobertFranzEvaluation() {
 
       ${allMedAlerts ? `<div style="margin-top:6px;">${allMedAlerts}</div>` : ''}
 
+      ${acceptBoxHtml}
+
       ${renderCritiqueSummary(evalC)}
       ${renderCritiqueSummary(evalE)}
 
       <div class="sec-head" style="margin-top:12px;">
-        <span>🎯 Vorhandene Produkte optimaler einsetzen (ohne Neukauf)</span>
-        ${allAutoFixCount > 0 ? `<button type="button" class="btn btn-amber btn-sm" onclick="applyAllAutoTimingFixesRF()">⚡ ${allAutoFixCount} Timing-Tipps anwenden</button>` : ''}
+        <span>🎯 Details &amp; Synergien für vorhandene Produkte</span>
       </div>
 
-      <details open style="margin-bottom:8px;">
-        <summary style="color:#0f766e;">👨 Optimierung für Christian (${evalC.optimizations.length} Hinweise)</summary>
+      <details style="margin-bottom:8px;">
+        <summary style="color:#0f766e;">👨 Hinweise für Christian (${evalC.optimizations.length})</summary>
         <div style="margin-top:8px;">${renderPersonOptimizations(evalC)}</div>
       </details>
 
-      <details open style="margin-bottom:8px;">
-        <summary style="color:#6d28d9;">👩 Optimierung für Elke (${evalE.optimizations.length} Hinweise)</summary>
+      <details style="margin-bottom:8px;">
+        <summary style="color:#6d28d9;">👩 Hinweise für Elke (${evalE.optimizations.length})</summary>
         <div style="margin-top:8px;">${renderPersonOptimizations(evalE)}</div>
       </details>
 
@@ -4046,6 +4449,7 @@ Infotafel & Produktdaten:\n${JSON.stringify({
 function generateSmartAIPlan(silent = false) {
   renderRobertFranzEvaluation();
   document.getElementById('aiPlanContainer').innerHTML = buildSmartPlanHTMLForPerson('christian') + buildSmartPlanHTMLForPerson('elke');
+  renderEffectsAndRecommendationsOnScreen();
   const cachedBox = rfAiCache && rfAiCache.text
     ? { title: '🦁 Gemini KI-Gutachten nach Robert-Franz-Prinzipien', text: rfAiCache.text, date: rfAiCache.date }
     : (aiPlanCache && aiPlanCache.text ? { title: '✨ Gemini KI-Tiefenplan', text: aiPlanCache.text, date: aiPlanCache.date } : null);
@@ -4560,7 +4964,7 @@ function saveAndGoAIPlan() {
 }
 
 function exportBackup() {
-  const blob = new Blob([JSON.stringify({ version: 8.5, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache, rfAiCache, userProfiles }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ version: 8.9, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache, rfAiCache, userProfiles }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'VitalPlan_v8_Backup_' + getDateKey(0) + '.json'; a.click();
   showToast('Vollständiges Backup (.json) gespeichert');
 }
@@ -4743,18 +5147,23 @@ function smartMergeSnapshots(localSnap, remoteSnap) {
   addOrPickNewer(remoteSnap.products);
   addOrPickNewer(localSnap.products);
 
-  // 3. Merge logs per dateKey using logTimestamps
-  const mergedLogs = { ...(remoteSnap.logs || {}) };
+  // 3. Merge logs per dateKey AND person (so Christian's & Elke's phones never overwrite each other!)
+  const mergedLogs = JSON.parse(JSON.stringify(remoteSnap.logs || {}));
   const mergedLogTs = { ...(remoteSnap.logTimestamps || {}) };
   const localLogs = localSnap.logs || {};
   const localLogTs = localSnap.logTimestamps || {};
   Object.keys(localLogs).forEach(dk => {
-    const lTs = Number(localLogTs[dk] || 0);
-    const rTs = Number(mergedLogTs[dk] || 0);
-    if (!mergedLogs[dk] || lTs >= rTs) {
-      mergedLogs[dk] = localLogs[dk];
-      mergedLogTs[dk] = Math.max(lTs, rTs);
-    }
+    if (!mergedLogs[dk]) mergedLogs[dk] = {};
+    ['christian', 'elke'].forEach(person => {
+      if (!localLogs[dk] || !localLogs[dk][person]) return;
+      const pk = dk + '|' + person;
+      const lTs = Number(localLogTs[pk] || localLogTs[dk] || 0);
+      const rTs = Number(mergedLogTs[pk] || mergedLogTs[dk] || 0);
+      if (!mergedLogs[dk][person] || lTs >= rTs) {
+        mergedLogs[dk][person] = localLogs[dk][person];
+        mergedLogTs[pk] = Math.max(lTs, rTs);
+      }
+    });
   });
 
   // 4. Merge userProfiles using profilesUpdatedAt
@@ -4855,9 +5264,35 @@ function renderSyncModalStatus() {
   }
 }
 
+function saveDefaultDevicePerson() {
+  const sel = document.getElementById('syncDefaultPerson');
+  if (!sel) return;
+  const val = sel.value;
+  if (val === 'christian' || val === 'elke') {
+    localStorage.setItem('vp_device_default_person', val);
+    setPerson(val);
+    showToast(`Geräte-Standard gesetzt: öffnet immer als ${personLabel(val)}`);
+  } else {
+    localStorage.removeItem('vp_device_default_person');
+    showToast('Geräte-Standard aufgehoben');
+  }
+}
+
+async function copyElkeStartLink() {
+  const url = location.origin + location.pathname + '?person=elke';
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast('📲 Direkt-Link für Elkes Handy kopiert! Einfach per WhatsApp senden.');
+  } catch (e) {
+    prompt('Link für Elkes Handy kopieren:', url);
+  }
+}
+
 function openSyncModal() {
   document.getElementById('syncPassInput').value = syncPassphrase || '';
   document.getElementById('syncDeviceLabel').value = syncMeta.deviceLabel || detectDefaultDeviceLabel();
+  const dpSel = document.getElementById('syncDefaultPerson');
+  if (dpSel) dpSel.value = localStorage.getItem('vp_device_default_person') || '';
   renderSyncModalStatus();
   document.getElementById('syncModal').classList.add('open');
   if (navigator.onLine && location.protocol.startsWith('http')) {
@@ -4918,7 +5353,7 @@ async function testCloudSyncConnection(silent = false) {
     }
   } catch (e) {
     syncState = 'error';
-    syncLastError = 'Sync-Server nicht erreichbar (v8.6 schon auf Cloudflare Pages deployed?).';
+    syncLastError = 'Sync-Server nicht erreichbar (v8.9 schon auf Cloudflare Pages deployed?).';
     renderSyncModalStatus(); updateNetStatus();
     if (!silent) showToast(syncLastError);
   }
@@ -5220,19 +5655,406 @@ document.addEventListener('visibilitychange', () => {
 
 
 // ============================================================
-// 9. DRUCK- & PDF-SPEICHERFUNKTION (ROBERT-FRANZ-EINNAHMEPLAN)
+// 9. WIRKUNGS-DATENBANK, EMPFEHLUNGEN, DRUCK & PDF (v8.8)
 // ============================================================
+const SUPPLEMENT_EFFECTS_DB = [
+  { rx: /vitamin\s*d3?|cholecalciferol|\bd3\b/i, name: 'Vitamin D3', effect: 'Steuert die Calciumaufnahme, stärkt Knochen, Muskeln und Immunsystem, unterstützt Stimmung und Zellregulation (Basis-Schlüsselhormon nach Robert Franz).' },
+  { rx: /vitamin\s*k2|mk-?7|menachinon/i, name: 'Vitamin K2 (MK-7)', effect: 'Aktiviert Osteocalcin & Matrix-Gla-Protein, lenkt Calcium gezielt in Knochen und Zähne und schützt Blutgefäße vor Verkalkung (unverzichtbarer D3-Partner).' },
+  { rx: /\bopc\b|traubenkern/i, name: 'OPC (Traubenkernextrakt)', effect: 'Starkes natürliches Antioxidans für feine Blutgefäße (Kapillaren), Mikrozirkulation, Bindegewebe, Kollagenbildung und Zellschutz; potenziert Vitamin C.' },
+  { rx: /vitamin\s*c|ascorbin|acerola|camu/i, name: 'Vitamin C', effect: 'Schützt Zellen vor oxidativem Stress, stärkt Abwehrkräfte, Gefäßwände und Kollagensynthese und dient als direkter Wirkverstärker für OPC und MSM.' },
+  { rx: /\bmsm\b|methylsulfonylmethan|schwefel/i, name: 'MSM (Organischer Schwefel)', effect: 'Liefert bioverfügbaren Schwefel für Knorpel, Gelenke, Sehnen, Haut, Haare, Nägel und körpereigene Entgiftungs- und Entzündungsprozesse.' },
+  { rx: /q10|ubiquinol|ubiquinon/i, name: 'Coenzym Q10', effect: 'Zentraler Baustein der zellulären Energiegewinnung (ATP) in den Mitochondrien – besonders bedeutsam für Herzmuskel, Leistungsfähigkeit und ab 50+ bzw. bei Statinen.' },
+  { rx: /magnesium/i, name: 'Magnesium', effect: 'Unverzichtbarer Co-Faktor für die Vitamin-D3-Aktivierung; entspannt Muskeln und Nervensystem, fördert ruhigen Schlaf, Herzrhythmus und Energiestoffwechsel.' },
+  { rx: /omega-?3|\bepa\b|\bdha\b|fischöl|algenöl|krill/i, name: 'Omega-3 (EPA/DHA)', effect: 'Entzündungsregulierende Fettsäuren für Herz-Kreislauf-System, Gefäßelastizität, Gehirnleistung, Sehkraft und Zellmembranen.' },
+  { rx: /knoblauch/i, name: 'Schwarzer Knoblauch', effect: 'Fermentierter Extrakt mit S-Allyl-Cystein für gesunde Durchblutung, Gefäßschutz, Blutfett-Balance und Zellschutz – geruchsfrei und magenfreundlich.' },
+  { rx: /vitamin\s*b12|methylcobalamin|adenosylcobalamin|cobalamin/i, name: 'Vitamin B12', effect: 'Essenziell für Nervenfunktionen, Blutbildung, Zellteilung, Konzentration und Energiestoffwechsel (besonders wichtig bei Metformin, Magenschutz oder ab 50+).' },
+  { rx: /b-?komplex|vitamin\s*b[1235679]|folsäure|folat|biotin|niacin|thiamin|riboflavin/i, name: 'B-Vitamine', effect: 'Unterstützen Nervenstoffwechsel, Energiegewinnung, Homocystein-Abbau, Haut, Schleimhäute und mentale Belastbarkeit.' },
+  { rx: /zink/i, name: 'Zink', effect: 'Schlüsselmineral für Immunabwehr, Wundheilung, Haut/Haare/Nägel, Hormonhaushalt und Insulinspeicherung.' },
+  { rx: /selen/i, name: 'Selen', effect: 'Wichtig für normale Schilddrüsenfunktion, antioxidativen Zellschutz (Glutathionperoxidase) und Immunsystem.' },
+  { rx: /eisen|ferro/i, name: 'Eisen', effect: 'Zentral für Sauerstofftransport im Blut (Hämoglobin), Blutbildung, Vitalität und Verringerung von Müdigkeit.' },
+  { rx: /jod|kaliumjodid/i, name: 'Jod', effect: 'Essenzielle Grundlage für die Bildung von Schilddrüsenhormonen und den gesamten Energiestoffwechsel.' },
+  { rx: /\bbor\b|borat/i, name: 'Bor', effect: 'Spurenelement, das den Vitamin-D3-, Calcium- und Magnesium-Haushalt sowie Knochen und Gelenke unterstützt.' },
+  { rx: /chrom/i, name: 'Chrom', effect: 'Trägt zur Aufrechterhaltung eines normalen Blutzuckerspiegels und einer guten Insulinwirkung bei.' },
+  { rx: /calcium|kalzium/i, name: 'Calcium', effect: 'Strukturmineral für Knochen, Zähne, Muskelfunktion und Signalweiterleitung.' },
+  { rx: /kalium/i, name: 'Kalium', effect: 'Reguliert Wasserhaushalt, normalen Blutdruck sowie Nerven- und Muskelfunktionen.' },
+  { rx: /kurkuma|curcumin/i, name: 'Kurkuma / Curcumin', effect: 'Pflanzlicher Entzündungsregulator für Gelenke, Leber, Verdauung und antioxidativen Zellschutz.' },
+  { rx: /ashwagandha/i, name: 'Ashwagandha', effect: 'Adaptogene Pflanze für Stressresilienz, innere Ruhe, Schlafqualität und Regeneration.' },
+  { rx: /kollagen/i, name: 'Kollagen', effect: 'Strukturprotein für Gelenkknorpel, Bänder, Sehnen, Hautelastizität und Bindegewebe.' },
+  { rx: /hyaluron/i, name: 'Hyaluronsäure', effect: 'Bindet Feuchtigkeit in Gelenkflüssigkeit (Gelenkschmiere) und Haut.' },
+  { rx: /astaxanthin/i, name: 'Astaxanthin', effect: 'Hochpotentes Carotinoid-Antioxidans für Zellschutz, Augen, Haut und Gefäße.' },
+  { rx: /quercetin|resveratrol/i, name: 'Quercetin / Resveratrol', effect: 'Sekundäre Pflanzenstoffe (Polyphenole) für Gefäßschutz, Zellalterung und Entzündungsbalance.' },
+  { rx: /berberin|zimt/i, name: 'Berberin / Zimt-Extrakt', effect: 'Unterstützt den Kohlenhydrat- und Blutzuckerstoffwechsel sowie normale Blutfettwerte.' },
+  { rx: /mariendistel|silymarin|artischocke|cholin/i, name: 'Leber- & Fettstoffwechsel (Mariendistel/Cholin)', effect: 'Unterstützt Leberzellen, Gallenfluss und einen gesunden Fettstoffwechsel.' },
+  { rx: /weihrauch|boswellia/i, name: 'Weihrauch (Boswellia)', effect: 'Traditionell geschätzt zur Beruhigung entzündlicher Prozesse in Gelenken und Darm.' },
+  { rx: /ginkgo/i, name: 'Ginkgo Biloba', effect: 'Fördert Mikrozirkulation, Gedächtnis und kognitive Durchblutung.' },
+  { rx: /melatonin/i, name: 'Melatonin', effect: 'Körpereigenes Schlafhormon – verkürzt die Einschlafzeit und reguliert den Tag-Nacht-Rhythmus.' },
+  { rx: /n-?acetyl|nac\b|glutathion/i, name: 'NAC (N-Acetyl-Cystein)', effect: 'Vorstufe des Master-Antioxidans Glutathion; unterstützt Leberentgiftung, Bronchien und Zellschutz.' },
+  { rx: /alpha-?lipon/i, name: 'Alpha-Liponsäure', effect: 'Wasser- und fettlösliches Antioxidans; unterstützt Nervenfunktion und Blutzucker-Stoffwechsel.' },
+  { rx: /nattokinase/i, name: 'Nattokinase', effect: 'Fibrinolytisches Enzym aus fermentierten Sojabohnen zur Unterstützung normaler Fließeigenschaften des Blutes.' },
+  { rx: /glucosamin|chondroitin/i, name: 'Glucosamin / Chondroitin', effect: 'Bausteine für Knorpelgewebe und Gelenkschmiere.' },
+  { rx: /kreatin|creatin/i, name: 'Kreatin', effect: 'Steigert kurzfristige Muskel- und Zellenergie und unterstützt Muskelerhalt im Alter.' },
+  { rx: /lymph|steinklee|rosskastanie|brennnessel|löwenzahn/i, name: 'Kräuter- / Lymph-Komplex', effect: 'Pflanzliche Unterstützung für Gewebefluss, Entwässerung und Stoffwechsel-Ausleitung.' },
+  { rx: /vitamin\s*e|tocopherol/i, name: 'Vitamin E', effect: 'Fettlösliches Antioxidans zum Schutz von Zellmembranen und ungesättigten Fettsäuren.' },
+  { rx: /vitamin\s*a|retinol|carotin/i, name: 'Vitamin A', effect: 'Wichtig für Sehkraft, Haut, Schleimhäute und Immunabwehr.' },
+  { rx: /arginin|citrullin/i, name: 'L-Arginin', effect: 'Aminosäure zur Bildung von Stickstoffmonoxid (NO) – unterstützt Gefäßweite und Durchblutung.' },
+  { rx: /glycin|taurin|theanin|tryptophan|lysin|glutamin|carnitin/i, name: 'Aminosäuren', effect: 'Gezielte Bausteine für Eiweißsynthese, Nervenbalance, Schlaf, Herz und Regeneration.' },
+  { rx: /chlorella|spirulina|probiot/i, name: 'Mikroalgen / Probiotika', effect: 'Unterstützen Darmflora, Nährstoffbindung und Mikronährstoff-Versorgung.' }
+];
+
+function getProductEffectText(p, prof) {
+  const hay = [p.name, ...(p.ingredients || []).map(i => i.name), p.ingredientsList || ''].join(' ');
+  const matched = [];
+  const seen = new Set();
+  SUPPLEMENT_EFFECTS_DB.forEach(entry => {
+    if (entry.rx.test(hay) && !seen.has(entry.name)) {
+      seen.add(entry.name);
+      matched.push(`${entry.name}: ${entry.effect}`);
+    }
+  });
+  if (!matched.length) {
+    const descClean = stripHtmlTags(p.description || '').slice(0, 180);
+    return descClean || 'Gezielte Mikronährstoff- bzw. Pflanzenstoff-Ergänzung laut Produktangabe.';
+  }
+  // Personal contextual note from Infotafel
+  const notes = [];
+  const hasDiab = prof && (prof.diabetesType2 === 'ja' || prof.diabetesType2 === 'praediabetes');
+  const meds = ((prof && prof.medications) || '').toLowerCase();
+  if (hasDiab && /magnesium|opc|chrom|alpha-?lipon/i.test(hay)) {
+    notes.push('Besonders wertvoll bei Diabetes Typ 2 / Blutzucker-Fokus.');
+  }
+  if (/statin|atorvastatin|simvastatin|rosuvastatin/i.test(meds) && /q10|ubiquinol/i.test(hay)) {
+    notes.push('Wichtiger Ausgleich zum Statin-bedingten Q10-Verbrauch.');
+  }
+  if (/metformin/i.test(meds) && /b12|cobalamin/i.test(hay)) {
+    notes.push('Wichtiger Ausgleich zum Metformin-bedingten B12-Verbrauch.');
+  }
+  return matched.join(' ') + (notes.length ? ' ' + notes.join(' ') : '');
+}
+
+function summarizeDoseCountsByUnit(items) {
+  const map = {};
+  items.forEach(({ amt, rec }) => {
+    if (!amt || amt <= 0) return;
+    const u = rec.unit || 'Stück';
+    map[u] = (map[u] || 0) + amt;
+  });
+  const entries = Object.entries(map);
+  if (!entries.length) return 'Keine Einnahme';
+  return entries.map(([u, sum]) => formatIntakeAmountLabel(Math.round(sum * 100) / 100, u)).join(' + ');
+}
+
+function getStructuredPlanForPerson(person, mode = 'rf_optimized') {
+  const list = getActiveProductsFor(person);
+  const prof = userProfiles[person] || DEFAULT_PROFILES[person];
+  const hasDiab = prof.diabetesType2 === 'ja' || prof.diabetesType2 === 'praediabetes';
+  const rfChangesMap = new Map();
+  if (mode === 'rf_optimized') {
+    computeRFOptimizationChangesForPerson(person).forEach(ch => rfChangesMap.set(ch.prodId, ch));
+  }
+
+  const buckets = {
+    m1_pre: { slot: 'morning', title: '1. Morgens vor dem Frühstück (ca. 30 Min. Abstand zu Milch, mit Wasser)', items: [] },
+    m2_liq: { slot: 'morning', title: '2. Morgens zum Frühstück – Flüssigkeiten / Tropfen / Öle', items: [] },
+    m2b_pow: { slot: 'morning', title: '3. Morgens zum Frühstück – Pulver (Fülllöffel)', items: [] },
+    m3_cap: { slot: 'morning', title: '4. Morgens zum Frühstück – Kapseln / Tabletten', items: [] },
+    e1_liq: { slot: 'evening', title: '5. Abends zur Mahlzeit – Flüssigkeiten / Öle', items: [] },
+    e1b_pow: { slot: 'evening', title: '6. Abends – Pulver (Fülllöffel)', items: [] },
+    e2_cap: { slot: 'evening', title: '7. Abends – Kapseln / Tabletten', items: [] }
+  };
+
+  const isMsm = (txt) => /\bmsm\b|schwefel/i.test(txt);
+
+  list.forEach(p => {
+    const ch = rfChangesMap.get(p.id);
+    const rec = ch ? { ...ch.newRec } : { ...getPersonIntake(p, person) };
+    const optNote = ch ? ('RF-Optimierung: ' + ch.reason) : '';
+    const txt = (p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ')).toLowerCase();
+
+    if (rec.morning > 0) {
+      const c = classifyStepForProduct(p, 'morning');
+      let hint = c.hint;
+      if (isMsm(txt)) {
+        hint = hasDiab
+          ? 'In stillem Wasser mit Spritzer reinem Zitronensaft (zuckerfrei bei Diabetes) einrühren.'
+          : 'In Wasser mit Spritzer Zitronen- oder Orangensaft (Vitamin-C-Boost) auflösen.';
+      }
+      buckets[c.bucket].items.push({ prod: p, rec, amt: rec.morning, slot: 'morning', hint, optNote });
+    }
+    if (rec.evening > 0) {
+      const c = classifyStepForProduct(p, 'evening');
+      buckets[c.bucket].items.push({ prod: p, rec, amt: rec.evening, slot: 'evening', hint: c.hint, optNote });
+    }
+  });
+
+  // Compute active daily totals (including IE)
+  const totalsMap = {};
+  const ieMap = {};
+  list.forEach(p => {
+    const ch = rfChangesMap.get(p.id);
+    const rec = ch ? ch.newRec : getPersonIntake(p, person);
+    const mult = ((rec.morning > 0 ? 1 : 0) + (rec.evening > 0 ? 1 : 0)) || 1;
+    (p.ingredients || []).forEach(i => {
+      const k = i.name.trim().toLowerCase() + '|' + (i.unit || 'mg').trim().toLowerCase();
+      if (!totalsMap[k]) totalsMap[k] = { name: i.name.trim(), unit: (i.unit || 'mg').trim(), sum: 0, weekly: rec.freq === 'weekly' };
+      totalsMap[k].sum += (parseFloat(i.amount) || 0) * mult;
+      const ieNum = parseFloat(i.ie || (i.unit === 'IE' ? i.amount : 0));
+      if (ieNum > 0) {
+        const ik = i.name.trim().toLowerCase();
+        if (!ieMap[ik]) ieMap[ik] = { name: i.name.trim(), sum: 0 };
+        ieMap[ik].sum += ieNum * mult;
+      }
+    });
+  });
+
+  const morningGroups = [buckets.m1_pre, buckets.m2_liq, buckets.m2b_pow, buckets.m3_cap].filter(g => g.items.length);
+  const eveningGroups = [buckets.e1_liq, buckets.e1b_pow, buckets.e2_cap].filter(g => g.items.length);
+  const morningItemsAll = morningGroups.flatMap(g => g.items);
+  const eveningItemsAll = eveningGroups.flatMap(g => g.items);
+
+  return {
+    mode,
+    list,
+    morningGroups,
+    eveningGroups,
+    morningSummary: summarizeDoseCountsByUnit(morningItemsAll),
+    eveningSummary: summarizeDoseCountsByUnit(eveningItemsAll),
+    totals: Object.values(totalsMap).sort((a, b) => a.name.localeCompare(b.name)),
+    ieTotals: Object.values(ieMap)
+  };
+}
+
+function getAdditionalProductRecommendationsRF(person) {
+  const active = getActiveProductsFor(person);
+  const otherPerson = person === 'christian' ? 'elke' : 'christian';
+  const partnerProducts = products.filter(p => p.active && isForPerson(p, otherPerson) && !isForPerson(p, person));
+  const archivedProducts = products.filter(p => !p.active);
+  const prof = userProfiles[person] || DEFAULT_PROFILES[person];
+  const age = parseInt(prof.age, 10) || 50;
+  const medsLow = (prof.medications || '').toLowerCase();
+  const condLow = (prof.conditions || '').toLowerCase();
+  const hasDiab = prof.diabetesType2 === 'ja' || prof.diabetesType2 === 'praediabetes';
+
+  const hasActive = (rx) => active.some(p => rx.test(p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ')));
+  const findInHouse = (rx) => partnerProducts.find(p => rx.test(p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ')))
+    || archivedProducts.find(p => rx.test(p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ')));
+
+  // Sum Vitamin C active mg
+  let vitCMg = 0;
+  active.forEach(p => {
+    const rec = getPersonIntake(p, person);
+    const mult = getEffectiveDailyFactor(rec);
+    (p.ingredients || []).forEach(i => {
+      if (/vitamin\s*c|ascorbin|acerola/i.test(i.name)) vitCMg += (parseFloat(i.amount) || 0) * mult;
+    });
+  });
+
+  const recs = [];
+  const addRec = (id, title, priority, inHouseProd, reason, doseTip) => {
+    if (recs.some(r => r.id === id)) return;
+    recs.push({
+      id, title, priority,
+      inHouse: !!inHouseProd,
+      inHouseName: inHouseProd ? inHouseProd.name : '',
+      reason, doseTip
+    });
+  };
+
+  // 1. Core Robert Franz Pillars if missing or underdosed
+  if (!hasActive(/vitamin\s*d3?|cholecalciferol|\bd3\b/i)) {
+    addRec('d3', 'Vitamin D3 Tropfen (in MCT-Öl)', 'Hoch (Basis)', findInHouse(/vitamin\s*d3?|d3/i),
+      'Fehlt im aktuellen Plan – nach Robert Franz der wichtigste Grundbaustein für Immunsystem, Knochen und Zellkraft.',
+      'Morgens zum fetthaltigen Frühstück (z. B. 4.000–5.000 I.E. als Erhaltungsdosis, ideal nach 25-OH-D3 Blutwert).');
+  }
+  if (!hasActive(/vitamin\s*k2|mk-?7|menachinon/i) && !/marcumar|phenprocoumon|warfarin/i.test(medsLow)) {
+    addRec('k2', 'Vitamin K2 (all-trans MK-7)', 'Hoch (Basis)', findInHouse(/k2|mk-?7/i),
+      'Unverzichtbarer Partner zu Vitamin D3, damit Calcium gezielt in die Knochen statt in die Gefäße gelangt.',
+      '200 µg morgens zusammen mit Vitamin D3 zum Frühstück.');
+  }
+  if (!hasActive(/magnesium/i)) {
+    addRec('mag', 'Magnesium Komplex (Bisglycinat / Citrat / Malat)', 'Hoch (Basis)', findInHouse(/magnesium/i),
+      'Wird zur Aktivierung von Vitamin D3 benötigt und unterstützt Muskeln, Nerven und ruhigen Schlaf.',
+      '300–400 mg elementares Magnesium abends (oder auf Morgens & Abends aufgeteilt).');
+  }
+  if (!hasActive(/\bopc\b|traubenkern/i)) {
+    addRec('opc', 'OPC Traubenkernextrakt', 'Hoch (Basis)', findInHouse(/\bopc\b|traubenkern/i),
+      'Zentraler Robert-Franz-Vitalstoff für feine Blutgefäße, Mikrozirkulation, Bindegewebe und Zellschutz.',
+      '1–2 Kapseln (ca. 140–280 mg reines OPC) morgens mit Wasser, 30 Min. getrennt von Milchprodukten.');
+  }
+
+  // 2. Vitamin C (separate / Acerola) if missing OR low (<250 mg)
+  if (!hasActive(/vitamin\s*c|acerola|ascorbin/i) || vitCMg < 250) {
+    addRec('vitc', 'Natürliches Vitamin C (Acerola-Pulver oder Ester-C)', 'Hoch (Synergie)', findInHouse(/acerola|vitamin\s*c/i),
+      vitCMg > 0
+        ? `Über das Kombiprodukt kommen aktuell nur ca. ${Math.round(vitCMg)} mg Vitamin C herein. Nach Robert Franz vervielfacht erst eine spürbare Vitamin-C-Gabe die Wirkung von OPC und MSM.`
+        : 'Vitamin C fehlt komplett – es ist der direkte Wirkverstärker für OPC und MSM sowie wichtig für Immunabwehr und Gefäße.',
+      '500–1.000 mg täglich, ideal morgens in Wasser (z. B. direkt zusammen mit dem MSM-Pulver).');
+  }
+
+  // 3. Omega-3 (EPA/DHA)
+  if (!hasActive(/omega-?3|\bepa\b|\bdha\b|fischöl|algenöl/i)) {
+    const houseOmega = findInHouse(/omega-?3|\bepa\b|\bdha\b/i);
+    addRec('omega3', 'Omega-3 Öl (Algen- oder Fischöl mit viel EPA & DHA)', 'Sehr sinnvoll', houseOmega,
+      houseOmega
+        ? `Steht bereits über ${personLabel(otherPerson)} im Haus! Hochwertiges Omega-3 schützt Herz, Gefäße und Gehirn, reguliert stille Entzündungen und verbessert gleichzeitig als Fettträger die D3-Aufnahme.`
+        : 'Wichtig für Herz-Kreislauf, Gehirn, Sehkraft und Entzündungsbalance – in der modernen Ernährung meist unterversorgt.',
+      '1 TL (5 ml, ca. 1.500–2.000 mg EPA/DHA) morgens zum Frühstück zusammen mit D3+K2.');
+  }
+
+  // 4. Q10 Ubiquinol (especially age >= 50 or Statins!)
+  if (!hasActive(/q10|ubiquinol|ubiquinon/i)) {
+    const houseQ10 = findInHouse(/q10|ubiquinol/i);
+    const hasStatins = /statin|atorvastatin|simvastatin|rosuvastatin/i.test(medsLow);
+    addRec('q10', 'Coenzym Q10 (bioaktives Ubiquinol)', hasStatins ? 'Sehr hoch (Statin)' : 'Sehr sinnvoll (50+)', houseQ10,
+      houseQ10
+        ? `Steht bereits im gemeinsamen Bestand! Ab ${age} Jahren sinkt die körpereigene Q10-Produktion deutlich – Q10 Ubiquinol unterstützt Herzmuskel und zelluläre Energie.`
+        : `Ab ${age} Jahren${hasStatins ? ' und besonders bei Statin-Einnahme' : ''} nimmt die körpereigene Q10-Bildung ab. Robert Franz empfiehlt morgens die direkt aktive Ubiquinol-Form.`,
+      '100 mg (1 Softgel-Kapsel) morgens zum fetthaltigen Frühstück.');
+  }
+
+  // 5. Vitamin B12 + B-Komplex (especially Metformin, PPI, 50+)
+  if (!hasActive(/b12|cobalamin|b-?komplex/i)) {
+    const hasMetfOrPpi = /metformin|pantoprazol|omeprazol|magenschutz/i.test(medsLow);
+    addRec('b12', 'Vitamin B12 (Methylcobalamin Tropfen) oder Bioaktiver B-Komplex', hasMetfOrPpi ? 'Hoch (Medikament)' : 'Empfohlen (50+)', findInHouse(/b12|b-?komplex/i),
+      hasMetfOrPpi
+        ? 'Metformin bzw. Magenschutzmittel senken häufig die B12-Aufnahme im Darm. Sublinguale Methylcobalamin-Tropfen umgehen den Magen-Darm-Trakt.'
+        : 'Unterstützt Nerven, Gedächtnis, Energiehaushalt und Homocystein-Abbau; die Aufnahmefähigkeit nimmt ab 50+ oft ab.',
+      'Morgens zum Frühstück (z. B. 500–1.000 µg B12 als Tropfen oder 1 Kapsel bioaktiver B-Komplex).');
+  }
+
+  // 6. Zink + Selen
+  if (!hasActive(/zink/i)) {
+    addRec('zink', 'Zink (Zinkbisglycinat oder Zinkpicolinat)', hasDiab ? 'Sehr sinnvoll (Diabetes)' : 'Empfohlen', findInHouse(/zink/i),
+      hasDiab
+        ? 'Bei Diabetes Typ 2 ist Zink besonders wichtig für die Insulinspeicherung, Wundheilung und starke Abwehrkräfte.'
+        : 'Stärkt Immunsystem, Haut, Haare, Nägel und Zellteilung – organisches Bisglycinat ist besonders magenfreundlich.',
+      '15–25 mg abends nach dem Essen (zeitlich getrennt von Eisen/Calcium).');
+  }
+  if (!hasActive(/selen/i)) {
+    const hasThyroid = /schilddrüse|hashimoto|thyroxin/i.test(condLow + ' ' + medsLow);
+    addRec('selen', 'Selen (Natriumselenit oder Selenmethionin)', hasThyroid ? 'Sehr sinnvoll (Schilddrüse)' : 'Optional sinnvoll', findInHouse(/selen/i),
+      hasThyroid
+        ? 'Selen ist ein zentrales Spurenelement für die Schilddrüsenhormon-Umwandlung und schützt das Schilddrüsengewebe.'
+        : 'Böden in Deutschland sind selenarm; Selen unterstützt Schilddrüse, Immunabwehr und Zellschutz.',
+      '100–200 µg täglich (bei Natriumselenit ca. 1 Std. Abstand zu Vitamin C halten).');
+  }
+
+  // 7. Bor (classic Robert Franz D3 co-factor for bones & joints)
+  if (!hasActive(/\bbor\b|borat/i)) {
+    addRec('bor', 'Bor (3 mg Spurenelement)', 'Robert-Franz-Tipp', findInHouse(/\bbor\b/i),
+      'Ein klassischer Geheimtipp von Robert Franz als Begleiter zu Vitamin D3 und Magnesium für Knochenstoffwechsel, Gelenke und Hormonbalance.',
+      '1 Tablette/Kapsel (3 mg) morgens zum Frühstück.');
+  }
+
+  // 8. Diabetes-specific extras (Chrom / Alpha-Liponsäure)
+  if (hasDiab && !hasActive(/chrom|alpha-?lipon|berberin/i)) {
+    addRec('diab_extra', 'Chrom (Chrompicolinat) & R-Alpha-Liponsäure', 'Spezial (Diabetes Typ 2)', findInHouse(/chrom|alpha-?lipon/i),
+      'Chrom unterstützt die Insulinsensitivität und einen stabilen Blutzucker; R-Alpha-Liponsäure schützt zusätzlich feine Nervenbahnen.',
+      'Chrom 100–200 µg morgens zur Mahlzeit; R-Alpha-Liponsäure 200–300 mg nüchtern (Blutzuckerwerte eng begleiten).');
+  }
+
+  // 9. Schwarzer Knoblauch for partner if already in house
+  if (!hasActive(/knoblauch/i)) {
+    const houseGarlic = findInHouse(/knoblauch/i);
+    if (houseGarlic) {
+      addRec('garlic', 'Schwarzer Knoblauch Extrakt', 'Bereits im Haus', houseGarlic,
+        `Steht über ${personLabel(otherPerson)} bereits im Schrank – sanfte Unterstützung für Gefäße, Durchblutung und Zellschutz (geruchsfrei).`,
+        '1 Kapsel abends zur Mahlzeit.');
+    }
+  }
+
+  // 10. MSM if not active
+  if (!hasActive(/\bmsm\b|schwefel/i)) {
+    addRec('msm', 'MSM Pulver (Organischer Schwefel)', 'Empfohlen', findInHouse(/\bmsm\b/i),
+      'Unterstützt Gelenke, Knorpel, Sehnen, Bindegewebe, Haut und Haare – ideal in Kombination mit Vitamin C.',
+      '1 Fülllöffel (ca. 2 g) morgens in Wasser mit Spritzer Zitrone.');
+  }
+
+  // Sort: In-house first, then core pillars
+  return recs.sort((a, b) => (b.inHouse ? 1 : 0) - (a.inHouse ? 1 : 0));
+}
+
+function renderEffectsAndRecommendationsOnScreen() {
+  const box = document.getElementById('rfEffectsAndRecsBox');
+  if (!box) return;
+
+  const renderPersonBlock = (person) => {
+    const pName = personLabel(person);
+    const active = getActiveProductsFor(person);
+    const prof = userProfiles[person] || DEFAULT_PROFILES[person];
+    const recs = getAdditionalProductRecommendationsRF(person);
+
+    const effRows = active.map(p => {
+      const rec = getPersonIntake(p, person);
+      const eff = getProductEffectText(p, prof);
+      return `<div class="rf-prod-row">
+        <div style="flex:1;">
+          <div><strong>${esc(p.name)}</strong> ${formBadge(p.form)} <span class="small-muted">(${formatPersonIntakeShort(rec)})</span></div>
+          <div style="margin-top:2px;color:#334155;">${esc(eff)}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    const recRows = recs.map(r => `
+      <div class="rf-opt-item ${r.inHouse ? 'opt-partner' : 'opt-synergy'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+          <strong>${r.inHouse ? '🏠 ' : '💡 '}${esc(r.title)}</strong>
+          <span class="chip ${r.inHouse ? 'chip-green' : 'chip-amber'}">${esc(r.inHouse ? 'Im Haus vorhanden' : r.priority)}</span>
+        </div>
+        <div>${esc(r.reason)}</div>
+        <div class="small-muted" style="margin-top:3px;color:#0f766e;"><strong>Empfohlener Einsatz:</strong> ${esc(r.doseTip)}</div>
+      </div>`).join('');
+
+    return `
+      <div class="card">
+        <div class="card-title">
+          <span>${person === 'elke' ? '👩' : '👨'} Wirkung &amp; Weitere Empfehlungen: ${esc(pName)}</span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openPrintPdfModal()">🖨️ Als PDF / Druck</button>
+        </div>
+        <details open style="margin-bottom:10px;">
+          <summary style="color:#0f766e;">💊 Zusammenfassung &amp; Wirkung der eingenommenen Produkte (${active.length})</summary>
+          <div style="margin-top:6px;">${effRows || '<div class="small-muted">Keine aktiven Produkte.</div>'}</div>
+        </details>
+        <details open>
+          <summary style="color:#6d28d9;">💡 Empfehlungen für weitere Produkte, die ${esc(pName)} z. Zt. nicht nimmt (${recs.length})</summary>
+          <div style="margin-top:8px;">${recRows || '<div class="small-muted">Alle Kern-Empfehlungen sind bereits abgedeckt!</div>'}</div>
+        </details>
+      </div>`;
+  };
+
+  box.innerHTML = renderPersonBlock('christian') + renderPersonBlock('elke');
+}
+
 function getPrintOptionsFromUI() {
   const scopeEl = document.getElementById('printPersonScope');
+  const modeEl = document.getElementById('printPlanMode');
   return {
     scope: scopeEl ? scopeEl.value : 'both',
+    mode: modeEl ? modeEl.value : 'rf_optimized',
     includePlan: document.getElementById('poPlan') ? document.getElementById('poPlan').checked : true,
     includeWeekGrid: document.getElementById('poWeekGrid') ? document.getElementById('poWeekGrid').checked : true,
+    includeEffects: document.getElementById('poEffects') ? document.getElementById('poEffects').checked : true,
+    includeRecommendations: document.getElementById('poRecommendations') ? document.getElementById('poRecommendations').checked : true,
     includeRfEval: document.getElementById('poRfEval') ? document.getElementById('poRfEval').checked : true,
     includeInfoBoard: document.getElementById('poInfoBoard') ? document.getElementById('poInfoBoard').checked : true,
-    includeTotals: document.getElementById('poTotals') ? document.getElementById('poTotals').checked : true,
     includeAiText: document.getElementById('poAiText') ? document.getElementById('poAiText').checked : true
   };
+}
+
+function updatePrintRfSyncNotice() {
+  const el = document.getElementById('printRfSyncNotice');
+  if (!el) return;
+  const opts = getPrintOptionsFromUI();
+  const pending = getAllRFOptimizationChanges();
+  if (opts.mode === 'rf_optimized' && pending.length > 0) {
+    el.style.display = 'block';
+    el.innerHTML = `<div class="alert-box alert-warn" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span>🦁 <strong>${pending.length} Robert-Franz-Anpassung(en)</strong> sind noch nicht dauerhaft bei den Produkten gespeichert.</span>
+      <button type="button" class="btn btn-ok btn-sm" onclick="acceptAllRFOptimizationsAndSave(false)">✅ Jetzt bei Produkten übernehmen &amp; speichern</button>
+    </div>`;
+  } else {
+    el.style.display = 'none';
+    el.innerHTML = '';
+  }
 }
 
 function openPrintPdfModal() {
@@ -5240,6 +6062,7 @@ function openPrintPdfModal() {
   const modal = document.getElementById('printPdfModal');
   if (!modal) return;
   modal.classList.add('open');
+  updatePrintRfSyncNotice();
   refreshPrintPreviewIfOpen();
 }
 
@@ -5261,65 +6084,11 @@ function togglePrintPreview() {
 }
 
 function refreshPrintPreviewIfOpen() {
+  updatePrintRfSyncNotice();
   const wrap = document.getElementById('printPreviewWrap');
   if (wrap && wrap.classList.contains('open')) {
     wrap.innerHTML = buildPrintableDocumentHTML(getPrintOptionsFromUI());
   }
-}
-
-function getStructuredPlanForPerson(person) {
-  const list = getActiveProductsFor(person);
-  const buckets = {
-    m1_pre: { slot: 'morning', title: 'Morgens getrennt von Milch (ca. 30 Min. vor Frühstück, mit Wasser)', items: [] },
-    m2_liq: { slot: 'morning', title: 'Morgens zum Frühstück – Flüssigkeiten / Tropfen', items: [] },
-    m2b_pow: { slot: 'morning', title: 'Morgens zum Frühstück – Pulver (Fülllöffel)', items: [] },
-    m3_cap: { slot: 'morning', title: 'Morgens zum Frühstück – Kapseln / Tabletten', items: [] },
-    e1_liq: { slot: 'evening', title: 'Abends zur Mahlzeit – Flüssigkeiten / Öle', items: [] },
-    e1b_pow: { slot: 'evening', title: 'Abends – Pulver (Fülllöffel)', items: [] },
-    e2_cap: { slot: 'evening', title: 'Abends – Kapseln / Tabletten', items: [] }
-  };
-
-  list.forEach(p => {
-    const rec = getPersonIntake(p, person);
-    if (rec.morning > 0) {
-      const c = classifyStepForProduct(p, 'morning');
-      buckets[c.bucket].items.push({ prod: p, rec, amt: rec.morning, slot: 'morning', hint: c.hint });
-    }
-    if (rec.evening > 0) {
-      const c = classifyStepForProduct(p, 'evening');
-      buckets[c.bucket].items.push({ prod: p, rec, amt: rec.evening, slot: 'evening', hint: c.hint });
-    }
-  });
-
-  // Compute active daily totals (including IE)
-  const totalsMap = {};
-  const ieMap = {};
-  list.forEach(p => {
-    const rec = getPersonIntake(p, person);
-    const mult = ((rec.morning > 0 ? 1 : 0) + (rec.evening > 0 ? 1 : 0)) || 1;
-    (p.ingredients || []).forEach(i => {
-      const k = i.name.trim().toLowerCase() + '|' + (i.unit || 'mg').trim().toLowerCase();
-      if (!totalsMap[k]) totalsMap[k] = { name: i.name.trim(), unit: (i.unit || 'mg').trim(), sum: 0, weekly: rec.freq === 'weekly' };
-      totalsMap[k].sum += (parseFloat(i.amount) || 0) * mult;
-      const ieNum = parseFloat(i.ie || (i.unit === 'IE' ? i.amount : 0));
-      if (ieNum > 0) {
-        const ik = i.name.trim().toLowerCase();
-        if (!ieMap[ik]) ieMap[ik] = { name: i.name.trim(), sum: 0 };
-        ieMap[ik].sum += ieNum * mult;
-      }
-    });
-  });
-
-  const morningGroups = [buckets.m1_pre, buckets.m2_liq, buckets.m2b_pow, buckets.m3_cap].filter(g => g.items.length);
-  const eveningGroups = [buckets.e1_liq, buckets.e1b_pow, buckets.e2_cap].filter(g => g.items.length);
-
-  return {
-    list,
-    morningGroups,
-    eveningGroups,
-    totals: Object.values(totalsMap).sort((a, b) => a.name.localeCompare(b.name)),
-    ieTotals: Object.values(ieMap)
-  };
 }
 
 function stripHtmlTags(s) {
@@ -5327,13 +6096,15 @@ function stripHtmlTags(s) {
 }
 
 function buildPrintablePersonPageHTML(person, opts, dateStr) {
-  const plan = getStructuredPlanForPerson(person);
+  const plan = getStructuredPlanForPerson(person, opts.mode);
   const ev = evaluatePersonRF(person);
   const prof = ev.prof || {};
   const goal = calcWeightBasedD3Goal(prof.weight);
   const pName = personLabel(person);
+  const recs = getAdditionalProductRecommendationsRF(person);
+  const modeLabel = opts.mode === 'rf_optimized' ? 'Optimiert nach Robert Franz' : 'Aktueller Ist-Stand';
 
-  const renderGroupTable = (groups, slotClass, slotHeading) => {
+  const renderGroupTable = (groups, slotClass, slotHeading, slotTotalTxt) => {
     if (!groups.length) return '';
     const daysHead = opts.includeWeekGrid
       ? ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => `<th class="ps-cb-cell">${d}</th>`).join('')
@@ -5341,7 +6112,7 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
     const rowsHtml = groups.map(g => {
       const colSpan = opts.includeWeekGrid ? 10 : 3;
       const groupRow = `<tr><td colspan="${colSpan}" style="background:#f8fafc;font-weight:800;color:#0f766e;padding:4px 6px;">${esc(g.title)}</td></tr>`;
-      const itemRows = g.items.map(({ prod, rec, amt, hint }) => {
+      const itemRows = g.items.map(({ prod, rec, amt, hint, optNote }) => {
         const amtLbl = formatIntakeAmountLabel(amt, rec.unit);
         const freqTxt = rec.freq === 'weekly' ? `1×/Woche (${WEEKDAY_NAMES[rec.weekday]})` : 'Täglich';
         const formTxt = prod.form === 'liquid' ? 'Flüssig' : (prod.form === 'powder' ? 'Pulver' : 'Kapseln');
@@ -5355,7 +6126,7 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
           : '';
         return `<tr>
           <td style="white-space:nowrap;font-weight:800;color:#0f766e;">${esc(amtLbl)}<br><span style="font-size:9px;font-weight:700;color:#64748b;">${esc(freqTxt)}</span></td>
-          <td><strong>${esc(prod.name)}</strong><br><span style="font-size:9.5px;color:#475569;">${esc(formTxt)}${prod.brand ? ' · ' + esc(prod.brand) : ''}${ieTxt}</span></td>
+          <td><strong>${esc(prod.name)}</strong><br><span style="font-size:9.5px;color:#475569;">${esc(formTxt)}${prod.brand ? ' · ' + esc(prod.brand) : ''}${ieTxt}</span>${optNote ? `<br><span class="ps-opt-tag">${esc(optNote)}</span>` : ''}</td>
           <td>${ings ? `<div>${ings}</div>` : ''}<div style="color:#0f766e;margin-top:2px;">→ ${esc(hint)}</div></td>
           ${cbCells}
         </tr>`;
@@ -5364,13 +6135,16 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
     }).join('');
 
     return `
-      <div class="ps-slot-banner ${slotClass}">${slotHeading}</div>
+      <div class="ps-slot-banner ${slotClass}" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>${slotHeading}</span>
+        <span>Gesamt: ${esc(slotTotalTxt)}</span>
+      </div>
       <table class="ps-table">
         <thead>
           <tr>
-            <th style="width:18%;">Menge</th>
+            <th style="width:18%;">Anzahl / Menge</th>
             <th style="width:30%;">Präparat &amp; Form</th>
-            <th>Inhaltsstoffe &amp; Robert-Franz-Hinweis</th>
+            <th>Inhaltsstoffe &amp; Einnahme-Hinweis</th>
             ${daysHead}
           </tr>
         </thead>
@@ -5378,68 +6152,62 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
       </table>`;
   };
 
+  // --- PAGE 1: Einnahmeplan + Infotafel + Gesamtmengen ---
   let infoHtml = '';
   if (opts.includeInfoBoard) {
     const diabLbl = prof.diabetesType2 === 'ja' ? 'Ja (Diabetes Typ 2)' : (prof.diabetesType2 === 'praediabetes' ? 'Prädiabetes' : 'Nein');
+    const ieChips = plan.ieTotals.map(e => `<span class="ps-total-chip" style="background:#fef3c7;border-color:#fcd34d;color:#92400e;"><strong>${esc(e.name)}:</strong> ${formatNum(e.sum)} I.E.</span>`).join('');
+    const stdChips = plan.totals.map(e => `<span class="ps-total-chip"><strong>${esc(e.name)}:</strong> ${formatNum(e.sum)} ${esc(e.unit)}${e.weekly ? ' (1×/W)' : ''}</span>`).join('');
     infoHtml = `
-      <div class="ps-sec">Persönliche Infotafel (${esc(pName)})</div>
+      <div class="ps-sec">Persönliche Infotafel &amp; Tages-Gesamtmengen (${esc(pName)})</div>
       <div class="ps-info-box">
-        <strong>Alter:</strong> ${esc(prof.age || '–')} Jahre &nbsp;·&nbsp;
+        <strong>Alter:</strong> ${esc(prof.age || '–')} J. &nbsp;·&nbsp;
         <strong>Geschlecht:</strong> ${esc(prof.gender || '–')} &nbsp;·&nbsp;
         <strong>Gewicht:</strong> ${prof.weight ? esc(prof.weight) + ' kg' : '–'}
-        ${goal ? ` &nbsp;·&nbsp; <strong>D3-Richtwert:</strong> ca. ${formatNum(goal.low)}–${formatNum(goal.high)} I.E./Tag` : ''}
+        ${goal ? ` &nbsp;·&nbsp; <strong>D3-Richtwert:</strong> ca. ${formatNum(goal.low)}–${formatNum(goal.high)} I.E.` : ''}
         &nbsp;·&nbsp; <strong>Diabetes Typ 2:</strong> ${esc(diabLbl)}
         ${prof.medications ? `<br><strong>Medikamente:</strong> ${esc(prof.medications)}` : ''}
         ${prof.conditions ? `<br><strong>Weitere Erkrankungen:</strong> ${esc(prof.conditions)}` : ''}
-      </div>`;
+      </div>
+      ${(ieChips || stdChips) ? `<div class="ps-totals" style="margin-bottom:6px;">${ieChips}${stdChips}</div>` : ''}`;
   }
 
   let planHtml = '';
   if (opts.includePlan) {
     planHtml = `
-      <div class="ps-sec">Optimierter Einnahmeplan nach Robert Franz (${plan.list.length} aktive Präparate)</div>
-      ${renderGroupTable(plan.morningGroups, 'ps-slot-morning', '☀️ MORGENS (vor / zum Frühstück)')}
-      ${renderGroupTable(plan.eveningGroups, 'ps-slot-evening', '🌙 ABENDS (zur Mahlzeit / vor dem Schlafen)')}
+      <div class="ps-sec">Einnahmeplan (${esc(modeLabel)} · ${plan.list.length} aktive Präparate)</div>
+      <div class="ps-sum-strip">
+        <span><strong>☀️ Morgens gesamt:</strong> ${esc(plan.morningSummary)}</span>
+        <span>&nbsp;|&nbsp;</span>
+        <span><strong>🌙 Abends gesamt:</strong> ${esc(plan.eveningSummary)}</span>
+      </div>
+      ${renderGroupTable(plan.morningGroups, 'ps-slot-morning', '☀️ MORGENS (vor / zum Frühstück)', plan.morningSummary)}
+      ${renderGroupTable(plan.eveningGroups, 'ps-slot-evening', '🌙 ABENDS (zur Mahlzeit / vor dem Schlafen)', plan.eveningSummary)}
       ${(!plan.morningGroups.length && !plan.eveningGroups.length) ? '<div style="color:#64748b;margin:6px 0;">Keine aktiven Präparate hinterlegt.</div>' : ''}`;
-  }
-
-  let totalsHtml = '';
-  if (opts.includeTotals && (plan.totals.length || plan.ieTotals.length)) {
-    const ieChips = plan.ieTotals.map(e => `<span class="ps-total-chip" style="background:#fef3c7;border-color:#fcd34d;color:#92400e;"><strong>${esc(e.name)}:</strong> ${formatNum(e.sum)} I.E.</span>`).join('');
-    const stdChips = plan.totals.map(e => `<span class="ps-total-chip"><strong>${esc(e.name)}:</strong> ${formatNum(e.sum)} ${esc(e.unit)}${e.weekly ? ' (1×/W)' : ''}</span>`).join('');
-    totalsHtml = `
-      <div class="ps-sec">Aktive Tages-Gesamtmengen &amp; I.E.</div>
-      <div class="ps-totals">${ieChips}${stdChips}</div>`;
   }
 
   let rfHtml = '';
   if (opts.includeRfEval) {
     const medAlertsHtml = ev.medicalAlerts.map(m => `<div class="ps-alert-box">${m}</div>`).join('');
     const pillarsHtml = ev.pillars.map(pl => `<span class="ps-pill ps-pill-${pl.status}">${pl.status === 'ok' ? '✓ ' : (pl.status === 'warn' ? '! ' : '✕ ')}${esc(pl.label)}</span>`).join('');
-    const optListHtml = ev.optimizations.length
-      ? `<ul style="margin:4px 0 0;padding-left:16px;">${ev.optimizations.map(o => `<li style="margin-bottom:3px;"><strong>${stripHtmlTags(o.title)}:</strong> ${esc(o.text)}</li>`).join('')}</ul>`
-      : '<div>Alle vorhandenen Produkte sind bereits optimal aufeinander abgestimmt.</div>';
     rfHtml = `
-      <div class="ps-sec">Robert-Franz-Bewertung &amp; Optimierung vorhandener Produkte</div>
+      <div class="ps-sec">Robert-Franz-Bewertung (${ev.score} / 100 Punkte)</div>
       ${medAlertsHtml}
       <div class="ps-rf-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <strong>Gesamtbewertung für ${esc(pName)}: ${ev.score} / 100 Punkte</strong>
-          <span style="color:#92400e;font-weight:700;">${esc(ev.verdict)}</span>
-        </div>
-        <div style="margin-bottom:5px;">${pillarsHtml}</div>
+        <div style="margin-bottom:4px;"><strong>Urteil:</strong> ${esc(ev.verdict)}</div>
+        <div style="margin-bottom:4px;">${pillarsHtml}</div>
         ${ev.strengths.length ? `<div><strong>Stärken:</strong> ${esc(ev.strengths.join(' '))}</div>` : ''}
-        ${ev.critiques.length ? `<div style="margin-top:3px;"><strong>Hinweise / Nachschärfen:</strong> ${esc(ev.critiques.join(' '))}</div>` : ''}
-        <div style="margin-top:5px;"><strong>Vorhandene Produkte optimaler einsetzen:</strong>${optListHtml}</div>
+        ${ev.critiques.length ? `<div style="margin-top:3px;"><strong>Nachschärfen:</strong> ${esc(ev.critiques.join(' '))}</div>` : ''}
       </div>`;
   }
 
-  return `
+  // --- PAGE 1 HTML ---
+  let pagesHtml = `
     <div class="ps-page">
       <div class="ps-header">
         <div>
           <h2>VitalPlan AI – Einnahmeplan nach Robert Franz</h2>
-          <small>Persönlicher Plan für <strong>${esc(pName)}</strong> · Kapseln, Tropfen &amp; Pulver (Fülllöffel)</small>
+          <small>Persönlicher Plan für <strong>${esc(pName)}</strong> · ${esc(modeLabel)}</small>
         </div>
         <div style="text-align:right;font-size:10.5px;">
           <div><strong>Stand:</strong> ${esc(dateStr)}</div>
@@ -5448,13 +6216,73 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
       </div>
       ${infoHtml}
       ${planHtml}
-      ${totalsHtml}
       ${rfHtml}
       <div class="ps-footer">
-        <span>VitalPlan AI v8.7 · Erstellt für ${esc(pName)}</span>
+        <span>VitalPlan AI v8.9 · Einnahmeplan ${esc(pName)}</span>
         <span>Stand: ${esc(dateStr)}</span>
       </div>
     </div>`;
+
+  // --- PAGE 2: Wirkungs-Zusammenfassung + Weitere Produkt-Empfehlungen ---
+  if (opts.includeEffects || opts.includeRecommendations) {
+    let effectsHtml = '';
+    if (opts.includeEffects) {
+      const effRows = plan.list.map(p => {
+        const rec = getPersonIntake(p, person);
+        const ings = (p.ingredients || []).map(i => `${esc(i.name)} ${i.amount} ${esc(i.unit)}${i.ie && i.unit !== 'IE' ? ` (${formatNum(Number(i.ie))} I.E.)` : ''}`).join(', ');
+        const effTxt = getProductEffectText(p, prof);
+        return `<tr>
+          <td style="width:27%;"><strong>${esc(p.name)}</strong><br><span style="font-size:9.2px;color:#475569;">${formatPersonIntakeShort(rec)}</span></td>
+          <td style="width:23%;font-size:9.8px;">${ings || '–'}</td>
+          <td>${esc(effTxt)}</td>
+        </tr>`;
+      }).join('');
+      effectsHtml = `
+        <div class="ps-sec">Zusammenfassung der eingenommenen Nahrungsergänzungsmittel &amp; deren Wirkung (${esc(pName)})</div>
+        <table class="ps-table">
+          <thead><tr><th>Präparat &amp; Einnahme</th><th>Wirkstoffe / Dosis</th><th>Wirkung &amp; Aufgabe im Körper</th></tr></thead>
+          <tbody>${effRows || '<tr><td colspan="3">Keine aktiven Präparate.</td></tr>'}</tbody>
+        </table>`;
+    }
+
+    let recsHtml = '';
+    if (opts.includeRecommendations) {
+      const recCards = recs.map(r => `
+        <div class="ps-rec-card ${r.inHouse ? 'is-house' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+            <strong>${r.inHouse ? '🏠 ' : '💡 '}${esc(r.title)}</strong>
+            <span class="ps-pill ${r.inHouse ? 'ps-pill-ok' : 'ps-pill-warn'}">${esc(r.inHouse ? 'Bereits im Haus (' + r.inHouseName + ')' : r.priority)}</span>
+          </div>
+          <div>${esc(r.reason)}</div>
+          <div style="color:#0f766e;margin-top:2px;"><strong>Empfohlener Einsatz:</strong> ${esc(r.doseTip)}</div>
+        </div>`).join('');
+      recsHtml = `
+        <div class="ps-sec">Empfehlungen für weitere Produkte, die ${esc(pName)} z. Zt. nicht einnimmt</div>
+        ${recCards || '<div>Aktuell sind alle Kern-Empfehlungen abgedeckt.</div>'}`;
+    }
+
+    pagesHtml += `
+      <div class="ps-page">
+        <div class="ps-header">
+          <div>
+            <h2>Wirkungs-Übersicht &amp; Produkt-Empfehlungen</h2>
+            <small>Persönliche Auswertung für <strong>${esc(pName)}</strong> nach Robert-Franz-Prinzipien</small>
+          </div>
+          <div style="text-align:right;font-size:10.5px;">
+            <div><strong>Stand:</strong> ${esc(dateStr)}</div>
+            <div>Aktive NEM: <strong>${plan.list.length}</strong></div>
+          </div>
+        </div>
+        ${effectsHtml}
+        ${recsHtml}
+        <div class="ps-footer">
+          <span>VitalPlan AI v8.9 · Wirkung &amp; Empfehlungen ${esc(pName)}</span>
+          <span>Stand: ${esc(dateStr)}</span>
+        </div>
+      </div>`;
+  }
+
+  return pagesHtml;
 }
 
 function buildPrintableDocumentHTML(opts) {
@@ -5478,7 +6306,7 @@ function buildPrintableDocumentHTML(opts) {
           </div>
           <div style="white-space:pre-wrap;font-size:11px;line-height:1.5;">${esc(cached.text)}</div>
           <div class="ps-footer">
-            <span>VitalPlan AI v8.7 · KI-Gutachten</span>
+            <span>VitalPlan AI v8.9 · KI-Gutachten</span>
             <span>Stand: ${esc(dateStr)}</span>
           </div>
         </div>`;
@@ -5516,7 +6344,7 @@ function cleanForPdfText(str) {
     .replace(/☀️/g, '[Morgens] ').replace(/🌙/g, '[Abends] ')
     .replace(/💧/g, '[Flüssig] ').replace(/🥄/g, '[Pulver] ').replace(/💊/g, '[Kapseln] ')
     .replace(/✅|✓/g, '[OK] ').replace(/⚠️/g, '[!] ').replace(/📅/g, '').replace(/🏠/g, '[Im Haus] ')
-    .replace(/🍇|🥑|🩸|🦋|🔥|⚡|⚖️|🦁|📋|📦|👨|👩|💑|🎯|🔎|👍|🔍|✨/g, '')
+    .replace(/💡|🍇|🥑|🩸|🦋|🔥|⚡|⚖️|🦁|📋|📦|👨|👩|💑|🎯|🔎|👍|🔍|✨/g, '')
     .replace(/→/g, '->')
     .replace(/×/g, 'x')
     .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\uFE0F]/gu, '')
@@ -5567,7 +6395,6 @@ function pdfWrapLines(text, maxWidth, fontSize, isBold = false) {
         cur = cand;
       } else {
         if (cur) lines.push(cur);
-        // Handle single very long word
         if (pdfEstTextWidth(w, fontSize, isBold) > maxWidth) {
           let part = '';
           for (let i = 0; i < w.length; i++) {
@@ -5589,6 +6416,7 @@ function pdfWrapLines(text, maxWidth, fontSize, isBold = false) {
 function createVitalPlanPdfBytes(opts) {
   const W = 595, H = 842, M = 38, CW = W - 2 * M;
   const dateStr = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const modeLabel = opts.mode === 'rf_optimized' ? 'Optimiert nach Robert Franz' : 'Aktueller Ist-Stand';
   const pages = [];
   let ops = [];
   let y = H - M;
@@ -5615,26 +6443,27 @@ function createVitalPlanPdfBytes(opts) {
   const drawSectionHead = (title) => {
     ensureSpace(26);
     y -= 6;
-    drawText(title.toUpperCase(), M, y - 10, 9.5, true, '0.059 0.463 0.431');
+    drawText(title.toUpperCase(), M, y - 10, 9.2, true, '0.059 0.463 0.431');
     drawRect(M, y - 14, CW, 1.3, '0.6 0.96 0.89', null);
     y -= 20;
   };
   const drawBoxParagraph = (title, bodyLines, fillRgb, borderRgb, accentRgb, textRgb = '0.1 0.14 0.22') => {
-    const lineH = 12.2;
-    const pad = 8;
+    const lineH = 11.8;
+    const pad = 7.5;
     const allLines = [];
-    if (title) allLines.push({ t: title, b: true });
+    if (title) {
+      pdfWrapLines(title, CW - pad * 2 - 4, 8.8, true).forEach(wl => allLines.push({ t: wl, b: true }));
+    }
     bodyLines.forEach(bl => {
-      const wrapped = pdfWrapLines(bl.t, CW - pad * 2 - 4, 8.8, !!bl.b);
-      wrapped.forEach((wl, idx) => allLines.push({ t: wl, b: !!bl.b && idx === 0 && bl.firstBoldOnly ? true : !!bl.b }));
+      const wrapped = pdfWrapLines(bl.t, CW - pad * 2 - 4, 8.5, !!bl.b);
+      wrapped.forEach(wl => allLines.push({ t: wl, b: !!bl.b }));
     });
     const boxH = pad * 2 + allLines.length * lineH;
-    ensureSpace(Math.min(boxH + 6, 260));
-    // If very tall, split cleanly line-by-line
+    ensureSpace(Math.min(boxH + 6, 220));
     if (y - boxH < 46) {
       allLines.forEach(ln => {
         ensureSpace(lineH + 4);
-        drawText(ln.t, M + 6, y - 10, 8.8, ln.b, textRgb);
+        drawText(ln.t, M + 6, y - 10, 8.5, ln.b, textRgb);
         y -= lineH;
       });
       y -= 4;
@@ -5642,59 +6471,68 @@ function createVitalPlanPdfBytes(opts) {
     }
     drawRect(M, y, CW, boxH, fillRgb, borderRgb, 0.7);
     if (accentRgb) drawRect(M, y, 3.5, boxH, accentRgb, null);
-    let cy = y - pad - 9;
+    let cy = y - pad - 8.8;
     allLines.forEach(ln => {
-      drawText(ln.t, M + pad + 3, cy, 8.8, ln.b, textRgb);
+      drawText(ln.t, M + pad + 3, cy, 8.5, ln.b, textRgb);
       cy -= lineH;
     });
-    y -= (boxH + 7);
+    y -= (boxH + 6);
   };
 
   const renderPersonSection = (person, isFirst) => {
     if (!isFirst) newPage();
     const pName = personLabel(person);
-    const plan = getStructuredPlanForPerson(person);
+    const plan = getStructuredPlanForPerson(person, opts.mode);
     const ev = evaluatePersonRF(person);
     const prof = ev.prof || {};
     const goal = calcWeightBasedD3Goal(prof.weight);
+    const recs = getAdditionalProductRecommendationsRF(person);
 
-    // Header Banner
+    // Header Banner Page 1
     drawRect(M, y, CW, 46, '0.059 0.463 0.431', null);
     drawText('VitalPlan AI - Einnahmeplan nach Robert Franz', M + 12, y - 19, 13.5, true, '1 1 1');
-    drawText(`Persönlicher Plan für ${pName}  |  Stand: ${dateStr}  |  Robert-Franz-Score: ${ev.score}/100`, M + 12, y - 35, 9, false, '0.92 0.99 0.97');
+    drawText(`Persönlicher Plan für ${pName}  |  ${modeLabel}  |  Stand: ${dateStr}  |  Score: ${ev.score}/100`, M + 12, y - 35, 8.8, false, '0.92 0.99 0.97');
     y -= 54;
 
-    // 1. Infotafel
+    // 1. Infotafel + Tages-Gesamtmengen
     if (opts.includeInfoBoard) {
-      drawSectionHead(`Persönliche Infotafel (${pName})`);
+      drawSectionHead(`Persönliche Infotafel & Gesamtmengen (${pName})`);
       const diabLbl = prof.diabetesType2 === 'ja' ? 'Ja (Diabetes Typ 2)' : (prof.diabetesType2 === 'praediabetes' ? 'Prädiabetes' : 'Nein');
       const infoLines = [
         { t: `Alter: ${prof.age || '-'} J.  |  Geschlecht: ${prof.gender || '-'}  |  Gewicht: ${prof.weight ? prof.weight + ' kg' : '-'}${goal ? `  |  D3-Richtwert: ca. ${formatNum(goal.low)}-${formatNum(goal.high)} I.E.` : ''}  |  Diabetes Typ 2: ${diabLbl}`, b: false }
       ];
       if (prof.medications) infoLines.push({ t: `Medikamente: ${prof.medications}`, b: false });
       if (prof.conditions) infoLines.push({ t: `Weitere Erkrankungen: ${prof.conditions}`, b: false });
+      const totParts = [
+        ...plan.ieTotals.map(e => `${e.name}: ${formatNum(e.sum)} I.E.`),
+        ...plan.totals.map(e => `${e.name}: ${formatNum(e.sum)} ${e.unit}${e.weekly ? ' (1x/W)' : ''}`)
+      ];
+      if (totParts.length) infoLines.push({ t: `Tages-Gesamtmengen: ${totParts.join(' | ')}`, b: false });
       drawBoxParagraph('', infoLines, '0.94 0.98 1', '0.73 0.90 0.99', '0.008 0.518 0.78');
     }
 
     // 2. Einnahmeplan Table
     if (opts.includePlan) {
-      drawSectionHead(`Optimierter Einnahmeplan (${plan.list.length} aktive Präparate)`);
+      drawSectionHead(`Einnahmeplan (${modeLabel} - ${plan.list.length} aktive Präparate)`);
+      drawBoxParagraph('', [
+        { t: `MORGENS GESAMT: ${plan.morningSummary}    |    ABENDS GESAMT: ${plan.eveningSummary}`, b: true }
+      ], '0.94 0.99 0.98', '0.6 0.96 0.89', '0.059 0.463 0.431', '0.067 0.369 0.349');
 
-      const drawSlotTable = (groups, slotLabel, bannerFill, bannerText) => {
+      const drawSlotTable = (groups, slotLabel, slotSum, bannerFill, bannerText) => {
         if (!groups.length) return;
         ensureSpace(44);
         drawRect(M, y, CW, 18, bannerFill, null);
-        drawText(slotLabel, M + 7, y - 12.5, 9.5, true, bannerText);
+        drawText(`${slotLabel}  (Gesamt: ${slotSum})`, M + 7, y - 12.5, 9, true, bannerText);
         y -= 21;
 
-        const wGrid = opts.includeWeekGrid ? 126 : 0; // 7 * 18pt
+        const wGrid = opts.includeWeekGrid ? 126 : 0;
         const col1 = 88;
         const col2 = 152;
         const col3 = CW - col1 - col2 - wGrid;
 
         const drawTableHead = () => {
           drawRect(M, y, CW, 16, '0.95 0.96 0.98', '0.8 0.84 0.88', 0.5);
-          drawText('Menge / Rhythmus', M + 4, y - 11, 8, true, '0.2 0.25 0.33');
+          drawText('Anzahl / Menge', M + 4, y - 11, 8, true, '0.2 0.25 0.33');
           drawText('Präparat & Form', M + col1 + 4, y - 11, 8, true, '0.2 0.25 0.33');
           drawText('Wirkstoffe & Hinweis', M + col1 + col2 + 4, y - 11, 8, true, '0.2 0.25 0.33');
           if (opts.includeWeekGrid) {
@@ -5709,24 +6547,30 @@ function createVitalPlanPdfBytes(opts) {
         groups.forEach(g => {
           ensureSpace(34);
           drawRect(M, y, CW, 14, '0.94 0.99 0.98', '0.8 0.84 0.88', 0.4);
-          drawText(g.title, M + 4, y - 10, 8, true, '0.059 0.463 0.431');
+          drawText(g.title, M + 4, y - 10, 7.8, true, '0.059 0.463 0.431');
           y -= 14;
 
-          g.items.forEach(({ prod, rec, amt, hint }) => {
+          g.items.forEach(({ prod, rec, amt, hint, optNote }) => {
             const amtLbl = formatIntakeAmountLabel(amt, rec.unit);
             const freqTxt = rec.freq === 'weekly' ? `1x/Woche (${WEEKDAY_SHORT[rec.weekday]})` : 'Täglich';
             const formTxt = prod.form === 'liquid' ? 'Flüssig' : (prod.form === 'powder' ? 'Pulver' : 'Kapseln');
             const ings = (prod.ingredients || []).map(i => `${i.name} ${i.amount} ${i.unit}${i.ie && i.unit !== 'IE' ? ` (${formatNum(Number(i.ie))} I.E.)` : ''}`).join(', ');
             const ieNote = prod.ieAmount ? ` | ${formatNum(Number(prod.ieAmount))} I.E.` : '';
 
-            const c1Lines = [...pdfWrapLines(amtLbl, col1 - 8, 8.5, true), ...pdfWrapLines(freqTxt, col1 - 8, 7.5, false)];
-            const c2Lines = [...pdfWrapLines(prod.name, col2 - 8, 8.5, true), ...pdfWrapLines(`${formTxt}${prod.brand ? ' | ' + prod.brand : ''}${ieNote}`, col2 - 8, 7.5, false)];
+            const c1Lines = [...pdfWrapLines(amtLbl, col1 - 8, 8.5, true), ...pdfWrapLines(freqTxt, col1 - 8, 7.4, false)];
+            const nameWrapped = pdfWrapLines(prod.name, col2 - 8, 8.4, true);
+            const c2Lines = [
+              ...nameWrapped,
+              ...pdfWrapLines(`${formTxt}${prod.brand ? ' | ' + prod.brand : ''}${ieNote}`, col2 - 8, 7.4, false),
+              ...(optNote ? pdfWrapLines(`[${optNote}]`, col2 - 8, 7.2, false) : [])
+            ];
+            const ingWrapped = ings ? pdfWrapLines(ings, col3 - 8, 7.7, false) : [];
             const c3Lines = [
-              ...(ings ? pdfWrapLines(ings, col3 - 8, 7.8, false) : []),
-              ...pdfWrapLines('-> ' + hint, col3 - 8, 7.8, false)
+              ...ingWrapped,
+              ...pdfWrapLines('-> ' + hint, col3 - 8, 7.7, false)
             ];
             const maxLines = Math.max(c1Lines.length, c2Lines.length, c3Lines.length, 2);
-            const rowH = Math.max(22, maxLines * 10.2 + 8);
+            const rowH = Math.max(22, maxLines * 10 + 8);
 
             if (y - rowH < 46) {
               newPage();
@@ -5734,16 +6578,17 @@ function createVitalPlanPdfBytes(opts) {
             }
 
             drawRect(M, y, CW, rowH, '1 1 1', '0.8 0.84 0.88', 0.45);
-            // Vertical dividers
             drawRect(M + col1, y, 0.4, rowH, '0.82 0.86 0.90', null);
             drawRect(M + col1 + col2, y, 0.4, rowH, '0.82 0.86 0.90', null);
             if (opts.includeWeekGrid) drawRect(M + col1 + col2 + col3, y, 0.4, rowH, '0.82 0.86 0.90', null);
 
-            c1Lines.forEach((ln, idx) => drawText(ln, M + 4, y - 10.5 - idx * 10.2, idx === 0 ? 8.5 : 7.5, idx === 0, idx === 0 ? '0.059 0.463 0.431' : '0.39 0.45 0.55'));
-            const nameLineCount = pdfWrapLines(prod.name, col2 - 8, 8.5, true).length;
-            c2Lines.forEach((ln, idx) => drawText(ln, M + col1 + 4, y - 10.5 - idx * 10.2, idx < nameLineCount ? 8.4 : 7.4, idx < nameLineCount, idx < nameLineCount ? '0.06 0.09 0.16' : '0.35 0.42 0.52'));
-            const ingLineCount = ings ? pdfWrapLines(ings, col3 - 8, 7.8, false).length : 0;
-            c3Lines.forEach((ln, idx) => drawText(ln, M + col1 + col2 + 4, y - 10.5 - idx * 10.2, 7.8, false, idx >= ingLineCount ? '0.059 0.463 0.431' : '0.15 0.2 0.28'));
+            c1Lines.forEach((ln, idx) => drawText(ln, M + 4, y - 10.5 - idx * 10, idx === 0 ? 8.5 : 7.4, idx === 0, idx === 0 ? '0.059 0.463 0.431' : '0.39 0.45 0.55'));
+            c2Lines.forEach((ln, idx) => {
+              const isName = idx < nameWrapped.length;
+              const isOpt = optNote && idx >= c2Lines.length - pdfWrapLines(`[${optNote}]`, col2 - 8, 7.2, false).length;
+              drawText(ln, M + col1 + 4, y - 10.5 - idx * 10, isName ? 8.4 : 7.3, isName, isOpt ? '0.70 0.33 0.04' : (isName ? '0.06 0.09 0.16' : '0.35 0.42 0.52'));
+            });
+            c3Lines.forEach((ln, idx) => drawText(ln, M + col1 + col2 + 4, y - 10.5 - idx * 10, 7.7, false, idx >= ingWrapped.length ? '0.059 0.463 0.431' : '0.15 0.2 0.28'));
 
             if (opts.includeWeekGrid) {
               [1, 2, 3, 4, 5, 6, 0].forEach((wd, idx) => {
@@ -5762,38 +6607,91 @@ function createVitalPlanPdfBytes(opts) {
         y -= 7;
       };
 
-      drawSlotTable(plan.morningGroups, 'MORGENS (vor / zum Frühstück)', '0.996 0.953 0.78', '0.57 0.25 0.055');
-      drawSlotTable(plan.eveningGroups, 'ABENDS (zur Mahlzeit / vor dem Schlafen)', '0.88 0.906 1', '0.215 0.188 0.64');
+      drawSlotTable(plan.morningGroups, 'MORGENS (vor / zum Frühstück)', plan.morningSummary, '0.996 0.953 0.78', '0.57 0.25 0.055');
+      drawSlotTable(plan.eveningGroups, 'ABENDS (zur Mahlzeit / vor dem Schlafen)', plan.eveningSummary, '0.88 0.906 1', '0.215 0.188 0.64');
     }
 
-    // 3. Tages-Gesamtmengen & I.E.
-    if (opts.includeTotals && (plan.totals.length || plan.ieTotals.length)) {
-      drawSectionHead('Aktive Tages-Gesamtmengen & I.E.');
-      const parts = [
-        ...plan.ieTotals.map(e => `${e.name}: ${formatNum(e.sum)} I.E.`),
-        ...plan.totals.map(e => `${e.name}: ${formatNum(e.sum)} ${e.unit}${e.weekly ? ' (1x/W)' : ''}`)
-      ];
-      drawBoxParagraph('', [{ t: parts.join('   |   '), b: false }], '0.97 0.98 0.99', '0.85 0.88 0.92', '0.059 0.463 0.431');
-    }
-
-    // 4. Robert-Franz-Bewertung & Optimierung
+    // 3. Robert-Franz-Bewertung
     if (opts.includeRfEval) {
-      drawSectionHead('Robert-Franz-Bewertung & Optimierung vorhandener Produkte');
+      drawSectionHead(`Robert-Franz-Bewertung (${ev.score} / 100 Punkte)`);
       ev.medicalAlerts.forEach(m => {
         drawBoxParagraph('Wichtiger Medikamenten-/Gesundheitshinweis:', [{ t: stripHtmlTags(m), b: false }], '0.996 0.95 0.95', '0.98 0.65 0.65', '0.86 0.15 0.15', '0.5 0.11 0.11');
       });
-
       const pillarStr = ev.pillars.map(pl => `${pl.status === 'ok' ? '[OK]' : (pl.status === 'warn' ? '[!]' : '[Fehlt]')} ${pl.label}`).join('  |  ');
-      const rfLines = [
-        { t: `5-Säulen-Status: ${pillarStr}`, b: false }
-      ];
+      const rfLines = [{ t: `5-Säulen-Status: ${pillarStr}`, b: false }];
       if (ev.strengths.length) rfLines.push({ t: `Stärken: ${ev.strengths.join(' ')}`, b: false });
       if (ev.critiques.length) rfLines.push({ t: `Wo Robert Franz nachschärfen würde: ${ev.critiques.join(' ')}`, b: false });
       drawBoxParagraph(`Gesamturteil für ${pName}: ${ev.score} / 100 Punkte - ${ev.verdict}`, rfLines, '1 0.984 0.92', '0.988 0.827 0.30', '0.85 0.47 0.02');
+    }
 
-      if (ev.optimizations.length) {
-        const optLines = ev.optimizations.map(o => ({ t: `* ${stripHtmlTags(o.title)}: ${o.text}`, b: false }));
-        drawBoxParagraph('Vorhandene Produkte optimaler einsetzen (ohne Neukauf):', optLines, '0.94 0.99 0.98', '0.6 0.96 0.89', '0.059 0.463 0.431');
+    // 4. Neue Seite für Wirkung aller eingenommenen NEM + Empfehlungen für weitere Produkte
+    if (opts.includeEffects || opts.includeRecommendations) {
+      newPage();
+      drawRect(M, y, CW, 42, '0.059 0.463 0.431', null);
+      drawText(`Wirkungs-Übersicht & Weitere Empfehlungen - ${pName}`, M + 12, y - 18, 12.5, true, '1 1 1');
+      drawText(`Zusammenfassung aller eingenommenen NEM & Empfehlungen nach Robert Franz  |  Stand: ${dateStr}`, M + 12, y - 33, 8.6, false, '0.92 0.99 0.97');
+      y -= 50;
+
+      if (opts.includeEffects) {
+        drawSectionHead(`Zusammenfassung & Wirkung der eingenommenen NEM (${pName})`);
+        const c1 = 135, c2 = 115, c3 = CW - c1 - c2;
+        const drawEffHead = () => {
+          drawRect(M, y, CW, 16, '0.95 0.96 0.98', '0.8 0.84 0.88', 0.5);
+          drawText('Präparat & Einnahme', M + 4, y - 11, 8, true, '0.2 0.25 0.33');
+          drawText('Wirkstoffe / Dosis', M + c1 + 4, y - 11, 8, true, '0.2 0.25 0.33');
+          drawText('Wirkung & Aufgabe im Körper', M + c1 + c2 + 4, y - 11, 8, true, '0.2 0.25 0.33');
+          y -= 16;
+        };
+        drawEffHead();
+
+        plan.list.forEach(p => {
+          const rec = getPersonIntake(p, person);
+          const intakeTxt = stripHtmlTags(formatPersonIntakeShort(rec));
+          const ings = (p.ingredients || []).map(i => `${i.name} ${i.amount} ${i.unit}${i.ie && i.unit !== 'IE' ? ` (${formatNum(Number(i.ie))} I.E.)` : ''}`).join(', ') || '-';
+          const effTxt = getProductEffectText(p, prof);
+
+          const pNameWrapped = pdfWrapLines(p.name, c1 - 8, 8.3, true);
+          const col1Lines = [...pNameWrapped, ...pdfWrapLines(intakeTxt, c1 - 8, 7.4, false)];
+          const col2Lines = pdfWrapLines(ings, c2 - 8, 7.6, false);
+          const col3Lines = pdfWrapLines(effTxt, c3 - 8, 7.8, false);
+          const maxL = Math.max(col1Lines.length, col2Lines.length, col3Lines.length, 2);
+          const rowH = Math.max(22, maxL * 10 + 8);
+
+          if (y - rowH < 46) {
+            newPage();
+            drawEffHead();
+          }
+          drawRect(M, y, CW, rowH, '1 1 1', '0.8 0.84 0.88', 0.45);
+          drawRect(M + c1, y, 0.4, rowH, '0.82 0.86 0.90', null);
+          drawRect(M + c1 + c2, y, 0.4, rowH, '0.82 0.86 0.90', null);
+
+          col1Lines.forEach((ln, idx) => drawText(ln, M + 4, y - 10.5 - idx * 10, idx < pNameWrapped.length ? 8.3 : 7.3, idx < pNameWrapped.length, idx < pNameWrapped.length ? '0.06 0.09 0.16' : '0.059 0.463 0.431'));
+          col2Lines.forEach((ln, idx) => drawText(ln, M + c1 + 4, y - 10.5 - idx * 10, 7.6, false, '0.22 0.28 0.36'));
+          col3Lines.forEach((ln, idx) => drawText(ln, M + c1 + c2 + 4, y - 10.5 - idx * 10, 7.8, false, '0.1 0.14 0.22'));
+          y -= rowH;
+        });
+        y -= 8;
+      }
+
+      if (opts.includeRecommendations) {
+        drawSectionHead(`Empfehlungen für weitere Produkte, die ${pName} z. Zt. nicht nimmt`);
+        if (!recs.length) {
+          drawBoxParagraph('', [{ t: 'Alle Kern-Empfehlungen nach Robert Franz sind bereits im aktiven Plan abgedeckt.', b: false }], '0.94 0.99 0.95', '0.53 0.94 0.67', '0.08 0.5 0.24');
+        } else {
+          recs.forEach(r => {
+            const tag = r.inHouse ? `[Bereits im Haus: ${r.inHouseName}]` : `[${r.priority}]`;
+            drawBoxParagraph(
+              `${r.title}  ${tag}`,
+              [
+                { t: r.reason, b: false },
+                { t: `Empfohlener Einsatz: ${r.doseTip}`, b: false }
+              ],
+              r.inHouse ? '0.93 0.99 0.96' : '0.96 0.95 1',
+              r.inHouse ? '0.43 0.91 0.72' : '0.77 0.71 0.99',
+              r.inHouse ? '0.02 0.59 0.41' : '0.49 0.23 0.93'
+            );
+          });
+        }
       }
     }
   };
@@ -5827,11 +6725,11 @@ function createVitalPlanPdfBytes(opts) {
   const totalPages = pages.length;
   pages.forEach((pOps, idx) => {
     pOps.push(`q 0.85 0.88 0.92 rg ${M} 32 ${CW} 0.6 re f Q`);
-    pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${M} 20 Td ${pdfHexWinAnsi(`VitalPlan AI v8.7 | Einnahmeplan nach Robert Franz | Stand: ${dateStr}`)} Tj ET Q`);
+    pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${M} 20 Td ${pdfHexWinAnsi(`VitalPlan AI v8.9 | Einnahmeplan nach Robert Franz | Stand: ${dateStr}`)} Tj ET Q`);
     pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${W - M - 48} 20 Td ${pdfHexWinAnsi(`Seite ${idx + 1} / ${totalPages}`)} Tj ET Q`);
   });
 
-  // Assemble PDF 1.4 object graph (pure ASCII -> 1 char == 1 byte)
+  // Assemble PDF 1.4 object graph
   const objects = [];
   const addObj = (body) => { objects.push(body); return objects.length; };
 
@@ -5877,7 +6775,7 @@ function downloadRobertFranzPDF() {
     const bytes = createVitalPlanPdfBytes(opts);
     const blob = new Blob([bytes], { type: 'application/pdf' });
     const scopeSuffix = opts.scope === 'both' ? 'Christian_Elke' : (opts.scope === 'elke' ? 'Elke' : 'Christian');
-    const fname = `VitalPlan_Robert_Franz_${scopeSuffix}_${getDateKey(0)}.pdf`;
+    const fname = `VitalPlan_Robert_Franz_Komplett_${scopeSuffix}_${getDateKey(0)}.pdf`;
     const a = document.createElement('a');
     const url = URL.createObjectURL(blob);
     a.href = url;
@@ -5911,6 +6809,19 @@ addIngredientRow();
 renderCommentsEditor();
 updateSpecCount();
 updateNetStatus();
+(function applyDeviceStartPerson() {
+  const urlP = new URLSearchParams(location.search).get('person');
+  if (urlP === 'elke' || urlP === 'christian') {
+    localStorage.setItem('vp_device_default_person', urlP);
+    activePerson = urlP;
+    if (!location.search.includes('share_')) {
+      history.replaceState(null, '', location.pathname);
+    }
+  } else {
+    const defP = localStorage.getItem('vp_device_default_person');
+    if (defP === 'elke' || defP === 'christian') activePerson = defP;
+  }
+})();
 setPerson(activePerson);
 renderRFGuide();
 checkIncomingImports();

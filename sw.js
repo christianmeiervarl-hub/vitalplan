@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalplan-v8-7-druck-pdf';
+const CACHE_NAME = 'vitalplan-v8-9-rf-autosave';
 const ASSETS = [
   './',
   './index.html',
