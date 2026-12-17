@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan AI v8 – Amazon Pro Transfer</title>
+  <title>VitalPlan AI v8.1 – Amazon Pro (Stück & Gramm)</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -381,7 +381,7 @@
     <div class="brand">
       <div class="brand-logo">💊💧</div>
       <div>
-        <h1>VitalPlan AI <span class="ver-pill">v8 · Amazon Pro</span></h1>
+        <h1>VitalPlan AI <span class="ver-pill">v8.1 · Amazon Pro</span></h1>
         <small>Komplett-Transfer · I.E. · Zutaten · Nährwerte · KI-Plan</small>
       </div>
     </div>
@@ -641,24 +641,30 @@
         <input type="text" id="fDeactReason" placeholder="z.B. Ersetzt durch anderes Präparat / Aufgebraucht" />
       </div>
 
-      <!-- 2. AMAZON, PACKUNG, MENGE & PREIS -->
-      <div class="sec-head">2. Amazon ASIN, Packung, Menge &amp; Preis</div>
-      <div class="row-4">
+      <!-- 2. AMAZON, PACKUNG, MENGE (STÜCK & GRAMM/ML) & PREIS -->
+      <div class="sec-head">2. Amazon ASIN, Packung, Menge (Stück &amp; g/ml) &amp; Preis</div>
+      <div class="row-3">
+        <div>
+          <label>Menge in Stück / Kapseln / Tropfen</label>
+          <input type="text" id="fQuantityPieces" placeholder="z.B. 180 Stück / 120 Kapseln / 1.700 Tropfen" />
+        </div>
+        <div>
+          <label>Menge in Gramm / ml (Gewicht / Volumen)</label>
+          <input type="text" id="fQuantityWeight" placeholder="z.B. 112 g / 50 ml" />
+        </div>
+        <div>
+          <label>Preis (Grundpreis)</label>
+          <input type="text" id="fPrice" placeholder="z.B. 19,95 € (0,11 €/Stück)" />
+        </div>
+      </div>
+      <div class="row-2">
         <div>
           <label>Amazon ASIN</label>
           <input type="text" id="fAsin" placeholder="B0..." />
         </div>
         <div>
-          <label>Menge / Inhalt</label>
-          <input type="text" id="fQuantity" placeholder="z.B. 180 Kapseln / 50 ml" />
-        </div>
-        <div>
           <label>Packung / Vorrat</label>
           <input type="text" id="fPack" placeholder="z.B. Braunglas · 90 Tage" />
-        </div>
-        <div>
-          <label>Preis (Grundpreis)</label>
-          <input type="text" id="fPrice" placeholder="z.B. 19,95 € (0,11 €/Stk)" />
         </div>
       </div>
 
@@ -1068,6 +1074,26 @@ function formatNutritionSummary(nObj) {
   return (nObj.per ? `${nObj.per}: ` : '') + parts.join(', ');
 }
 
+function splitQuantityLegacy(qStr) {
+  const s = String(qStr || '').trim();
+  if (!s) return { pieces: '', weight: '' };
+  const piecesM = s.match(/(\d{1,4}(?:\.\d{3})?\s*(?:Stück|Stk\.?|Kapseln|Kapsel|Tabletten|Tablette|Softgels?|Presslinge?|Dragees?|Gummis?|Beutel|Sachets?|Tropfen)\b)/i);
+  const weightM = s.match(/(\d+(?:[.,]\d+)?\s*(?:kg|g|Gramm|ml|l|Liter)\b)/i);
+  return {
+    pieces: piecesM ? piecesM[1].replace(/\bStk\.?/i, 'Stück') : '',
+    weight: weightM ? weightM[1].replace(/\bGramm\b/i, 'g') : ''
+  };
+}
+
+function formatCombinedQuantity(pieces, weight, fallback = '') {
+  const p = String(pieces || '').trim();
+  const w = String(weight || '').trim();
+  if (p && w) return `${p} (${w})`;
+  if (p) return p;
+  if (w) return w;
+  return String(fallback || '').trim();
+}
+
 function normalizeProduct(p) {
   const nObj = normalizeNutritionObj(p);
   const ings = Array.isArray(p.ingredients) ? p.ingredients.map(i => ({
@@ -1093,7 +1119,13 @@ function normalizeProduct(p) {
     slot: p.slot || 'morning',
     dose: p.dose || '',
     servings: p.servings || '',
-    quantity: p.quantity || '',
+    quantityPieces: p.quantityPieces || splitQuantityLegacy(p.quantity || '').pieces,
+    quantityWeight: p.quantityWeight || splitQuantityLegacy(p.quantity || '').weight,
+    quantity: formatCombinedQuantity(
+      p.quantityPieces || splitQuantityLegacy(p.quantity || '').pieces,
+      p.quantityWeight || splitQuantityLegacy(p.quantity || '').weight,
+      p.quantity || ''
+    ),
     packSize: p.packSize || '',
     price: p.price || '',
     asin: (p.asin || '').toUpperCase(),
@@ -1289,9 +1321,12 @@ function normalizeUnit(u) {
   if (low === 'ie' || low === 'iu') return 'IE';
   if (low === 'µg' || low === 'μg' || low === 'ug' || low === 'mcg') return 'µg';
   if (low === 'mg') return 'mg';
-  if (low === 'g') return 'g';
+  if (low === 'g' || low === 'gramm') return 'g';
   if (low === 'ml') return 'ml';
   if (low === 'fu') return 'FU';
+  if (low === 'stück' || low === 'stueck' || low === 'stk') return 'Stück';
+  if (low.startsWith('kapsel')) return 'Kapseln';
+  if (low.startsWith('tablett')) return 'Tabletten';
   if (low.startsWith('tropfen')) return 'Tropfen';
   if (low === '%') return '%';
   return u;
@@ -1406,7 +1441,7 @@ function parseAmazonDump(rawText, extraMeta = {}) {
   // Parse additional "Key : Value" or "Key\tValue" product specs from raw text
   const specKeys = [
     'Marke', 'Hersteller', 'Artikelform', 'Primärer Ergänzungstyp', 'Netto-Stückzahl',
-    'Netto-Volumen', 'Nettogewicht', 'Stückzahl', 'Geschmack', 'Altersbereich',
+    'Netto-Volumen', 'Nettogewicht', 'Stückzahl', 'Anzahl der Einheiten', 'Anzahl', 'Geschmack', 'Altersbereich',
     'Besondere Merkmale', 'Diät-Typ', 'Ursprungsland', 'Herkunftsland', 'Produktabmessungen',
     'Artikelgewicht', 'Modellnummer', 'PZN', 'EAN', 'GTIN', 'ASIN', 'Im Angebot von Amazon.de seit',
     'Verpackungsinformationen', 'Einheiten'
@@ -1463,10 +1498,42 @@ function parseAmazonDump(rawText, extraMeta = {}) {
   const unitPriceM = text.match(/\(\s*\d{1,3},\d{2}\s*€\s*\/\s*[^)]{1,20}\)/);
   const price = [extraMeta.price || (priceM ? priceM[1] : ''), extraMeta.unitPrice || (unitPriceM ? unitPriceM[0] : '')].filter(Boolean).join(' ');
 
-  const qtyFromSpecs = specs['Netto-Stückzahl'] || specs['Stückzahl'] || specs['Netto-Volumen'] || specs['Einheiten'] || specs['Nettogewicht'] || '';
-  const qtyFromText = text.match(/(\d{1,4}\s*(?:Kapseln|Tabletten|Softgels|Presslinge|Stück|Tropfen|ml|g)\b)/i)?.[1] || '';
-  const quantity = extraMeta.quantity || qtyFromSpecs || qtyFromText;
+  // Extract BOTH piece count (Stück / Kapseln / Tabletten / Tropfen) AND weight/volume (g / ml)
+  const specPiecesRaw = [
+    specs['Netto-Stückzahl'], specs['Stückzahl'], specs['Anzahl der Einheiten'], specs['Anzahl'],
+    /stück|stk|kapsel|tablett|softgel|pressling|dragee|tropfen/i.test(specs['Einheiten'] || '') ? specs['Einheiten'] : ''
+  ].filter(Boolean).join(' ');
+  const piecesRx = /(\d{1,4}(?:\.\d{3})?\s*(?:Stück|Stk\.?|Kapseln|Kapsel|Tabletten|Tablette|Softgels?|Presslinge?|Dragees?|Gummis?|Beutel|Sachets?|Tropfen)\b)/i;
+  let quantityPieces = extraMeta.quantityPieces || (specPiecesRaw.match(piecesRx)?.[1] || '');
+  if (!quantityPieces && specs['Stückzahl'] && /^\d{1,4}$/.test(specs['Stückzahl'].trim())) {
+    quantityPieces = specs['Stückzahl'].trim() + ' Stück';
+  }
+  if (!quantityPieces) {
+    // Prefer match in product title first, then full text
+    quantityPieces = (name.match(piecesRx)?.[1] || text.match(piecesRx)?.[1] || '');
+  }
+  if (quantityPieces) {
+    quantityPieces = quantityPieces.replace(/\bStk\.?\b/i, 'Stück').replace(/\s+/g, ' ').trim();
+  }
 
+  const specWeightRaw = [
+    specs['Nettogewicht'], specs['Netto-Volumen'], specs['Artikelgewicht'],
+    /gramm|\bg\b|\bkg\b|\bml\b|\bliter\b/i.test(specs['Einheiten'] || '') ? specs['Einheiten'] : ''
+  ].filter(Boolean).join(' ');
+  const weightRx = /(\d+(?:[.,]\d+)?\s*(?:kg|g|Gramm|ml|Liter)\b)/i;
+  let quantityWeight = extraMeta.quantityWeight || (specWeightRaw.match(weightRx)?.[1] || '');
+  if (!quantityWeight) {
+    quantityWeight = (name.match(weightRx)?.[1] || text.match(/\b(?:Netto(?:gewicht|volumen|füllmenge)|Inhalt|Füllmenge)\s*[:\-]?\s*(\d+(?:[.,]\d+)?\s*(?:kg|g|Gramm|ml|Liter))\b/i)?.[1] || '');
+  }
+  if (quantityWeight) {
+    quantityWeight = quantityWeight
+      .replace(/\.0\s*(?=g|gramm|ml)/i, ' ')
+      .replace(/\bgramm\b/i, 'g')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  const quantity = formatCombinedQuantity(quantityPieces, quantityWeight, extraMeta.quantity || '');
   const supplyM = text.match(/(\d{1,3}\s*(?:Tage|Monate|Wochen|Portionen|Tagesdosen)\b)/i);
   const packSize = extraMeta.packSize || [specs['Verpackungsinformationen'] || specs['Artikelform'] || '', quantity, supplyM ? supplyM[1] : ''].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' · ');
   const servings = extraMeta.servings || (supplyM ? supplyM[1] : '');
@@ -1574,7 +1641,7 @@ function parseAmazonDump(rawText, extraMeta = {}) {
 
   return {
     name, brand, manufacturer, asin, amazonUrl, code,
-    quantity, packSize, price, servings, form, liquidHint, slot,
+    quantityPieces, quantityWeight, quantity, packSize, price, servings, form, liquidHint, slot,
     dose, ieAmount, ieText, ingredients, ingredientsList, usageHints,
     nutritionObj: nObj, description, allSpecs: specs,
     imageUrl: extraMeta.imageUrl || '',
@@ -1863,7 +1930,8 @@ Besuche den Robert Franz-Store
 Marke: Robert Franz
 Hersteller: Robert Franz Naturversand GmbH, Mainzer Str. 3, 97277 Neubrunn
 Artikelform: Tropfen
-Netto-Volumen: 50 ml (ca. 1.700 Tropfen)
+Netto-Volumen: 50 ml
+Netto-Stückzahl: 1.700 Tropfen
 Besondere Merkmale: Ohne Magnesiumstearat, Vegetarisch, Laborgeprüft
 Ursprungsland: Deutschland
 ASIN: B07DEMO123
@@ -1913,7 +1981,7 @@ async function fetchFromAmazonLink() {
 
   if (settings.apiKey && navigator.onLine) {
     const ai = await callGeminiJSON(`Suche auf amazon.de nach diesem Nahrungsergänzungsmittel (ASIN: ${asinDirect}, URL: ${targetUrl}). Antworte NUR als reines JSON:
-{"name":"","brand":"","manufacturer":"","asin":"","amazonUrl":"","quantity":"","packSize":"","price":"","servings":"","form":"liquid oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","ieAmount":0,"ieText":"","description":"","ingredientsList":"","usageHints":"","nutritionObj":{"per":"","energy":"","fat":"","satFat":"","carb":"","sugar":"","protein":"","salt":"","extra":""},"rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"","text":""}],"ingredients":[{"name":"","amount":0,"unit":"mg","ie":"","nrv":""}],"allSpecs":{}}`, true);
+{"name":"","brand":"","manufacturer":"","asin":"","amazonUrl":"","quantityPieces":"z.B. 180 Stück / 120 Kapseln","quantityWeight":"z.B. 112 g / 50 ml","packSize":"","price":"","servings":"","form":"liquid oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","ieAmount":0,"ieText":"","description":"","ingredientsList":"","usageHints":"","nutritionObj":{"per":"","energy":"","fat":"","satFat":"","carb":"","sugar":"","protein":"","salt":"","extra":""},"rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"","text":""}],"ingredients":[{"name":"","amount":0,"unit":"mg","ie":"","nrv":""}],"allSpecs":{}}`, true);
     if (ai && ai.name) {
       applyParsedToForm(ai, 'Über KI-Live-Suche von Amazon.de geladen!');
       showToast('Produktdaten per KI geladen!');
@@ -1949,7 +2017,7 @@ async function refinePastedTextWithAI() {
   if (!settings.apiKey) { showToast('Kein API-Key – lokaler Parser wird ausgeführt'); runUniversalPasteImport(); return; }
   showToast('KI strukturiert alle Amazon-Daten...');
   const ai = await callGeminiJSON(`Extrahiere ALLE Produktinfos aus diesem Amazon.de-Text als reines JSON:
-{"name":"","brand":"","manufacturer":"","asin":"","quantity":"","packSize":"","price":"","servings":"","form":"liquid oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","ieAmount":"","ieText":"","description":"","ingredientsList":"","usageHints":"","nutritionObj":{"per":"","energy":"","fat":"","satFat":"","carb":"","sugar":"","protein":"","salt":"","extra":""},"rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"","text":""}],"ingredients":[{"name":"","amount":0,"unit":"mg","ie":"","nrv":""}],"allSpecs":{}}
+{"name":"","brand":"","manufacturer":"","asin":"","quantityPieces":"z.B. 180 Stück / 120 Kapseln","quantityWeight":"z.B. 112 g / 50 ml","packSize":"","price":"","servings":"","form":"liquid oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","ieAmount":"","ieText":"","description":"","ingredientsList":"","usageHints":"","nutritionObj":{"per":"","energy":"","fat":"","satFat":"","carb":"","sugar":"","protein":"","salt":"","extra":""},"rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"","text":""}],"ingredients":[{"name":"","amount":0,"unit":"mg","ie":"","nrv":""}],"allSpecs":{}}
 Text:\n${raw.slice(0, 9000)}`, false);
   if (ai && ai.name) { applyParsedToForm(ai, 'Mit Gemini-KI vollständig strukturiert!'); showToast('Fertig!'); }
   else runUniversalPasteImport();
@@ -1998,7 +2066,11 @@ function applyParsedToForm(p, bannerTitle = 'Automatisch übernommen') {
   if (p.asin) document.getElementById('fAsin').value = p.asin;
   if (p.amazonUrl) document.getElementById('fAmazonUrl').value = p.amazonUrl;
   if (p.code) document.getElementById('fCode').value = p.code;
-  if (p.quantity) document.getElementById('fQuantity').value = p.quantity;
+  const splitQ = splitQuantityLegacy(p.quantity || '');
+  const qp = p.quantityPieces || splitQ.pieces;
+  const qw = p.quantityWeight || splitQ.weight;
+  if (qp) document.getElementById('fQuantityPieces').value = qp;
+  if (qw) document.getElementById('fQuantityWeight').value = qw;
   if (p.packSize) document.getElementById('fPack').value = p.packSize;
   if (p.price) document.getElementById('fPrice').value = p.price;
   if (p.servings) document.getElementById('fServings').value = p.servings;
@@ -2050,6 +2122,7 @@ function applyParsedToForm(p, bannerTitle = 'Automatisch übernommen') {
     p.name ? `<strong>${esc(p.name)}</strong>` : '',
     p.brand ? `Marke: ${esc(p.brand)}` : '',
     p.form === 'liquid' ? '💧 Flüssigkeit' : '💊 Kapseln',
+    (p.quantityPieces || p.quantityWeight) ? `📦 ${esc(formatCombinedQuantity(p.quantityPieces, p.quantityWeight))}` : '',
     `${(p.ingredients || []).length} Inhaltsstoff(e)`,
     p.ieAmount ? `☀️ ${formatNum(Number(p.ieAmount))} I.E.` : '',
     p.dose ? '✅ Dosierung' : '',
@@ -2402,7 +2475,7 @@ function renderProducts() {
     if (prodFormFilter !== 'all' && p.form !== prodFormFilter) return false;
     if (!q) return true;
     const blob = [
-      p.name, p.brand, p.manufacturer, p.asin, p.code, p.dose, p.quantity, p.packSize, p.price,
+      p.name, p.brand, p.manufacturer, p.asin, p.code, p.dose, p.quantityPieces, p.quantityWeight, p.quantity, p.packSize, p.price,
       p.ieText, String(p.ieAmount), p.description, p.ingredientsList, p.usageHints, p.nutrition,
       p.reviewPros, p.reviewCons,
       Object.entries(p.allSpecs || {}).map(([k, v]) => k + ' ' + v).join(' '),
@@ -2440,7 +2513,7 @@ function renderProducts() {
             </div>
             <div class="small-muted">
               ${esc(p.brand || 'Marke')}${p.manufacturer && p.manufacturer !== p.brand ? ' · ' + esc(p.manufacturer) : ''}
-              ${p.quantity ? ' · <strong>Menge:</strong> ' + esc(p.quantity) : ''}
+              ${p.quantityPieces ? ' · <strong>Stückzahl:</strong> ' + esc(p.quantityPieces) : ''}${p.quantityWeight ? ' · <strong>Gewicht/Vol.:</strong> ' + esc(p.quantityWeight) : ''}
               ${p.price ? ' · <strong>Preis:</strong> ' + esc(p.price) : ''}
             </div>
             <div class="small-muted" style="margin-top:2px;"><strong>Dosierung:</strong> ${esc(p.dose || '–')}${p.servings ? ' (' + esc(p.servings) + ')' : ''}</div>
@@ -2459,6 +2532,8 @@ function renderProducts() {
           <summary>📋 Alle gespeicherten Produktdetails (Zutaten, Hinweise, Nährwerte, I.E., Beschreibung)</summary>
           <div class="detail-box">
             ${p.ieText ? `<div class="detail-kv"><b>I.E. Details:</b><span>${esc(p.ieText)}</span></div>` : ''}
+            ${p.quantityPieces ? `<div class="detail-kv"><b>Menge (Stück):</b><span>${esc(p.quantityPieces)}</span></div>` : ''}
+            ${p.quantityWeight ? `<div class="detail-kv"><b>Gewicht / Vol.:</b><span>${esc(p.quantityWeight)}</span></div>` : ''}
             ${p.packSize ? `<div class="detail-kv"><b>Packung:</b><span>${esc(p.packSize)}</span></div>` : ''}
             ${p.code ? `<div class="detail-kv"><b>EAN / PZN:</b><span>${esc(p.code)}</span></div>` : ''}
             ${p.form === 'liquid' && p.liquidHint ? `<div class="detail-kv"><b>Flüssigkeit:</b><span>${esc(p.liquidHint)}</span></div>` : ''}
@@ -2512,7 +2587,7 @@ function addIngredientRow(name = '', amount = '', unit = 'mg', ie = '', nrv = ''
   div.innerHTML = `
     <input type="text" class="ing-name" placeholder="Wirkstoff" value="${esc(name)}" />
     <input type="number" step="any" class="ing-amt" placeholder="Menge" value="${esc(amount)}" />
-    <select class="ing-unit">${['mg','µg','IE','g','ml','FU','Tropfen','%'].map(u => `<option value="${u}" ${u===unit?'selected':''}>${u}</option>`).join('')}</select>
+    <select class="ing-unit">${['mg','µg','IE','g','ml','Stück','Kapseln','Tabletten','Tropfen','FU','%'].map(u => `<option value="${u}" ${u===unit?'selected':''}>${u}</option>`).join('')}</select>
     <input type="text" class="ing-ie" placeholder="I.E." value="${esc(ie)}" />
     <input type="text" class="ing-nrv" placeholder="% NRV" value="${esc(nrv)}" />
     <button type="button" class="btn btn-danger btn-sm" style="padding:6px;" onclick="this.parentElement.remove()">✕</button>`;
@@ -2578,7 +2653,7 @@ function resetForm() {
   document.getElementById('extractResultBox').style.display = 'none';
   document.getElementById('formAutoBadge').style.display = 'none';
   selectProductForm('capsule');
-  ['fLiquidHint','fName','fBrand','fManufacturer','fDeactReason','fAsin','fQuantity','fPack','fPrice','fAmazonUrl','fCode','fDose','fServings','fIeAmount','fIeText','fIngredientsList','fUsageHints','nPer','nEnergy','nFat','nSatFat','nCarb','nSugar','nProtein','nSalt','fNutritionExtra','fDescription','fRating','fReviewCount','fReviewPros','fReviewCons','fImageUrl'].forEach(id => {
+  ['fLiquidHint','fName','fBrand','fManufacturer','fDeactReason','fAsin','fQuantityPieces','fQuantityWeight','fPack','fPrice','fAmazonUrl','fCode','fDose','fServings','fIeAmount','fIeText','fIngredientsList','fUsageHints','nPer','nEnergy','nFat','nSatFat','nCarb','nSugar','nProtein','nSalt','fNutritionExtra','fDescription','fRating','fReviewCount','fReviewPros','fReviewCons','fImageUrl'].forEach(id => {
     document.getElementById(id).value = '';
   });
   document.getElementById('fPerson').value = activePerson;
@@ -2609,7 +2684,8 @@ function editProduct(id) {
   document.getElementById('fDeactReason').value = p.deactivatedReason || '';
   toggleDeactReasonField();
   document.getElementById('fAsin').value = p.asin || '';
-  document.getElementById('fQuantity').value = p.quantity || '';
+  document.getElementById('fQuantityPieces').value = p.quantityPieces || '';
+  document.getElementById('fQuantityWeight').value = p.quantityWeight || '';
   document.getElementById('fPack').value = p.packSize || '';
   document.getElementById('fPrice').value = p.price || '';
   document.getElementById('fAmazonUrl').value = p.amazonUrl || '';
@@ -2690,7 +2766,9 @@ function saveProduct(silent = false) {
     slot: document.getElementById('fSlot').value,
     dose: document.getElementById('fDose').value.trim() || (document.getElementById('fForm').value === 'liquid' ? '5 Tropfen täglich' : '1 Kapsel täglich'),
     servings: document.getElementById('fServings').value.trim(),
-    quantity: document.getElementById('fQuantity').value.trim(),
+    quantityPieces: document.getElementById('fQuantityPieces').value.trim(),
+    quantityWeight: document.getElementById('fQuantityWeight').value.trim(),
+    quantity: formatCombinedQuantity(document.getElementById('fQuantityPieces').value.trim(), document.getElementById('fQuantityWeight').value.trim()),
     packSize: document.getElementById('fPack').value.trim(),
     price: document.getElementById('fPrice').value.trim(),
     asin,
