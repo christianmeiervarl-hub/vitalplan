@@ -10,12 +10,11 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan AI v7 – Amazon Direkt-Import</title>
+  <title>VitalPlan AI v8 – Amazon Pro Transfer</title>
   <style>
     :root {
       --primary: #0f766e;
       --primary-dark: #115e59;
-      --primary-light: #14b8a6;
       --primary-bg: #f0fdfa;
       --liquid: #0284c7;
       --liquid-bg: #e0f2fe;
@@ -27,8 +26,9 @@
       --amz-dark: #c2410c;
       --amz-bg: #fff7ed;
       --amz-border: #fdba74;
-      --accent: #d97706;
-      --accent-bg: #fffbeb;
+      --ie: #b45309;
+      --ie-bg: #fef3c7;
+      --ie-border: #fcd34d;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
       --ok: #15803d;
@@ -58,7 +58,7 @@
     }
     .header-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      max-width: 840px; margin: 0 auto;
+      max-width: 880px; margin: 0 auto;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
@@ -84,7 +84,7 @@
     .status-dot.offline { background: #fbbf24; }
 
     .top-bar {
-      max-width: 840px; margin: 10px auto 0; padding: 0 14px;
+      max-width: 880px; margin: 10px auto 0; padding: 0 14px;
       display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
     }
     .seg-group { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 12px; gap: 3px; }
@@ -94,10 +94,10 @@
     }
     .seg-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
 
-    main { max-width: 840px; margin: 0 auto; padding: 10px 14px calc(94px + var(--safe-bottom)); }
-    .view { display: none; animation: fadeIn 0.2s ease; }
+    main { max-width: 880px; margin: 0 auto; padding: 10px 14px calc(94px + var(--safe-bottom)); }
+    .view { display: none; animation: fadeIn 0.18s ease; }
     .view.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .card {
       background: var(--card); border-radius: var(--radius); padding: 15px;
@@ -106,6 +106,11 @@
     .card-title {
       font-size: 15px; font-weight: 800; margin: 0 0 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .sec-head {
+      font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--primary); margin: 16px 0 8px; padding-bottom: 5px;
+      border-bottom: 2px solid var(--primary-bg); display: flex; align-items: center; justify-content: space-between;
     }
 
     .date-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
@@ -127,9 +132,9 @@
     .chip-liquid { background: var(--liquid-bg); color: var(--liquid); border-color: var(--liquid-border); }
     .chip-capsule { background: var(--capsule-bg); color: var(--capsule); border-color: var(--capsule-border); }
     .chip-amz { background: var(--amz-bg); color: var(--amz); border-color: var(--amz-border); }
-    .chip-amber { background: var(--accent-bg); color: #b45309; border-color: #fde68a; }
+    .chip-ie { background: var(--ie-bg); color: var(--ie); border-color: var(--ie-border); }
+    .chip-amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
     .chip-green { background: var(--ok-bg); color: var(--ok); border-color: #bbf7d0; }
-    .chip-red { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
     .chip-muted { background: #e2e8f0; color: #475569; border-color: #cbd5e1; }
     .rating-badge {
       display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px;
@@ -170,11 +175,9 @@
       text-decoration: none;
     }
     .btn:active { opacity: 0.85; transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-amz { background: linear-gradient(135deg, #ea580c, #f97316); color: #fff; }
     .btn-liquid { background: var(--liquid); color: #fff; }
-    .btn-capsule { background: var(--capsule); color: #fff; }
     .btn-amber { background: #f59e0b; color: #fff; }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
     .btn-danger { background: #fee2e2; color: #b91c1c; }
@@ -183,34 +186,30 @@
     .btn-lg { padding: 13px 16px; font-size: 15px; border-radius: 14px; }
     .btn-block { width: 100%; }
 
-    /* Import Method Tabs */
-    .import-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;
-    }
+    .import-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .itab {
       border: 2px solid var(--border); background: #f8fafc; border-radius: 12px;
-      padding: 9px 6px; text-align: center; cursor: pointer; font-weight: 800; font-size: 12px;
+      padding: 8px 4px; text-align: center; cursor: pointer; font-weight: 800; font-size: 11.5px;
       color: #334155; transition: all 0.15s;
     }
-    .itab span { display: block; font-size: 18px; margin-bottom: 2px; }
+    .itab span { display: block; font-size: 17px; margin-bottom: 2px; }
     .itab.active { border-color: var(--amz); background: var(--amz-bg); color: var(--amz-dark); }
     .ipanel { display: none; }
     .ipanel.active { display: block; }
 
-    /* Bookmarklet drag pill */
     .bookmarklet-pill {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 18px; border-radius: 999px;
+      padding: 13px 20px; border-radius: 999px;
       background: linear-gradient(135deg, #ea580c, #f59e0b); color: #fff;
-      font-weight: 800; font-size: 14px; text-decoration: none;
-      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
-      border: 2px dashed rgba(255,255,255,0.6); cursor: grab;
+      font-weight: 800; font-size: 14.5px; text-decoration: none;
+      box-shadow: 0 4px 16px rgba(234, 88, 12, 0.38);
+      border: 2px dashed rgba(255,255,255,0.65); cursor: grab;
     }
 
-    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin: 10px 0 4px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin: 9px 0 4px; }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit;
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid #cbd5e1; font-size: 13.5px; font-family: inherit;
       background: #fff; color: var(--text);
     }
     input:focus, select:focus, textarea:focus {
@@ -218,45 +217,70 @@
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .ing-row { display: grid; grid-template-columns: 1.55fr 0.75fr 0.65fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 560px) {
+      .row-3, .row-4 { grid-template-columns: 1fr 1fr; }
+      .import-tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Rich Ingredient Row: Name | Menge | Einheit | I.E. | %NRV | Delete */
+    .ing-grid-head {
+      display: grid; grid-template-columns: 1.8fr 0.8fr 0.75fr 0.85fr 0.65fr 32px; gap: 5px;
+      font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase;
+      margin-bottom: 4px; padding: 0 2px;
+    }
+    .ing-row {
+      display: grid; grid-template-columns: 1.8fr 0.8fr 0.75fr 0.85fr 0.65fr 32px; gap: 5px;
+      margin-bottom: 6px; align-items: center;
+    }
+    .ing-row input, .ing-row select { padding: 7px 6px; font-size: 12.5px; }
+    @media (max-width: 560px) {
+      .ing-grid-head { display: none; }
+      .ing-row { grid-template-columns: 1.4fr 0.8fr 0.7fr 32px; background: #f8fafc; padding: 7px; border-radius: 10px; border: 1px solid var(--border); }
+      .ing-row .ing-ie, .ing-row .ing-nrv { grid-column: span 2; }
+    }
+
+    .spec-row { display: grid; grid-template-columns: 1fr 1.6fr 32px; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .spec-row input { padding: 7px 9px; font-size: 12.5px; }
 
     .form-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
     .form-opt {
-      border: 2px solid var(--border); border-radius: 14px; padding: 11px 10px;
+      border: 2px solid var(--border); border-radius: 14px; padding: 10px;
       background: #fff; cursor: pointer; text-align: center; transition: all 0.15s;
     }
-    .form-opt .fo-ico { font-size: 22px; display: block; margin-bottom: 2px; }
+    .form-opt .fo-ico { font-size: 21px; display: block; margin-bottom: 2px; }
     .form-opt .fo-title { font-weight: 800; font-size: 13px; display: block; }
-    .form-opt .fo-sub { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+    .form-opt .fo-sub { font-size: 11px; color: var(--muted); display: block; }
     .form-opt.selected-capsule { border-color: var(--capsule); background: var(--capsule-bg); color: var(--capsule); }
     .form-opt.selected-liquid { border-color: var(--liquid); background: var(--liquid-bg); color: var(--liquid); }
 
+    .ie-highlight-box {
+      background: var(--ie-bg); border: 1px solid var(--ie-border);
+      border-radius: 12px; padding: 10px 12px; margin-top: 8px;
+    }
+    .nut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 7px; margin-top: 4px; }
+    .nut-cell label { margin: 0 0 2px; font-size: 11px; color: var(--muted); }
+    .nut-cell input { padding: 7px 8px; font-size: 12.5px; }
+
     .photo-preview {
-      width: 100%; max-height: 200px; object-fit: contain; border-radius: 12px;
+      width: 100%; max-height: 180px; object-fit: contain; border-radius: 12px;
       border: 1px solid var(--border); background: #f8fafc; margin-top: 8px; display: none;
     }
 
-    .sync-panel {
-      display: none; background: #fff7ed; border: 1px solid #fdba74;
-      border-radius: 14px; padding: 12px; margin-bottom: 12px; font-size: 13px;
-    }
-    .sync-log {
-      max-height: 180px; overflow-y: auto; background: #fff; border: 1px solid #fed7aa;
-      border-radius: 10px; padding: 8px; margin-top: 8px; font-size: 12px; line-height: 1.5;
-    }
-
-    .alert-box { padding: 12px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid; font-size: 13px; line-height: 1.48; }
+    .alert-box { padding: 11px 12px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid; font-size: 13px; line-height: 1.48; }
     .alert-ok { background: var(--ok-bg); border-color: var(--ok); color: #14532d; }
-    .alert-warn { background: var(--accent-bg); border-color: var(--accent); color: #78350f; }
+    .alert-warn { background: #fffbeb; border-color: #d97706; color: #78350f; }
     .alert-err { background: var(--danger-bg); border-color: var(--danger); color: #7f1d1d; }
     .alert-info { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; }
     .alert-amz { background: var(--amz-bg); border-color: var(--amz); color: #7c2d12; }
     .alert-title { font-weight: 800; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .totals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .totals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
     .total-tile { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .total-tile.ie-tile { background: var(--ie-bg); border-color: var(--ie-border); }
     .total-tile .t-name { font-size: 11px; color: var(--muted); font-weight: 700; }
     .total-tile .t-val { font-size: 15px; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    .total-tile.ie-tile .t-val { color: var(--ie); }
 
     .prod-card {
       border: 1px solid var(--border); border-radius: 16px; padding: 13px;
@@ -267,9 +291,9 @@
     .prod-card.is-inactive { opacity: 0.72; background: #f8fafc; border-top-color: #94a3b8; border-style: dashed; }
     .prod-head { display: flex; gap: 10px; align-items: flex-start; }
     .prod-thumb {
-      width: 58px; height: 58px; border-radius: 12px; object-fit: cover;
-      border: 1px solid var(--border); background: #f1f5f9; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 24px;
+      width: 60px; height: 60px; border-radius: 12px; object-fit: contain;
+      border: 1px solid var(--border); background: #fff; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 24px; padding: 2px;
     }
 
     .switch-wrap { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; cursor: pointer; user-select: none; }
@@ -285,10 +309,12 @@
     }
     .switch.on::after { transform: translateX(18px); }
 
-    .desc-box {
+    .detail-box {
       background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 10px; margin-top: 8px; font-size: 12.5px; line-height: 1.45; white-space: pre-line;
+      padding: 9px 11px; margin-top: 8px; font-size: 12.5px; line-height: 1.5;
     }
+    .detail-kv { display: grid; grid-template-columns: 125px 1fr; gap: 4px 8px; margin-bottom: 4px; }
+    .detail-kv b { color: #334155; }
     .review-box {
       background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
       padding: 9px 10px; margin-top: 8px; font-size: 12.5px; line-height: 1.45;
@@ -306,14 +332,14 @@
     .nut-table th, .nut-table td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
     .nut-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; background: #f8fafc; }
 
-    .source-link { color: #2563eb; text-decoration: none; font-weight: 600; font-size: 12px; word-break: break-all; }
     .yt-card {
       border: 1px solid var(--border); border-radius: 12px; padding: 11px;
       margin-bottom: 8px; background: #fff; display: flex; justify-content: space-between;
       align-items: center; gap: 10px;
     }
-    details summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--primary); }
+    details summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--primary); }
     .small-muted { font-size: 12px; color: var(--muted); }
+    .source-link { color: #2563eb; text-decoration: none; font-weight: 600; font-size: 12px; word-break: break-all; }
 
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
@@ -355,8 +381,8 @@
     <div class="brand">
       <div class="brand-logo">💊💧</div>
       <div>
-        <h1>VitalPlan AI <span class="ver-pill">v7 · Amazon Direkt</span></h1>
-        <small>Amazon-Import · KI-Plan · Kapseln &amp; Flüssigkeiten</small>
+        <h1>VitalPlan AI <span class="ver-pill">v8 · Amazon Pro</span></h1>
+        <small>Komplett-Transfer · I.E. · Zutaten · Nährwerte · KI-Plan</small>
       </div>
     </div>
     <div class="status-pill" id="netStatus">
@@ -372,7 +398,7 @@
     <button type="button" class="seg-btn" id="btnPerson-elke" onclick="setPerson('elke')">👩 Elke</button>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;">
-    <button type="button" class="btn btn-amz btn-sm" onclick="openAddForm()">🛒 Amazon einfügen</button>
+    <button type="button" class="btn btn-amz btn-sm" onclick="openAddForm()">🛒 Amazon-Transfer</button>
   </div>
 </div>
 
@@ -383,17 +409,6 @@
     <span>📲 <strong>Als Handy-App installieren</strong> (inkl. Android Teilen-Menü)</span>
     <button class="btn btn-primary btn-sm" id="btnInstall">Installieren</button>
   </div>
-
-  <!-- BATCH UPDATE PANEL -->
-  <section id="syncPanel" class="sync-panel">
-    <div class="card-title" style="margin-bottom:6px;">
-      <span id="syncTitle">🔄 Aktualisiere Produkte...</span>
-      <button type="button" class="btn btn-danger btn-sm" id="btnStopSync" onclick="stopBatchUpdate()">Abbrechen</button>
-    </div>
-    <div class="progress-wrap"><div class="progress-fill" id="syncBar" style="background:linear-gradient(90deg,#ea580c,#f59e0b);"></div></div>
-    <div class="small-muted" id="syncSubtitle">Prüfe Produkte...</div>
-    <div class="sync-log" id="syncLog"></div>
-  </section>
 
   <!-- ======================================================== -->
   <!-- VIEW 1: HEUTE                                            -->
@@ -435,8 +450,8 @@
 
     <div class="card">
       <details open>
-        <summary>📊 Aktive Tages-Gesamtmengen (<span id="lblPersonTotals">Christian</span>)</summary>
-        <p class="small-muted" style="margin:6px 0 10px;">Automatisch summiert aus allen aktiven Produkten.</p>
+        <summary>📊 Aktive Tages-Gesamtmengen &amp; I.E. (<span id="lblPersonTotals">Christian</span>)</summary>
+        <p class="small-muted" style="margin:6px 0 10px;">Alle aktiven Wirkstoffe inkl. summierter I.E. (Internationale Einheiten).</p>
         <div id="totalsGrid" class="totals-grid"></div>
       </details>
     </div>
@@ -452,7 +467,7 @@
         <span class="chip chip-teal">Nur aktive Präparate</span>
       </div>
       <p class="small-muted" style="margin:0 0 10px;">
-        Optimiert nach Inhaltsstoffen, Konzentrationen, <strong>💧 Flüssigkeiten</strong> vs. <strong>💊 Kapseln</strong>, Dosierung, Robert-Franz-Regeln und gespeicherten Amazon-Bewertungen.
+        Optimiert nach Inhaltsstoffen, Konzentrationen, <strong>I.E.</strong>, <strong>💧 Flüssigkeiten</strong> vs. <strong>💊 Kapseln</strong>, Dosierung, Anwendungshinweisen, Robert-Franz-Regeln und Amazon-Bewertungen.
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-primary btn-sm" onclick="generateSmartAIPlan(false)">⚡ Sofort-Optimierung</button>
@@ -466,61 +481,63 @@
   </section>
 
   <!-- ======================================================== -->
-  <!-- VIEW 3: AMAZON DIREKT-IMPORT (OHNE FRUST-SCANNER!)       -->
+  <!-- VIEW 3: AMAZON PRO-TRANSFER & KOMPLETT-FORMULAR          -->
   <!-- ======================================================== -->
   <section id="view-import" class="view">
-    <div class="card" style="border-color:var(--amz-border); background:linear-gradient(180deg,#fff7ed 0%,#ffffff 38%);">
+    <div class="card" style="border-color:var(--amz-border); background:linear-gradient(180deg,#fff7ed 0%,#ffffff 34%);">
       <div class="card-title">
-        <span id="formTitle">🛒 Direkt von Amazon.de einfügen</span>
+        <span id="formTitle">🛒 Amazon Pro-Transfer</span>
         <button type="button" class="btn btn-secondary btn-sm" onclick="resetForm()">Neu / Leeren</button>
       </div>
       <p class="small-muted" style="margin:0 0 10px;">
-        Kein verwackeltes Abfotografieren mehr: Übernimm <strong>Produktname, alle Inhaltsstoffe &amp; Konzentrationen, Beschreibung, Dosierung, Nährwerte und Bewertungen</strong> direkt von Amazon.de – funktioniert 100 % zuverlässig ohne API-Key!
+        Überträgt <strong>verlustfrei alle Amazon-Daten</strong>: Marke, Hersteller, Dosierung, ASIN, Packung, Preis, Menge, Inhaltsstoffe &amp; Konzentration, <strong>I.E.</strong>, Zutatenliste, Anwendungshinweise, Nährwerte, Beschreibung, Zusatzinfos &amp; Bewertungen.
       </p>
 
-      <!-- 3 Rock-Solid Amazon Import Tabs -->
       <div class="import-tabs">
-        <button type="button" class="itab active" id="itab-paste" onclick="switchImportTab('paste')">
-          <span>📋</span>Text einfügen
-        </button>
-        <button type="button" class="itab" id="itab-bookmarklet" onclick="switchImportTab('bookmarklet')">
+        <button type="button" class="itab active" id="itab-bookmarklet" onclick="switchImportTab('bookmarklet')">
           <span>⚡</span>1-Klick-Button
+        </button>
+        <button type="button" class="itab" id="itab-paste" onclick="switchImportTab('paste')">
+          <span>📋</span>Zwischenablage
         </button>
         <button type="button" class="itab" id="itab-link" onclick="switchImportTab('link')">
           <span>🔗</span>Amazon-Link
         </button>
+        <button type="button" class="itab" id="itab-file" onclick="switchImportTab('file')">
+          <span>📂</span>Datei / Sync
+        </button>
       </div>
 
-      <!-- TAB A: CLIPBOARD / TEXT PASTE (100% RELIABLE ON PHONE & PC) -->
-      <div id="ipanel-paste" class="ipanel active">
+      <!-- TAB 1: SUPERCHARGED 1-CLICK AMAZON BOOKMARKLET (ZERO TRUNCATION + OVERLAY!) -->
+      <div id="ipanel-bookmarklet" class="ipanel active">
+        <div class="alert-box alert-amz" style="margin-bottom:10px;">
+          <div class="alert-title">⚡ Stabilster Weg: 1-Klick direkt auf Amazon.de</div>
+          Liest die geöffnete Amazon.de-Seite komplett aus (inkl. A+ Tabellen, Wichtige Informationen, Zutaten, Dosierung, I.E., Preis, Menge &amp; Bewertungen) und öffnet direkt auf Amazon ein <strong>Übertragungsfenster</strong> mit 3 Optionen: <em>Direkt senden</em>, <em>Datenpaket kopieren</em> oder <em>als .json speichern</em> – so geht nie wieder etwas verloren!
+        </div>
+        <div style="text-align:center; padding:8px 0;">
+          <a id="bookmarkletAnchor" class="bookmarklet-pill" href="#" onclick="event.preventDefault(); showToast('Ziehe diesen orangen Button mit gedrückter Maustaste oben in deine Favoritenleiste!');">🛒 VitalPlan Pro-Import</a>
+          <div class="small-muted" style="margin-top:7px;"><strong>PC (Edge / Chrome):</strong> Button mit der Maus oben in die <strong>Favoritenleiste</strong> ziehen. Dann auf jeder Amazon-Produktseite einfach draufklicken!</div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyBookmarkletCode()">📋 Lesezeichen-Code für Handy kopieren</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadDemoAmazonText()">🧪 Beispiel-Produkt testen</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: UNIVERSAL CLIPBOARD / TEXT PASTE -->
+      <div id="ipanel-paste" class="ipanel">
         <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px;">
           <button type="button" class="btn btn-amz btn-lg" onclick="pasteFromClipboardAndParse()">📋 Aus Zwischenablage einfügen &amp; auslesen</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="loadDemoAmazonText()" title="Beispiel testen">🧪 Test</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadDemoAmazonText()">🧪 Test</button>
         </div>
-        <textarea id="amazonPasteBox" rows="5" placeholder="So einfach geht's:&#10;• Am PC: Auf Amazon.de Strg+A, dann Strg+C drücken und oben auf 'Aus Zwischenablage einfügen' klicken.&#10;• Am Handy: In der Amazon-App Titel, Info zu diesem Artikel, Zutaten & Dosierung kopieren und hier einfügen!"></textarea>
+        <textarea id="amazonPasteBox" rows="5" placeholder="Erkennt automatisch:&#10;1) Verlustfreie VitalPlan-Datenpakete vom 1-Klick-Button (VITALPLAN_AMZ_V8:...)&#10;2) Komplett kopierte Amazon.de-Seiten (Strg+A, Strg+C) oder Text aus der Amazon-App&#10;3) PC-zu-Handy Transfer-Codes"></textarea>
         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="runSmartAmazonTextParse()">⚡ Jetzt automatisch auslesen</button>
-          <button type="button" class="btn btn-liquid btn-sm" onclick="refinePastedTextWithAI()">✨ Optional mit KI verfeinern</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="runUniversalPasteImport()">⚡ Jetzt komplett auslesen</button>
+          <button type="button" class="btn btn-liquid btn-sm" onclick="refinePastedTextWithAI()">✨ Optional mit KI nachschärfen</button>
         </div>
       </div>
 
-      <!-- TAB B: 1-CLICK AMAZON BOOKMARKLET (DIRECT DOM EXTRACT FROM AMAZON.DE) -->
-      <div id="ipanel-bookmarklet" class="ipanel">
-        <div class="alert-box alert-amz" style="margin-bottom:10px;">
-          <div class="alert-title">⚡ Der schnellste Weg: 1-Klick direkt auf Amazon.de</div>
-          Wenn du auf einer Produktseite bei <strong>Amazon.de</strong> bist, reicht <strong>1 einziger Klick</strong> auf dieses Lesezeichen – es liest Titel, Beschreibung, Inhaltsstoffe, Dosierung, Preis, ASIN &amp; Bewertungen direkt aus der Seite aus und schickt alles automatisch hierher!
-        </div>
-        <div style="text-align:center; padding:10px 0;">
-          <a id="bookmarkletAnchor" class="bookmarklet-pill" href="#" onclick="event.preventDefault(); showToast('Ziehe diesen Button mit der Maus oben in deine Lesezeichenleiste!');">🛒 An VitalPlan senden</a>
-          <div class="small-muted" style="margin-top:6px;"><strong>PC (Edge / Chrome):</strong> Diesen orangen Button einfach mit gedrückter Maustaste oben in deine <strong>Favoritenleiste</strong> ziehen!</div>
-        </div>
-        <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
-          <div class="small-muted" style="margin-bottom:6px;"><strong>Für das Handy (Chrome):</strong> Code kopieren → in Chrome ein Lesezeichen anlegen (Name z.B. <em>VitalPlan</em>) → als URL den kopierten Code einfügen. Auf einer Amazon-Seite einfach in der Adresszeile <em>VitalPlan</em> tippen und das Lesezeichen antippen!</div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="copyBookmarkletCode()">📋 Lesezeichen-Code für Handy kopieren</button>
-        </div>
-      </div>
-
-      <!-- TAB C: DIRECT AMAZON LINK / SHARE FROM ANDROID -->
+      <!-- TAB 3: DIRECT AMAZON LINK / ANDROID SHARE -->
       <div id="ipanel-link" class="ipanel">
         <label style="margin-top:0;">Amazon.de-Link, Kurzlink (amzn.eu/d/...) oder ASIN:</label>
         <div style="display:flex;gap:6px;">
@@ -528,29 +545,43 @@
           <button type="button" class="btn btn-amz btn-sm" onclick="fetchFromAmazonLink()">🛒 Laden</button>
         </div>
         <p class="small-muted" style="margin:8px 0 0;">
-          <strong>Tipp für Android:</strong> Wenn VitalPlan installiert ist, kannst du in der Amazon-App direkt auf <strong>Teilen → VitalPlan AI</strong> tippen! Über die Cloudflare-Funktion <code>/api/amazon</code> werden Kurzlinks automatisch aufgelöst.
+          <strong>Android-App:</strong> Tippe in der Amazon-App auf <strong>Teilen → VitalPlan AI</strong>. Die Cloudflare-Serverfunktion <code>/api/amazon</code> löst den Link automatisch auf.
         </p>
       </div>
 
-      <!-- LIVE EXTRACTION RESULT BANNER -->
+      <!-- TAB 4: JSON FILE IMPORT & PC-HANDY TRANSFER -->
+      <div id="ipanel-file" class="ipanel">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('singleOrBackupFile').click()">📂 Produkt- oder Backup-Datei (.json) laden</button>
+          <button type="button" class="btn btn-secondary" onclick="copyFullSyncCode()">📲 Alle Produkte als Transfer-Code kopieren</button>
+        </div>
+        <input type="file" id="singleOrBackupFile" accept=".json" style="display:none;" onchange="handleAnyJsonFile(event)" />
+        <p class="small-muted" style="margin:8px 0 0;">
+          <strong>Tipp für PC → Handy:</strong> Erfasse Produkte blitzschnell am PC per 1-Klick-Button, klicke auf <em>Transfer-Code kopieren</em> (oder Backup speichern), schicke dir die Nachricht per WhatsApp und tippe am Handy auf <strong>📋 Aus Zwischenablage einfügen</strong>!
+        </p>
+      </div>
+
       <div id="extractResultBox" style="display:none; margin-top:10px;"></div>
     </div>
 
-    <!-- EXTRACTED & EDITABLE PRODUCT FORM -->
+    <!-- ======================================================== -->
+    <!-- COMPLETE STRUCTURED PRODUCT FORM (ALL REQUIRED FIELDS!)  -->
+    <!-- ======================================================== -->
     <div class="card" id="productFormCard">
       <div class="card-title">
-        <span>📝 Produktdaten prüfen &amp; speichern</span>
-        <span id="formAutoBadge" class="chip chip-teal" style="display:none;">Automatisch ausgefüllt</span>
+        <span>📝 Vollständige Produktakte</span>
+        <span id="formAutoBadge" class="chip chip-teal" style="display:none;">Automatisch übernommen</span>
       </div>
 
       <input type="hidden" id="editId" />
 
-      <label>Darreichungsform *</label>
+      <!-- 1. BASIS & DARREICHUNGSFORM -->
+      <div class="sec-head" style="margin-top:4px;">1. Basisdaten &amp; Darreichungsform</div>
       <div class="form-picker">
         <div class="form-opt selected-capsule" id="optForm-capsule" onclick="selectProductForm('capsule')">
           <span class="fo-ico">💊</span>
-          <span class="fo-title">Kapseln / Tabletten</span>
-          <span class="fo-sub">Mit stillem Wasser</span>
+          <span class="fo-title">Kapseln / Tabletten / Pulver</span>
+          <span class="fo-sub">Mit stillem Wasser einnehmen</span>
         </div>
         <div class="form-opt" id="optForm-liquid" onclick="selectProductForm('liquid')">
           <span class="fo-ico">💧</span>
@@ -561,14 +592,25 @@
       <input type="hidden" id="fForm" value="capsule" />
 
       <div id="liquidExtraBox" style="display:none; background:var(--liquid-bg); border:1px solid var(--liquid-border); border-radius:12px; padding:10px; margin-top:8px;">
-        <label style="margin-top:0;color:var(--liquid);">💧 Flüssigkeits-Hinweis (Lagerung / Anwendung)</label>
-        <input type="text" id="fLiquidHint" placeholder="z.B. Vor Gebrauch schütteln, auf Löffel zum Frühstück, kühl lagern" />
+        <label style="margin-top:0;color:var(--liquid);">💧 Spezieller Flüssigkeits-Hinweis (Lagerung / Trägeröl)</label>
+        <input type="text" id="fLiquidHint" placeholder="z.B. Vor Gebrauch schütteln, MCT-Öl-Basis, kühl &amp; dunkel lagern" />
       </div>
 
       <label>Produktname *</label>
-      <input type="text" id="fName" placeholder="Wird automatisch von Amazon übernommen" />
+      <input type="text" id="fName" placeholder="Vollständiger Produktname von Amazon" />
 
       <div class="row-2">
+        <div>
+          <label>Marke *</label>
+          <input type="text" id="fBrand" placeholder="z.B. Robert Franz / Nature Love" />
+        </div>
+        <div>
+          <label>Hersteller / Firma &amp; Herkunft</label>
+          <input type="text" id="fManufacturer" placeholder="z.B. Robert Franz Naturversand GmbH" />
+        </div>
+      </div>
+
+      <div class="row-3">
         <div>
           <label>Zugeordnet für *</label>
           <select id="fPerson">
@@ -580,23 +622,16 @@
         <div>
           <label>Einnahmezeit *</label>
           <select id="fSlot">
-            <option value="morning">☀️ Morgens zum Frühstück</option>
+            <option value="morning">☀️ Morgens (Frühstück)</option>
             <option value="evening">🌙 Abends</option>
             <option value="both">☀️+🌙 Morgens &amp; Abends</option>
           </select>
         </div>
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label>Dosierung / Verzehrempfehlung *</label>
-          <input type="text" id="fDose" placeholder="z.B. 1 Kapsel täglich / 5 Tropfen zum Frühstück" />
-        </div>
         <div>
           <label>Status</label>
           <select id="fActive" onchange="toggleDeactReasonField()">
-            <option value="true">✅ Aktiv (wird eingenommen)</option>
-            <option value="false">⏸️ Deaktiviert (pausiert / ersetzt)</option>
+            <option value="true">✅ Aktiv</option>
+            <option value="false">⏸️ Deaktiviert</option>
           </select>
         </div>
       </div>
@@ -606,88 +641,166 @@
         <input type="text" id="fDeactReason" placeholder="z.B. Ersetzt durch anderes Präparat / Aufgebraucht" />
       </div>
 
-      <div class="row-3">
-        <div>
-          <label>Marke / Hersteller</label>
-          <input type="text" id="fBrand" placeholder="z.B. Robert Franz" />
-        </div>
+      <!-- 2. AMAZON, PACKUNG, MENGE & PREIS -->
+      <div class="sec-head">2. Amazon ASIN, Packung, Menge &amp; Preis</div>
+      <div class="row-4">
         <div>
           <label>Amazon ASIN</label>
           <input type="text" id="fAsin" placeholder="B0..." />
         </div>
         <div>
-          <label>Packung / Preis</label>
-          <input type="text" id="fPack" placeholder="z.B. 120 Kaps. · 19,90€" />
+          <label>Menge / Inhalt</label>
+          <input type="text" id="fQuantity" placeholder="z.B. 180 Kapseln / 50 ml" />
+        </div>
+        <div>
+          <label>Packung / Vorrat</label>
+          <input type="text" id="fPack" placeholder="z.B. Braunglas · 90 Tage" />
+        </div>
+        <div>
+          <label>Preis (Grundpreis)</label>
+          <input type="text" id="fPrice" placeholder="z.B. 19,95 € (0,11 €/Stk)" />
         </div>
       </div>
 
-      <label>Amazon.de-Produktlink</label>
-      <div style="display:flex;gap:6px;">
-        <input type="url" id="fAmazonUrl" placeholder="https://www.amazon.de/dp/..." />
-        <button type="button" class="btn btn-secondary btn-sm" onclick="openFormAmazonUrl()">↗ Amazon</button>
+      <div class="row-2">
+        <div>
+          <label>Amazon.de-Link</label>
+          <div style="display:flex;gap:6px;">
+            <input type="url" id="fAmazonUrl" placeholder="https://www.amazon.de/dp/..." />
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openFormAmazonUrl()">↗</button>
+          </div>
+        </div>
+        <div>
+          <label>EAN / PZN / Artikelnummer</label>
+          <input type="text" id="fCode" placeholder="EAN-13 oder PZN" />
+        </div>
       </div>
 
-      <label>Inhaltsstoffe &amp; Konzentrationen (pro Portion)</label>
+      <!-- 3. DOSIERUNG & I.E. (INTERNATIONALE EINHEITEN) -->
+      <div class="sec-head">3. Dosierung &amp; I.E. (Internationale Einheiten)</div>
+      <div class="row-2">
+        <div>
+          <label>Dosierung / Verzehrempfehlung *</label>
+          <input type="text" id="fDose" placeholder="z.B. Täglich 5 Tropfen / 2 Kapseln zum Frühstück" />
+        </div>
+        <div>
+          <label>Portionen pro Packung</label>
+          <input type="text" id="fServings" placeholder="z.B. 340 Portionen / 90 Tagesdosen" />
+        </div>
+      </div>
+
+      <div class="ie-highlight-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <strong style="font-size:13px;color:var(--ie);">☀️ Wieviel I.E. (Internationale Einheiten)?</strong>
+          <button type="button" class="btn btn-amber btn-sm" onclick="autoCalcD3IE()">⚡ D3 µg ↔ I.E. umrechnen</button>
+        </div>
+        <div class="row-2">
+          <div>
+            <label style="margin-top:2px;">I.E. pro Tagesdosis / Portion (Zahl)</label>
+            <input type="number" step="any" id="fIeAmount" placeholder="z.B. 5000 (falls Vitamin D3, A, E)" />
+          </div>
+          <div>
+            <label style="margin-top:2px;">I.E.-Detailangabe (Text)</label>
+            <input type="text" id="fIeText" placeholder="z.B. 1.000 I.E. pro Tropfen / 5.000 I.E. pro Tagesdosis" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. INHALTSSTOFFE & KONZENTRATIONEN -->
+      <div class="sec-head">
+        <span>4. Inhaltsstoffe &amp; Konzentrationen</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="addIngredientRow()">+ Wirkstoff</button>
+      </div>
+      <div class="ing-grid-head">
+        <span>Wirkstoff</span><span>Menge</span><span>Einheit</span><span>I.E. (opt.)</span><span>% NRV</span><span></span>
+      </div>
       <div id="ingContainer"></div>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="addIngredientRow()">+ Inhaltsstoff hinzufügen</button>
 
-      <label>Produktbeschreibung (Info zu diesem Artikel)</label>
-      <textarea id="fDescription" rows="3" placeholder="Automatisch übernommene Amazon-Beschreibung &amp; Highlights..."></textarea>
+      <!-- 5. ZUTATENLISTE & ANWENDUNGSHINWEISE -->
+      <div class="sec-head">5. Zutatenliste &amp; Anwendungshinweise</div>
+      <label>Vollständige Zutatenliste (inkl. Kapselhülle, Trägeröl, Extrakte, Trennmittel)</label>
+      <textarea id="fIngredientsList" rows="3" placeholder="Wird automatisch von Amazon übernommen..."></textarea>
 
-      <label>Nährwertangaben (Brennwert, Fett, KH, Eiweiß, Salz, % NRV)</label>
-      <textarea id="fNutrition" rows="2" placeholder="Wird automatisch übernommen..."></textarea>
+      <label>Anwendungshinweise, Lagerung &amp; Sicherheitshinweise</label>
+      <textarea id="fUsageHints" rows="3" placeholder="Einnahmehinweise, Warnhinweise, Lagerung, Allergene..."></textarea>
 
-      <label>Zutatenliste &amp; Anwendungshinweise</label>
-      <textarea id="fNotes" rows="2" placeholder="Vollständige Zutaten, Hinweise, Lagerung..."></textarea>
+      <!-- 6. NÄHRWERTANGABEN (STRUKTURIERT + FREITEXT) -->
+      <div class="sec-head">6. Nährwertangaben</div>
+      <div class="nut-grid">
+        <div class="nut-cell"><label>Bezugsgröße</label><input type="text" id="nPer" placeholder="z.B. pro Tagesdosis" /></div>
+        <div class="nut-cell"><label>Brennwert (kJ/kcal)</label><input type="text" id="nEnergy" placeholder="z.B. 6 kJ / 1,4 kcal" /></div>
+        <div class="nut-cell"><label>Fett</label><input type="text" id="nFat" placeholder="z.B. 0,15 g" /></div>
+        <div class="nut-cell"><label>dav. ges. Fettsäuren</label><input type="text" id="nSatFat" placeholder="z.B. 0,14 g" /></div>
+        <div class="nut-cell"><label>Kohlenhydrate</label><input type="text" id="nCarb" placeholder="z.B. 0,2 g" /></div>
+        <div class="nut-cell"><label>davon Zucker</label><input type="text" id="nSugar" placeholder="z.B. 0 g" /></div>
+        <div class="nut-cell"><label>Eiweiß / Protein</label><input type="text" id="nProtein" placeholder="z.B. 0 g" /></div>
+        <div class="nut-cell"><label>Salz</label><input type="text" id="nSalt" placeholder="z.B. 0 g" /></div>
+      </div>
+      <label>Weitere Nährwert-Details / Tabellen-Text</label>
+      <textarea id="fNutritionExtra" rows="2" placeholder="Zusätzliche Nährwertangaben, Ballaststoffe, Referenzmengen..."></textarea>
 
-      <!-- Amazon Reviews -->
+      <!-- 7. PRODUKTBESCHREIBUNG & ALLE WEITEREN AMAZON-DETAILS -->
+      <div class="sec-head">7. Produktbeschreibung &amp; alle weiteren Amazon-Infos</div>
+      <label>Produktbeschreibung (Info zu diesem Artikel / A+ Highlights)</label>
+      <textarea id="fDescription" rows="3" placeholder="Automatisch übernommene Amazon-Beschreibung..."></textarea>
+
+      <details style="margin-top:8px; background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px;">
+        <summary>📑 Alle weiteren Produktdetails &amp; technischen Daten (<span id="specCountBadge">0</span>)</summary>
+        <p class="small-muted" style="margin:6px 0;">Speichert jedes weitere Amazon-Feld (Artikelform, Besonderheiten, Ursprungsland, Abmessungen, Gewicht, Laborgeprüft usw.).</p>
+        <div id="specsContainer"></div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="addSpecRow()">+ Zusatz-Feld hinzufügen</button>
+      </details>
+
+      <!-- 8. AMAZON BEWERTUNGEN & KUNDENKOMMENTARE -->
       <details style="margin-top:10px; background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:10px;">
         <summary style="color:#92400e;">⭐ Amazon-Bewertungen &amp; Kundenkommentare (<span id="formReviewBadge">0</span>)</summary>
         <div class="row-2" style="margin-top:6px;">
           <div>
             <label style="margin-top:2px;">Sterne (von 5)</label>
-            <input type="text" id="fRating" placeholder="z.B. 4,7" />
+            <input type="text" id="fRating" placeholder="z.B. 4,8" />
           </div>
           <div>
             <label style="margin-top:2px;">Anzahl Bewertungen</label>
-            <input type="text" id="fReviewCount" placeholder="z.B. 2.840" />
+            <input type="text" id="fReviewCount" placeholder="z.B. 3.840" />
           </div>
         </div>
-        <label>👍 Lob (Pro)</label>
-        <textarea id="fReviewPros" rows="2" placeholder="Positive Kundenerfahrungen..."></textarea>
+        <label>👍 Häufiges Lob (Pro)</label>
+        <textarea id="fReviewPros" rows="2" placeholder="Positive Kundenstimmen..."></textarea>
         <label>👎 Kritik / Verträglichkeit (Contra)</label>
         <textarea id="fReviewCons" rows="2" placeholder="Kritikpunkte..."></textarea>
-        <label>💬 Kundenkommentare</label>
+        <label>💬 Einzelkommentare</label>
         <div id="commentsEditorList"></div>
         <div style="display:flex;gap:6px;margin-top:6px;">
-          <input type="text" id="newCommentInput" placeholder="Kommentar hinzufügen..." />
+          <input type="text" id="newCommentInput" placeholder="Kommentar ergänzen..." />
           <button type="button" class="btn btn-amber btn-sm" onclick="addCommentFromInput()">+</button>
         </div>
       </details>
 
-      <!-- Optional Photo Attachment & KI Settings (collapsed, out of the way) -->
+      <!-- 9. OPTIONAL PHOTO & GEMINI API KEY -->
       <details style="margin-top:10px; background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px;">
-        <summary>🖼️ Optionales Produktfoto &amp; KI-Einstellungen (Gemini API-Key)</summary>
+        <summary>🖼️ Produktbild &amp; optionale KI-Einstellungen (Gemini API-Key)</summary>
         <div style="margin-top:8px;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('labelPhotoInput').click()">📷 Eigenes Produktfoto anhängen</button>
+          <label style="margin-top:0;">Bild-URL (wird von Amazon automatisch übernommen) oder eigenes Foto:</label>
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
+            <input type="url" id="fImageUrl" placeholder="https://m.media-amazon.com/images/..." oninput="previewImageUrl()" />
+            <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('labelPhotoInput').click()">📷 Datei</button>
+          </div>
           <input type="file" id="labelPhotoInput" accept="image/*" style="display:none;" onchange="handleSimplePhotoAttach(event)" />
-          <img id="photoPreview" class="photo-preview" alt="Produktfoto" />
+          <img id="photoPreview" class="photo-preview" alt="Produktbild" />
         </div>
         <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
-          <label style="margin-top:0;">Optionaler Gemini API-Key (nur für KI-Tiefenplan &amp; KI-Textverfeinerung):</label>
+          <label style="margin-top:0;">Optionaler Gemini API-Key (für Gemini-Tiefenplan &amp; KI-Nachschärfung):</label>
           <div style="display:flex;gap:6px;">
             <input type="password" id="geminiApiKey" placeholder="AIza... (optional)" onchange="saveSettings()" />
             <button type="button" class="btn btn-primary btn-sm" onclick="saveSettings()">Speichern</button>
           </div>
-          <div style="margin-top:4px;">
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="source-link">→ Kostenlosen Gemini API-Key erstellen</a>
-          </div>
+          <div style="margin-top:4px;"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="source-link">→ Kostenlosen Gemini API-Key erstellen</a></div>
         </div>
       </details>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
-        <button type="button" class="btn btn-ok btn-lg" onclick="saveProduct(false)">💾 Speichern</button>
-        <button type="button" class="btn btn-liquid btn-lg" onclick="saveAndGoAIPlan()">🤖 Speichern &amp; Plan</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;">
+        <button type="button" class="btn btn-ok btn-lg" onclick="saveProduct(false)">💾 Komplett speichern</button>
+        <button type="button" class="btn btn-liquid btn-lg" onclick="saveAndGoAIPlan()">🤖 Speichern &amp; KI-Plan</button>
       </div>
     </div>
   </section>
@@ -698,10 +811,10 @@
   <section id="view-products" class="view">
     <div class="card">
       <div class="card-title">
-        <span>📦 Produkte (<span id="prodCount">0</span>)</span>
+        <span>📦 Gespeicherte Produkte (<span id="prodCount">0</span>)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-amz btn-sm" onclick="openAddForm()">🛒 Amazon-Import</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="startBatchUpdate(true)">🔄 Aktualisieren</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyFullSyncCode()">📲 Handy-Transfer</button>
         </div>
       </div>
 
@@ -718,12 +831,12 @@
         <button type="button" class="chip chip-btn" id="pfPerson-toggle" onclick="toggleProdPersonScope()">👥 Beide Personen</button>
       </div>
 
-      <input type="search" id="prodSearch" placeholder="Name, Inhaltsstoff, Beschreibung, ASIN oder Bewertung suchen..." oninput="renderProducts()" />
+      <input type="search" id="prodSearch" placeholder="Suche in allen Feldern (Name, Hersteller, ASIN, I.E., Zutaten, Nährwerte, Hinweise)..." oninput="renderProducts()" />
 
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="exportBackup()">💾 Backup (JSON)</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('importFile').click()">📂 Backup laden</button>
-        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        <button type="button" class="btn btn-secondary btn-sm" onclick="exportBackup()">💾 Backup (.json)</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('importFile').click()">📂 Backup / Produkt laden</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="handleAnyJsonFile(event)" />
       </div>
     </div>
 
@@ -783,115 +896,135 @@
 
 <script>
 // ============================================================
-// 1. STORAGE, MIGRATION (v1–v6 -> v7) & CORE DATA
+// 1. STORAGE, SCHEMA & SEAMLESS MIGRATION (v1–v7 -> v8)
 // ============================================================
-const LS_PRODUCTS = 'vp_products_v7';
-const LS_LOGS = 'vp_logs_v7';
-const LS_BOOKMARKS = 'vp_bookmarks_v7';
-const LS_PERSON = 'vp_person_v7';
-const LS_SETTINGS = 'vp_settings_v7';
-const LS_AIPLAN_CACHE = 'vp_aiplan_cache_v7';
+const LS_PRODUCTS = 'vp_products_v8';
+const LS_LOGS = 'vp_logs_v8';
+const LS_BOOKMARKS = 'vp_bookmarks_v8';
+const LS_PERSON = 'vp_person_v8';
+const LS_SETTINGS = 'vp_settings_v8';
+const LS_AIPLAN_CACHE = 'vp_aiplan_cache_v8';
 
 const DEFAULT_PRODUCTS = [
   {
     id: 'p_chr_d3k2', person: 'christian', active: true, form: 'liquid',
-    liquidHint: 'MCT-Öl-Basis: Tropfen direkt auf Löffel oder zum fetthaltigen Frühstück; kühl & dunkel lagern.',
-    name: 'Vitamin D3 + K2 Tropfen', brand: 'Robert Franz', slot: 'morning',
-    dose: '5 Tropfen morgens zum Frühstück', asin: '',
-    amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+Vitamin+D3+K2+Tropfen',
-    packSize: '50 ml Pipettenflasche',
-    description: 'Hochdosierte Vitamin D3 + K2 (all-trans MK-7) Tropfen gelöst in hochwertigem MCT-Öl für optimale Bioverfügbarkeit.',
-    nutrition: 'Pro 5 Tropfen: Fett 0,15 g (gesättigte FS 0,14 g), Kohlenhydrate 0 g, Eiweiß 0 g, Salz 0 g.',
-    notes: 'Fettlöslich – morgens zum Frühstück mit etwas Fett einnehmen.',
-    ingredients: [{ name: 'Vitamin D3', amount: 5000, unit: 'IE' }, { name: 'Vitamin K2 (MK-7)', amount: 200, unit: 'µg' }]
+    liquidHint: 'MCT-Öl-Basis: Tropfen direkt auf Löffel zum fetthaltigen Frühstück; kühl & dunkel lagern.',
+    name: 'Vitamin D3 + K2 Tropfen', brand: 'Robert Franz', manufacturer: 'Robert Franz Naturversand GmbH',
+    slot: 'morning', dose: '5 Tropfen morgens zum Frühstück', servings: 'ca. 340 Tagesdosen',
+    quantity: '50 ml (ca. 1.700 Tropfen)', packSize: '50 ml Braunglas-Pipettenflasche', price: '19,95 €',
+    asin: '', amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+Vitamin+D3+K2+Tropfen',
+    ieAmount: 5000, ieText: '1.000 I.E. pro Tropfen · 5.000 I.E. pro Tagesdosis (5 Tropfen)',
+    description: 'Hochdosierte Vitamin D3 + K2 (all-trans MK-7) Tropfen gelöst in reinem MCT-Öl aus Kokos für hohe Bioverfügbarkeit.',
+    ingredientsList: 'MCT-Öl (Kokosbasis), Vitamin D3 (Cholecalciferol), Vitamin K2 (all-trans Menachinon-7 / MK-7).',
+    usageHints: 'Täglich 5 Tropfen mit einer fetthaltigen Mahlzeit morgens einnehmen. Kühl, trocken und lichtgeschützt lagern.',
+    nutritionObj: { per: 'pro 5 Tropfen', energy: '6 kJ / 1,4 kcal', fat: '0,15 g', satFat: '0,14 g', carb: '0 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    ingredients: [
+      { name: 'Vitamin D3', amount: 125, unit: 'µg', ie: '5000', nrv: '2500%' },
+      { name: 'Vitamin K2 (MK-7)', amount: 200, unit: 'µg', ie: '', nrv: '267%' }
+    ]
   },
   {
     id: 'p_both_opc', person: 'both', active: true, form: 'capsule',
-    name: 'OPC Traubenkernextrakt', brand: 'Robert Franz', slot: 'morning',
-    dose: '1 Kapsel morgens mit stillem Wasser (30 Min. Abstand zu Milch)', asin: '',
-    amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+OPC+Traubenkernextrakt',
-    packSize: '60 Kapseln',
-    description: 'Original Traubenkernextrakt mit hohem Gehalt an reinem OPC und natürlichem Vitamin C aus Acerola.',
-    nutrition: 'Pro Kapsel: Brennwert 1,5 kcal, Fett <0,1 g, Kohlenhydrate 0,2 g, Eiweiß <0,1 g, Salz 0 g.',
-    notes: 'Nach Robert Franz ideal mit Vitamin C; 30 Min. Abstand zu Milchprodukten (Kasein).',
-    ingredients: [{ name: 'OPC', amount: 140, unit: 'mg' }, { name: 'Vitamin C', amount: 80, unit: 'mg' }]
+    name: 'OPC Traubenkernextrakt', brand: 'Robert Franz', manufacturer: 'Robert Franz Naturversand GmbH',
+    slot: 'morning', dose: '1 Kapsel morgens mit stillem Wasser (30 Min. Abstand zu Milch)', servings: '60 Tagesdosen',
+    quantity: '60 Kapseln', packSize: '60 Kapseln Dose', price: '',
+    asin: '', amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+OPC+Traubenkernextrakt',
+    ieAmount: '', ieText: '',
+    description: 'Traubenkernextrakt mit hohem Gehalt an reinem OPC und Vitamin C.',
+    ingredientsList: 'Traubenkernextrakt (OPC), Überzugsmittel: Hydroxypropylmethylcellulose (pflanzliche Kapselhülle), Acerola-Extrakt (Vitamin C).',
+    usageHints: 'Mit ausreichend stillem Wasser einnehmen. Ca. 30 Minuten Abstand zu Milchprodukten (Kasein) halten.',
+    nutritionObj: { per: 'pro Kapsel', energy: '6 kJ / 1,5 kcal', fat: '<0,1 g', satFat: '0 g', carb: '0,2 g', sugar: '0 g', protein: '<0,1 g', salt: '0 g', extra: '' },
+    ingredients: [
+      { name: 'OPC', amount: 140, unit: 'mg', ie: '', nrv: '' },
+      { name: 'Vitamin C', amount: 80, unit: 'mg', ie: '', nrv: '100%' }
+    ]
   },
   {
     id: 'p_chr_msm', person: 'christian', active: true, form: 'capsule',
-    name: 'MSM (Organischer Schwefel)', brand: 'Standard', slot: 'morning',
-    dose: '2 Kapseln morgens zum Frühstück', asin: '',
-    amazonUrl: 'https://www.amazon.de/s?k=MSM+Organischer+Schwefel+Kapseln',
-    packSize: '180 Kapseln',
-    description: 'Reines Methylsulfonylmethan (MSM) mit 99,9 % Reinheitsgrad zur täglichen Schwefelversorgung.',
-    nutrition: 'Pro Portion: Fett 0 g, Kohlenhydrate 0 g, Eiweiß 0 g, Salz 0 g.',
-    notes: 'Morgens/mittags mit Vitamin C kombinierbar.',
-    ingredients: [{ name: 'MSM', amount: 2000, unit: 'mg' }]
+    name: 'MSM (Organischer Schwefel)', brand: 'Standard', manufacturer: '',
+    slot: 'morning', dose: '2 Kapseln morgens zum Frühstück', servings: '90 Tagesdosen',
+    quantity: '180 Kapseln', packSize: '180 Kapseln Dose', price: '',
+    asin: '', amazonUrl: 'https://www.amazon.de/s?k=MSM+Organischer+Schwefel+Kapseln',
+    description: 'Reines Methylsulfonylmethan (MSM, 99,9 % Reinheit) zur täglichen Schwefelversorgung.',
+    ingredientsList: 'Methylsulfonylmethan (MSM), pflanzliche Kapselhülle (HPMC).',
+    usageHints: 'Morgens/mittags mit reichlich Wasser einnehmen, ideal kombiniert mit Vitamin C.',
+    nutritionObj: { per: 'pro 2 Kapseln', energy: '0 kcal', fat: '0 g', satFat: '0 g', carb: '0 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    ingredients: [{ name: 'MSM', amount: 2000, unit: 'mg', ie: '', nrv: '' }]
   },
   {
     id: 'p_chr_q10', person: 'christian', active: true, form: 'capsule',
-    name: 'Q10 Ubiquinol', brand: 'Standard', slot: 'morning',
-    dose: '1 Kapsel morgens zum Frühstück', asin: '',
-    amazonUrl: 'https://www.amazon.de/s?k=Q10+Ubiquinol+100mg+Kapseln',
-    packSize: '60 Softgel-Kapseln',
+    name: 'Q10 Ubiquinol', brand: 'Standard', manufacturer: '',
+    slot: 'morning', dose: '1 Kapsel morgens zum Frühstück', servings: '60 Tagesdosen',
+    quantity: '60 Softgel-Kapseln', packSize: '60 Kapseln', price: '',
+    asin: '', amazonUrl: 'https://www.amazon.de/s?k=Q10+Ubiquinol+100mg+Kapseln',
     description: 'Bioaktives Coenzym Q10 in der direkt verwertbaren Ubiquinol-Form.',
-    nutrition: 'Pro Kapsel: Fett 0,2 g, Kohlenhydrate <0,1 g, Eiweiß 0 g, Salz 0 g.',
-    notes: 'Fettlöslich und aktivierend – ideal morgens zum Frühstück.',
-    ingredients: [{ name: 'Coenzym Q10', amount: 100, unit: 'mg' }]
+    ingredientsList: 'Ubiquinol (Kaneka Q10), Trägeröl, Softgel-Kapselhülle.',
+    usageHints: 'Fettlöslich und energieliefernd – optimal morgens zum Frühstück.',
+    nutritionObj: { per: 'pro Kapsel', energy: '2 kcal', fat: '0,2 g', satFat: '0 g', carb: '<0,1 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    ingredients: [{ name: 'Coenzym Q10', amount: 100, unit: 'mg', ie: '', nrv: '' }]
   },
   {
     id: 'p_both_mag_ev', person: 'both', active: true, form: 'capsule',
-    name: 'Magnesium Komplex', brand: 'Standard', slot: 'evening',
-    dose: '2 Kapseln abends mit Wasser', asin: '',
-    amazonUrl: 'https://www.amazon.de/s?k=Magnesium+Komplex+Kapseln',
-    packSize: '120 Kapseln',
+    name: 'Magnesium Komplex', brand: 'Standard', manufacturer: '',
+    slot: 'evening', dose: '2 Kapseln abends mit Wasser', servings: '60 Tagesdosen',
+    quantity: '120 Kapseln', packSize: '120 Kapseln Dose', price: '',
+    asin: '', amazonUrl: 'https://www.amazon.de/s?k=Magnesium+Komplex+Kapseln',
     description: 'Hochbioverfügbarer Magnesium-Komplex für Muskeln, Nerven und als Co-Faktor für Vitamin D3.',
-    nutrition: 'Pro 2 Kapseln: Fett 0 g, Kohlenhydrate 0,1 g, Eiweiß 0 g, Salz 0 g.',
-    notes: 'Abends für Entspannung und ruhigen Schlaf.',
-    ingredients: [{ name: 'Magnesium', amount: 300, unit: 'mg' }]
+    ingredientsList: 'Magnesiumbisglycinat, Magnesiumcitrat, Magnesiummalat, Kapselhülle (HPMC).',
+    usageHints: 'Abends mit einem Glas Wasser für Entspannung und ruhigen Schlaf einnehmen.',
+    nutritionObj: { per: 'pro 2 Kapseln', energy: '0 kcal', fat: '0 g', satFat: '0 g', carb: '0,1 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    ingredients: [{ name: 'Magnesium', amount: 300, unit: 'mg', ie: '', nrv: '80%' }]
   },
   {
     id: 'p_chr_garlic_ev', person: 'christian', active: true, form: 'capsule',
-    name: 'Schwarzer Knoblauch Extrakt', brand: 'Standard', slot: 'evening',
-    dose: '1 Kapsel abends zur Mahlzeit', asin: '',
-    amazonUrl: 'https://www.amazon.de/s?k=Schwarzer+Knoblauch+Extrakt+Kapseln',
-    packSize: '90 Kapseln',
+    name: 'Schwarzer Knoblauch Extrakt', brand: 'Standard', manufacturer: '',
+    slot: 'evening', dose: '1 Kapsel abends zur Mahlzeit', servings: '90 Tagesdosen',
+    quantity: '90 Kapseln', packSize: '90 Kapseln', price: '',
+    asin: '', amazonUrl: 'https://www.amazon.de/s?k=Schwarzer+Knoblauch+Extrakt+Kapseln',
     description: 'Fermentierter schwarzer Knoblauch-Extrakt – magenfreundlich und geruchsfrei.',
-    nutrition: 'Pro Kapsel: Fett <0,1 g, Kohlenhydrate 0,3 g, Eiweiß <0,1 g, Salz 0 g.',
-    notes: 'Abends zur Mahlzeit einnehmen.',
-    ingredients: [{ name: 'Schwarzer Knoblauch Extrakt', amount: 500, unit: 'mg' }]
+    ingredientsList: 'Fermentierter schwarzer Knoblauch-Extrakt (10:1), Kapselhülle (HPMC).',
+    usageHints: 'Abends zur Mahlzeit mit Wasser einnehmen.',
+    nutritionObj: { per: 'pro Kapsel', energy: '1 kcal', fat: '<0,1 g', satFat: '0 g', carb: '0,3 g', sugar: '0 g', protein: '<0,1 g', salt: '0 g', extra: '' },
+    ingredients: [{ name: 'Schwarzer Knoblauch Extrakt', amount: 500, unit: 'mg', ie: '', nrv: '' }]
   },
   {
     id: 'p_elke_d3k2', person: 'elke', active: true, form: 'liquid',
     liquidHint: 'Tropfen auf Löffel zum fetthaltigen Frühstück; dunkel lagern.',
-    name: 'Vitamin D3 + K2 Tropfen (Elke)', brand: 'Robert Franz', slot: 'morning',
-    dose: '3–4 Tropfen morgens zum Frühstück', asin: '',
-    amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+Vitamin+D3+K2+Tropfen',
-    packSize: '50 ml Pipettenflasche',
+    name: 'Vitamin D3 + K2 Tropfen (Elke)', brand: 'Robert Franz', manufacturer: 'Robert Franz Naturversand GmbH',
+    slot: 'morning', dose: '4 Tropfen morgens zum Frühstück', servings: 'ca. 425 Tagesdosen',
+    quantity: '50 ml', packSize: '50 ml Pipettenflasche', price: '19,95 €',
+    asin: '', amazonUrl: 'https://www.amazon.de/s?k=Robert+Franz+Vitamin+D3+K2+Tropfen',
+    ieAmount: 4000, ieText: '1.000 I.E. pro Tropfen · 4.000 I.E. pro Tagesdosis',
     description: 'Vitamin D3 + K2 (MK-7) Tropfen in MCT-Öl.',
-    nutrition: 'Pro 4 Tropfen: Fett 0,12 g, Kohlenhydrate 0 g, Eiweiß 0 g, Salz 0 g.',
-    notes: 'Morgens zum Frühstück.',
-    ingredients: [{ name: 'Vitamin D3', amount: 4000, unit: 'IE' }, { name: 'Vitamin K2 (MK-7)', amount: 200, unit: 'µg' }]
+    ingredientsList: 'MCT-Öl, Vitamin D3 (Cholecalciferol), Vitamin K2 (MK-7).',
+    usageHints: 'Morgens mit etwas Fett zum Frühstück einnehmen.',
+    nutritionObj: { per: 'pro 4 Tropfen', energy: '1,1 kcal', fat: '0,12 g', satFat: '0,11 g', carb: '0 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    ingredients: [
+      { name: 'Vitamin D3', amount: 100, unit: 'µg', ie: '4000', nrv: '2000%' },
+      { name: 'Vitamin K2 (MK-7)', amount: 200, unit: 'µg', ie: '', nrv: '267%' }
+    ]
   },
   {
     id: 'p_elke_omega_ev', person: 'elke', active: true, form: 'liquid',
     liquidHint: 'Nach Öffnung im Kühlschrank lagern; 1 TL abends direkt zur Mahlzeit.',
-    name: 'Omega-3 Öl (Elke)', brand: 'Standard', slot: 'evening',
-    dose: '5 ml (1 TL) abends zur Mahlzeit', asin: '',
-    amazonUrl: 'https://www.amazon.de/s?k=Omega+3+Oel+Algenoel+Fischoel',
-    packSize: '200 ml Glasflasche',
-    description: 'Hochwertiges Omega-3 Öl mit EPA & DHA für Herz, Gehirn und Sehkraft.',
-    nutrition: 'Pro 5 ml: Fett 4,6 g (davon Omega-3 1500 mg), Kohlenhydrate 0 g, Eiweiß 0 g, Salz 0 g.',
-    notes: 'Fettlöslich – direkt zur Abendmahlzeit.',
-    ingredients: [{ name: 'Omega-3 (EPA/DHA)', amount: 1500, unit: 'mg' }]
+    name: 'Omega-3 Öl (Elke)', brand: 'Standard', manufacturer: '',
+    slot: 'evening', dose: '5 ml (1 TL) abends zur Mahlzeit', servings: '40 Tagesdosen',
+    quantity: '200 ml', packSize: '200 ml Glasflasche', price: '',
+    asin: '', amazonUrl: 'https://www.amazon.de/s?k=Omega+3+Oel+Algenoel+Fischoel',
+    description: 'Hochwertiges Omega-3 Öl mit EPA & DHA.',
+    ingredientsList: 'Fisch-/Algenöl, natürliches Zitronenöl, Antioxidationsmittel (Tocopherole).',
+    usageHints: 'Fettlöslich – direkt zur Abendmahlzeit. Nach Öffnung kühl lagern.',
+    nutritionObj: { per: 'pro 5 ml', energy: '41 kcal', fat: '4,6 g', satFat: '0,9 g', carb: '0 g', sugar: '0 g', protein: '0 g', salt: '0 g', extra: '' },
+    ingredients: [{ name: 'Omega-3 (EPA/DHA)', amount: 1500, unit: 'mg', ie: '', nrv: '' }]
   }
 ];
 
 const RF_GUIDE = [
-  { title: 'Vitamin D3 + K2 + Magnesium (Basis-Trias)', slot: '💧 Morgens (D3/K2) & 💊 Abends (Magnesium)', text: 'Zu Vitamin D3 gehören immer Vitamin K2 (MK-7) und Magnesium als Co-Faktor. Flüssige D3+K2-Tropfen auf Ölbasis werden morgens zum Frühstück optimal aufgenommen.' },
+  { title: 'Vitamin D3 + K2 + Magnesium (Basis-Trias)', slot: '💧 Morgens (D3/K2) & 💊 Abends (Magnesium)', text: 'Zu Vitamin D3 gehören immer Vitamin K2 (MK-7) und Magnesium als Co-Faktor. Faustregel: 1.000 I.E. Vitamin D3 entsprechen 25 µg (1 µg = 40 I.E.).' },
   { title: 'OPC Traubenkernextrakt', slot: '💊 Morgens (30 Min. Abstand zu Milch)', text: 'OPC verstärkt Vitamin C. Da Milcheiweiß (Kasein) OPC binden kann, idealerweise mit Wasser ca. 30 Minuten getrennt von Milchprodukten einnehmen.' },
   { title: 'Flüssigkeiten vs. Kapseln', slot: '💧 Tropfen/Öle & 💊 Kapseln', text: 'Ölbasierte Flüssigkeiten (D3+K2, Omega-3) mit etwas Nahrungsfett einnehmen und dunkel/kühl lagern. Kapseln mit reichlich stillem Wasser schlucken.' },
-  { title: 'MSM & Q10 Ubiquinol', slot: '💊 Morgens zum Frühstück', text: 'Beide wirken eher anregend für Stoffwechsel und Zellenergie – daher morgens/mittags statt spät abends einnehmen.' },
-  { title: 'Zink, Eisen & Calcium', slot: '↔️ Zeitlich trennen', text: 'Mineralstoffe konkurrieren im Darm um dieselben Transporter – z. B. Eisen/Calcium morgens und Zink/Magnesium abends trennen.' }
+  { title: 'MSM & Q10 Ubiquinol', slot: '💊 Morgens zum Frühstück', text: 'Beide wirken eher anregend – daher morgens/mittags statt spät abends einnehmen.' },
+  { title: 'Zink, Eisen & Calcium', slot: '↔️ Zeitlich trennen', text: 'Mineralstoffe konkurrieren im Darm – z. B. Eisen/Calcium morgens und Zink/Magnesium abends trennen.' }
 ];
 
 const YT_PRESETS = [
@@ -903,13 +1036,49 @@ const YT_PRESETS = [
 
 function inferForm(obj) {
   if (obj.form === 'liquid' || obj.form === 'capsule') return obj.form;
-  const hay = ((obj.name || '') + ' ' + (obj.dose || '') + ' ' + (obj.packSize || '')).toLowerCase();
+  const hay = ((obj.name || '') + ' ' + (obj.dose || '') + ' ' + (obj.packSize || '') + ' ' + (obj.quantity || '')).toLowerCase();
   const liqScore = (hay.match(/tropfen|öl\b|oel\b|flüssig|fluessig|\d+\s*ml\b|pipette|saft|lösung|tinktur|spray|elixier|teelöffel|esslöffel/g) || []).length;
   const capScore = (hay.match(/kapsel|tablette|softgel|pressling|dragee|stück|stk|gummi|pulver/g) || []).length;
   return liqScore > capScore ? 'liquid' : 'capsule';
 }
 
+function normalizeNutritionObj(p) {
+  if (p.nutritionObj && typeof p.nutritionObj === 'object') {
+    return {
+      per: p.nutritionObj.per || '', energy: p.nutritionObj.energy || '',
+      fat: p.nutritionObj.fat || '', satFat: p.nutritionObj.satFat || '',
+      carb: p.nutritionObj.carb || '', sugar: p.nutritionObj.sugar || '',
+      protein: p.nutritionObj.protein || '', salt: p.nutritionObj.salt || '',
+      extra: p.nutritionObj.extra || ''
+    };
+  }
+  return { per: '', energy: '', fat: '', satFat: '', carb: '', sugar: '', protein: '', salt: '', extra: p.nutrition || '' };
+}
+
+function formatNutritionSummary(nObj) {
+  if (!nObj) return '';
+  const parts = [];
+  if (nObj.energy) parts.push(`Brennwert: ${nObj.energy}`);
+  if (nObj.fat) parts.push(`Fett: ${nObj.fat}` + (nObj.satFat ? ` (ges. FS: ${nObj.satFat})` : ''));
+  if (nObj.carb) parts.push(`KH: ${nObj.carb}` + (nObj.sugar ? ` (Zucker: ${nObj.sugar})` : ''));
+  if (nObj.protein) parts.push(`Eiweiß: ${nObj.protein}`);
+  if (nObj.salt) parts.push(`Salz: ${nObj.salt}`);
+  if (nObj.extra) parts.push(nObj.extra);
+  if (!parts.length) return '';
+  return (nObj.per ? `${nObj.per}: ` : '') + parts.join(', ');
+}
+
 function normalizeProduct(p) {
+  const nObj = normalizeNutritionObj(p);
+  const ings = Array.isArray(p.ingredients) ? p.ingredients.map(i => ({
+    name: i.name || '', amount: i.amount ?? '', unit: i.unit || 'mg',
+    ie: i.ie ?? (i.unit === 'IE' ? String(i.amount) : ''), nrv: i.nrv || ''
+  })) : [];
+  let ieAmt = p.ieAmount ?? '';
+  if (!ieAmt) {
+    const ieIng = ings.find(i => i.ie && parseFloat(i.ie) > 0) || ings.find(i => i.unit === 'IE' && parseFloat(i.amount) > 0);
+    if (ieIng) ieAmt = parseFloat(ieIng.ie || ieIng.amount);
+  }
   return {
     id: p.id || ('p_' + Date.now() + Math.random().toString(16).slice(2, 6)),
     person: p.person || 'both',
@@ -920,23 +1089,33 @@ function normalizeProduct(p) {
     liquidHint: p.liquidHint || '',
     name: p.name || '',
     brand: p.brand || '',
+    manufacturer: p.manufacturer || '',
     slot: p.slot || 'morning',
     dose: p.dose || '',
-    asin: p.asin || '',
-    amazonUrl: p.amazonUrl || '',
+    servings: p.servings || '',
+    quantity: p.quantity || '',
     packSize: p.packSize || '',
+    price: p.price || '',
+    asin: (p.asin || '').toUpperCase(),
+    amazonUrl: p.amazonUrl || '',
     code: p.code || '',
     photo: p.photo || '',
+    imageUrl: p.imageUrl || '',
+    ieAmount: ieAmt,
+    ieText: p.ieText || '',
     description: p.description || '',
-    nutrition: p.nutrition || '',
+    ingredientsList: p.ingredientsList || p.notes || '',
+    usageHints: p.usageHints || '',
+    nutritionObj: nObj,
+    nutrition: formatNutritionSummary(nObj),
+    allSpecs: (p.allSpecs && typeof p.allSpecs === 'object' && !Array.isArray(p.allSpecs)) ? p.allSpecs : {},
     rating: p.rating ?? '',
     reviewCount: p.reviewCount ?? '',
     reviewPros: p.reviewPros || '',
     reviewCons: p.reviewCons || '',
     reviewComments: Array.isArray(p.reviewComments) ? p.reviewComments : [],
-    notes: p.notes || '',
     updatedAt: p.updatedAt || '',
-    ingredients: Array.isArray(p.ingredients) ? p.ingredients : []
+    ingredients: ings
   };
 }
 
@@ -946,7 +1125,7 @@ function loadJSON(key, fallback) {
 }
 
 function loadInitialProducts() {
-  for (const k of [LS_PRODUCTS, 'vp_products_v6', 'vp_products_v5', 'vp_products_v4', 'vp_couple_products_v2', 'vp_couple_products_v1', 'vp_offline_products_v1']) {
+  for (const k of [LS_PRODUCTS, 'vp_products_v7', 'vp_products_v6', 'vp_products_v5', 'vp_products_v4', 'vp_couple_products_v2', 'vp_couple_products_v1']) {
     try {
       const raw = localStorage.getItem(k);
       if (raw) {
@@ -958,19 +1137,12 @@ function loadInitialProducts() {
   return DEFAULT_PRODUCTS.map(normalizeProduct);
 }
 
-function loadInitialSettings() {
-  const s = loadJSON(LS_SETTINGS, loadJSON('vp_settings_v6', null));
-  if (s) return s;
-  const legacyKey = localStorage.getItem('vp_gemini_key_v5') || localStorage.getItem('vp_gemini_key_v4') || '';
-  return { apiKey: legacyKey };
-}
-
-let settings = loadInitialSettings();
-let activePerson = localStorage.getItem(LS_PERSON) || localStorage.getItem('vp_person_v6') || 'christian';
+let settings = loadJSON(LS_SETTINGS, loadJSON('vp_settings_v7', loadJSON('vp_settings_v6', { apiKey: '' })));
+let activePerson = localStorage.getItem(LS_PERSON) || localStorage.getItem('vp_person_v7') || 'christian';
 let products = loadInitialProducts();
-let logs = loadJSON(LS_LOGS, loadJSON('vp_logs_v6', {}));
-let bookmarks = loadJSON(LS_BOOKMARKS, loadJSON('vp_bookmarks_v6', []));
-let aiPlanCache = loadJSON(LS_AIPLAN_CACHE, loadJSON('vp_aiplan_cache_v6', null));
+let logs = loadJSON(LS_LOGS, loadJSON('vp_logs_v7', {}));
+let bookmarks = loadJSON(LS_BOOKMARKS, loadJSON('vp_bookmarks_v7', []));
+let aiPlanCache = loadJSON(LS_AIPLAN_CACHE, loadJSON('vp_aiplan_cache_v7', null));
 
 let currentDateOffset = 0;
 let todayFormFilter = 'all';
@@ -980,8 +1152,6 @@ let prodOnlyActivePerson = false;
 let compareMode = false;
 let currentPhotoData = '';
 let currentComments = [];
-let batchRunning = false;
-let batchAbort = false;
 
 function saveAll() {
   localStorage.setItem(LS_PRODUCTS, JSON.stringify(products));
@@ -997,7 +1167,7 @@ function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.style.display = 'block';
   clearTimeout(el._t);
-  el._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 3600);
 }
 function personLabel(p) { return p === 'elke' ? 'Elke' : 'Christian'; }
 function isForPerson(prod, person) { return prod.person === 'both' || prod.person === person; }
@@ -1017,8 +1187,7 @@ function extractAsin(input) {
   const m = String(input).match(/(?:\/dp\/|\/gp\/product\/|\/product\/|asin\s*[:=]\s*|\/)([B0-9][A-Z0-9]{9})(?:[/?&#\s]|$)/i);
   if (m) return m[1].toUpperCase();
   const t = String(input).trim().toUpperCase();
-  if (/^[B0-9][A-Z0-9]{9}$/.test(t)) return t;
-  return '';
+  return /^[B0-9][A-Z0-9]{9}$/.test(t) ? t : '';
 }
 function buildAmazonUrl(prod) {
   if (prod.amazonUrl && /^https?:\/\//i.test(prod.amazonUrl)) return prod.amazonUrl;
@@ -1027,22 +1196,22 @@ function buildAmazonUrl(prod) {
 }
 
 // ============================================================
-// 2. HIGH-PRECISION GERMAN AMAZON.DE PARSER (ZERO API-KEY NEEDED!)
+// 2. DEEP GERMAN AMAZON.DE EXTRACTION ENGINE (ALL FIELDS + I.E.)
 // ============================================================
 const KNOWN_BRANDS = [
   'Robert Franz', 'Nature Love', 'Natural Elements', 'GloryFeel', 'Sunday Natural',
   'Vit4ever', 'Nutralie', 'Pure Encapsulations', 'ZeinPharma', 'ESN', 'Doppelherz',
   'Orthomol', 'Fairvital', 'Fair & Pure', 'SinoPlaSan', 'Effective Nature',
   'WeightWorld', 'Vihado', 'Greenfood', 'Hanoju', 'Aava Labs', 'Kräuterhandel Sankt Anton',
-  'Bears with Benefits', 'Nu U Nutrition', 'WLS', 'Plantavis', 'Raab Vitalfood',
-  'Norsan', 'Heidelberger Chlorella', 'InnoNature', 'Klosterfrau', 'Abtei', 'Taxofit',
+  'Bears with Benefits', 'Nu U Nutrition', 'Plantavis', 'Raab Vitalfood', 'Norsan',
+  'Heidelberger Chlorella', 'InnoNature', 'Klosterfrau', 'Abtei', 'Taxofit',
   'Tetesept', 'Sanct Bernhard', 'Kräuterhaus Sanct Bernhard', 'Dr. Jacob', 'FormMed',
-  'Biogena', 'Tisso', 'Now Foods', 'Doctor\'s Best', 'Life Extension', 'Swanson', 'Solgar'
+  'Biogena', 'Tisso', 'Now Foods', 'Doctor\'s Best', 'Life Extension', 'Swanson', 'Solgar',
+  'Vitamaze', 'Natural Aid', 'ProFuel', 'Nutri-Plus', 'More Nutrition', 'Body Attack', 'Wehle Sports'
 ];
 
-// Comprehensive Supplement Lexicon for clean extraction without junk matches
 const SUPPLEMENT_LEXICON = [
-  { canonical: 'Vitamin D3', rx: 'vitamin\\s*d3(?:\\s*\\(cholecalciferol\\))?|cholecalciferol|vitamin\\s*d\\b' },
+  { canonical: 'Vitamin D3', rx: 'vitamin\\s*d3(?:\\s*\\(cholecalciferol\\))?|cholecalciferol|vitamin\\s*d\\b', supportsIE: true },
   { canonical: 'Vitamin K2 (MK-7)', rx: 'vitamin\\s*k2(?:\\s*\\(?(?:all[-\\s]?trans\\s*)?mk-?7\\)?)?|menachinon(?:-?7)?|k2\\s*mk-?7' },
   { canonical: 'Vitamin C', rx: 'vitamin\\s*c(?:\\s*\\([^)]+\\))?|ascorbinsäure|l-ascorbinsäure|calciumascorbat|acerola(?:[\\s-]*extrakt)?' },
   { canonical: 'Vitamin B12', rx: 'vitamin\\s*b12(?:\\s*\\([^)]+\\))?|methylcobalamin|adenosylcobalamin|hydroxocobalamin|cyanocobalamin' },
@@ -1053,8 +1222,8 @@ const SUPPLEMENT_LEXICON = [
   { canonical: 'Vitamin B5 (Pantothensäure)', rx: 'vitamin\\s*b5|pantothensäure' },
   { canonical: 'Biotin (Vitamin B7)', rx: 'biotin|vitamin\\s*b7' },
   { canonical: 'Folsäure (Vitamin B9)', rx: 'folsäure|folat|vitamin\\s*b9|5-mthf' },
-  { canonical: 'Vitamin E', rx: 'vitamin\\s*e(?:\\s*\\([^)]+\\))?|tocopherol' },
-  { canonical: 'Vitamin A', rx: 'vitamin\\s*a(?:\\s*\\([^)]+\\))?|retinol|beta-?carotin' },
+  { canonical: 'Vitamin E', rx: 'vitamin\\s*e(?:\\s*\\([^)]+\\))?|tocopherol', supportsIE: true },
+  { canonical: 'Vitamin A', rx: 'vitamin\\s*a(?:\\s*\\([^)]+\\))?|retinol|beta-?carotin', supportsIE: true },
   { canonical: 'OPC', rx: 'reines\\s*opc|opc(?:\\s*\\([^)]+\\))?|oligomere\\s*proanthocyanidine' },
   { canonical: 'Traubenkernextrakt', rx: 'traubenkern[-\\s]*extrakt|traubenkernmehl' },
   { canonical: 'MSM', rx: 'msm(?:\\s*\\([^)]+\\))?|methylsulfonylmethan|organischer\\s*schwefel' },
@@ -1075,7 +1244,7 @@ const SUPPLEMENT_LEXICON = [
   { canonical: 'DHA', rx: '\\bdha\\b(?:\\s*\\(docosahexaensäure\\))?|docosahexaensäure' },
   { canonical: 'Schwarzer Knoblauch Extrakt', rx: 'schwarzer\\s*knoblauch(?:[-\\s]*extrakt)?|knoblauch[-\\s]*extrakt' },
   { canonical: 'Kurkuma / Curcumin', rx: 'curcuminoide|curcumin|kurkuma(?:[-\\s]*extrakt)?' },
-  { canonical: 'Piperin (Schwarzer Pfeffer)', rx: 'piperin|schwarzer\\s*pfeffer[-\\s]*extrakt' },
+  { canonical: 'Piperin', rx: 'piperin|schwarzer\\s*pfeffer[-\\s]*extrakt' },
   { canonical: 'Ashwagandha', rx: 'ashwagandha(?:[-\\s]*extrakt)?|ksm-?66' },
   { canonical: 'L-Arginin', rx: 'l-?arginin' },
   { canonical: 'L-Carnitin', rx: 'l-?carnitin' },
@@ -1102,18 +1271,15 @@ const SUPPLEMENT_LEXICON = [
   { canonical: 'Glucosamin', rx: 'glucosamin(?:sulfat)?' },
   { canonical: 'Chondroitin', rx: 'chondroitin(?:sulfat)?' },
   { canonical: 'Kreatin', rx: 'kreatin(?:\\s*monohydrat)?|creatin' },
+  { canonical: 'Nattokinase', rx: 'nattokinase' },
   { canonical: 'Chlorella', rx: 'chlorella' },
   { canonical: 'Spirulina', rx: 'spirulina' }
 ];
 
 function parseGermanNum(str) {
   let s = String(str).trim();
-  // German thousand separator like 5.000 or 10.000 -> 5000, 10000
-  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
-    s = s.replace(/\./g, '').replace(',', '.');
-  } else {
-    s = s.replace(',', '.');
-  }
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+  else s = s.replace(',', '.');
   const n = parseFloat(s);
   return isNaN(n) ? null : n;
 }
@@ -1125,59 +1291,81 @@ function normalizeUnit(u) {
   if (low === 'mg') return 'mg';
   if (low === 'g') return 'g';
   if (low === 'ml') return 'ml';
+  if (low === 'fu') return 'FU';
   if (low.startsWith('tropfen')) return 'Tropfen';
   if (low === '%') return '%';
   return u;
 }
 
-function extractIngredientsSmart(text) {
+function extractIngredientsAndIE(text) {
   const results = new Map();
-  const unitPat = '(mg|µg|μg|ug|mcg|i\\.?e\\.?|iu|g|ml|tropfen)';
+  const unitPat = '(mg|µg|μg|ug|mcg|i\\.?\\s?e\\.?|iu|fu|g|ml|tropfen)';
   const numPat = '(\\d{1,3}(?:\\.\\d{3})+|\\d+(?:[.,]\\d+)?)';
 
-  // Pass 1: Match against our Supplement Lexicon (both "Name 500 mg" and "500 mg Name")
+  // Extract ALL explicit I.E. / IE / IU mentions across the text
+  const ieMentions = [];
+  const ieGlobalRx = new RegExp(`${numPat}\\s*(?:i\\.?\\s?e\\.?|iu)\\b(?:\\s*(?:pro\\s+[A-Za-zÄÖÜäöüß]+|je\\s+[A-Za-zÄÖÜäöüß]+|vitamin\\s*[a-z0-9]+))?`, 'gi');
+  let iem;
+  const ieNumbers = [];
+  while ((iem = ieGlobalRx.exec(text)) !== null) {
+    const val = parseGermanNum(iem[1]);
+    if (val && val >= 10 && val <= 200000) {
+      ieNumbers.push(val);
+      const snippet = iem[0].replace(/\s+/g, ' ').trim();
+      if (!ieMentions.includes(snippet)) ieMentions.push(snippet);
+    }
+  }
+
+  // Pass 1: Lexicon matching (with % NRV and I.E. capture!)
   SUPPLEMENT_LEXICON.forEach(item => {
-    // Pattern A: Name followed by amount + unit (within 24 chars, optional parentheses like "125 µg (5.000 IE)")
-    const rxA = new RegExp(`(?:${item.rx})[^\\n\\r\\d]{0,22}${numPat}\\s*${unitPat}(?:\\s*\\(\\s*${numPat}\\s*${unitPat}\\s*\\))?`, 'gi');
-    // Pattern B: Amount + unit followed by Name (e.g., "5.000 IE Vitamin D3", "200 µg K2")
+    const rxA = new RegExp(`(?:${item.rx})[^\\n\\r\\d]{0,24}${numPat}\\s*${unitPat}(?:\\s*\\(\\s*${numPat}\\s*${unitPat}\\s*\\))?(?:[^\\n\\r]{0,24}?(\\d+(?:[.,]\\d+)?)\\s*%\\s*(?:NRV|RM|Referenzmenge)?)?`, 'gi');
     const rxB = new RegExp(`${numPat}\\s*${unitPat}\\s*(?:reines\\s+|natürliches\\s+|hochdosiertes\\s+)?(?:${item.rx})`, 'gi');
 
-    const candidates = [];
+    const cands = [];
     let m;
     while ((m = rxA.exec(text)) !== null) {
       let amt = parseGermanNum(m[1]);
       let unit = normalizeUnit(m[2]);
-      // Prefer IE over µg for Vitamin D3 if parenthetical IE is given (e.g. 125 µg (5.000 IE))
-      if (item.canonical === 'Vitamin D3' && m[3] && m[4] && normalizeUnit(m[4]) === 'IE') {
-        amt = parseGermanNum(m[3]);
-        unit = 'IE';
+      let ieVal = '';
+      if (unit === 'IE') ieVal = String(amt);
+      if (m[3] && m[4]) {
+        const amt2 = parseGermanNum(m[3]);
+        const u2 = normalizeUnit(m[4]);
+        if (u2 === 'IE' && amt2) ieVal = String(amt2);
+        else if (unit === 'IE' && (u2 === 'µg' || u2 === 'mg') && amt2) {
+          amt = amt2; unit = u2;
+        }
       }
-      if (amt !== null && amt > 0) candidates.push({ amount: amt, unit, priority: 2 });
+      if (item.canonical === 'Vitamin D3' && unit === 'µg' && !ieVal && amt) {
+        ieVal = String(Math.round(amt * 40));
+      }
+      const nrv = m[5] ? (m[5] + '%') : '';
+      if (amt !== null && amt > 0) cands.push({ amount: amt, unit, ie: ieVal, nrv, prio: 2 });
     }
     while ((m = rxB.exec(text)) !== null) {
       const amt = parseGermanNum(m[1]);
       const unit = normalizeUnit(m[2]);
-      if (amt !== null && amt > 0) candidates.push({ amount: amt, unit, priority: 1 });
+      let ieVal = unit === 'IE' ? String(amt) : '';
+      if (item.canonical === 'Vitamin D3' && unit === 'µg' && amt) ieVal = String(Math.round(amt * 40));
+      if (amt !== null && amt > 0) cands.push({ amount: amt, unit, ie: ieVal, nrv: '', prio: 1 });
     }
 
-    if (candidates.length) {
-      // For Vitamin D3 prefer IE if available, otherwise take highest priority first match
-      let chosen = candidates[0];
-      if (item.canonical === 'Vitamin D3') {
-        const ieCand = candidates.find(c => c.unit === 'IE');
-        if (ieCand) chosen = ieCand;
-      }
-      // Avoid confusing total bottle volume (e.g. "50 ml" or "500 g") for active ingredient unless realistic
-      if (!(chosen.unit === 'ml' && chosen.amount >= 30) && !(chosen.unit === 'g' && chosen.amount >= 100 && item.canonical !== 'MSM')) {
-        results.set(item.canonical, { name: item.canonical, amount: chosen.amount, unit: chosen.unit });
+    if (cands.length) {
+      // Pick best candidate (prefer one with both µg/mg AND ie, or highest prio)
+      let best = cands.find(c => c.ie && c.unit !== 'IE') || cands.find(c => c.ie) || cands[0];
+      if (!(best.unit === 'ml' && best.amount >= 30) && !(best.unit === 'g' && best.amount >= 100 && item.canonical !== 'MSM')) {
+        results.set(item.canonical, {
+          name: item.canonical, amount: best.amount, unit: best.unit,
+          ie: best.ie || '', nrv: best.nrv || ''
+        });
       }
     }
   });
 
-  // Pass 2: Catch additional tabular lines (e.g. "Brennnessel-Extrakt   500 mg   **" or "L-Citrullin: 1000 mg")
+  // Pass 2: Catch tabular lines (Name   500 mg   100%)
   const lines = text.split(/\r?\n/);
-  const stopWords = /^(brennwert|energie|fett|davon|gesättigte|kohlenhydrate|zucker|eiweiß|protein|salz|ballaststoffe|gewicht|netto|inhalt|packung|versand|lieferung|preis|sparen|gesamt|größe|breite|höhe|länge|tiefe|abmessungen|kapseln|tabletten|stück|tropfen|monate|tage|wochen|jahre|flasche|dose|beutel|bewertung|sterne|kunden|pro|je|portion|tagesdosis|nrv|rm|artikelgewicht|produktabmessungen)/i;
-  const tabRx = new RegExp(`^\\s*[•\\-*–]?\\s*([A-ZÄÖÜ][A-Za-zÄÖÜäöüß0-9\\-\\s\\(\\)]{2,34}?)\\s*(?::|\\t|\\||\\s{2,})\\s*${numPat}\\s*${unitPat}\\b`, 'i');
+  const stopWords = /^(brennwert|energie|fett|davon|gesättigte|kohlenhydrate|zucker|eiweiß|protein|salz|ballaststoffe|gewicht|netto|inhalt|packung|versand|lieferung|preis|sparen|gesamt|größe|breite|höhe|länge|tiefe|abmessungen|kapseln|tabletten|stück|tropfen|monate|tage|wochen|jahre|flasche|dose|beutel|bewertung|sterne|kunden|pro|je|portion|tagesdosis|nrv|rm|artikelgewicht|produktabmessungen|verpackungsabmessungen)/i;
+  const tabRx = new RegExp(`^\\s*[•\\-*–]?\\s*([A-ZÄÖÜ][A-Za-zÄÖÜäöüß0-9\\-\\s\\(\\)]{2,36}?)\\s*(?::|\\t|\\||\\s{2,})\\s*${numPat}\\s*${unitPat}(?:[^\\n]{0,20}?(\\d+)\\s*%)?`, 'i');
 
   lines.forEach(line => {
     const m = line.match(tabRx);
@@ -1188,55 +1376,76 @@ function extractIngredientsSmart(text) {
     const unit = normalizeUnit(m[3]);
     if (amt === null || amt <= 0) return;
     if (unit === 'ml' && amt >= 30) return;
-    // Skip if already covered by a canonical lexicon match
     const low = rawName.toLowerCase();
-    const alreadyExists = [...results.keys()].some(k => k.toLowerCase().includes(low) || low.includes(k.toLowerCase().split(' ')[0]));
-    if (!alreadyExists && results.size < 16) {
-      results.set(rawName, { name: rawName, amount: amt, unit });
+    const exists = [...results.keys()].some(k => k.toLowerCase().includes(low) || low.includes(k.toLowerCase().split(' ')[0]));
+    if (!exists && results.size < 18) {
+      results.set(rawName, {
+        name: rawName, amount: amt, unit,
+        ie: unit === 'IE' ? String(amt) : '',
+        nrv: m[4] ? (m[4] + '%') : ''
+      });
     }
   });
 
-  return [...results.values()];
+  const ingList = [...results.values()];
+  // Determine primary IE amount (prefer Vitamin D3 IE, else largest realistic IE mention)
+  let ieAmount = '';
+  const d3 = ingList.find(i => i.name === 'Vitamin D3' && i.ie);
+  if (d3) ieAmount = parseFloat(d3.ie);
+  else if (ieNumbers.length) ieAmount = Math.max(...ieNumbers);
+  const ieText = ieMentions.slice(0, 4).join(' · ');
+
+  return { ingredients: ingList, ieAmount, ieText };
 }
 
 function parseAmazonDump(rawText, extraMeta = {}) {
   const text = (rawText || '').replace(/\r/g, '\n');
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const specs = { ...(extraMeta.allSpecs || {}) };
 
-  // 1. ASIN & Amazon URL
-  let asin = extraMeta.asin || extractAsin(text) || '';
-  const asinLine = text.match(/ASIN\s*[:\t\s]+([B0-9][A-Z0-9]{9})\b/i);
-  if (asinLine) asin = asinLine[1].toUpperCase();
+  // Parse additional "Key : Value" or "Key\tValue" product specs from raw text
+  const specKeys = [
+    'Marke', 'Hersteller', 'Artikelform', 'Primärer Ergänzungstyp', 'Netto-Stückzahl',
+    'Netto-Volumen', 'Nettogewicht', 'Stückzahl', 'Geschmack', 'Altersbereich',
+    'Besondere Merkmale', 'Diät-Typ', 'Ursprungsland', 'Herkunftsland', 'Produktabmessungen',
+    'Artikelgewicht', 'Modellnummer', 'PZN', 'EAN', 'GTIN', 'ASIN', 'Im Angebot von Amazon.de seit',
+    'Verpackungsinformationen', 'Einheiten'
+  ];
+  specKeys.forEach(sk => {
+    if (specs[sk]) return;
+    const rx = new RegExp(`(?:^|\\n)\\s*${sk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:\\t]\\s*([^\\n]{1,140})`, 'i');
+    const m = text.match(rx);
+    if (m) specs[sk] = m[1].replace(/[\u200E\u200F]+/g, '').trim();
+  });
+
+  // 1. ASIN, URL, EAN/PZN
+  let asin = extraMeta.asin || specs['ASIN'] || extractAsin(text) || '';
+  asin = asin.toUpperCase();
   const urlMatch = text.match(/https?:\/\/(?:www\.)?(?:amazon\.de|amzn\.eu)\/[^\s"'<>]+/i);
-  let amazonUrl = extraMeta.amazonUrl || (asin ? `https://www.amazon.de/dp/${asin}` : (urlMatch ? urlMatch[0] : ''));
+  const amazonUrl = extraMeta.amazonUrl || (asin ? `https://www.amazon.de/dp/${asin}` : (urlMatch ? urlMatch[0] : ''));
+  const code = extraMeta.code || specs['EAN'] || specs['GTIN'] || specs['PZN'] || (text.match(/\bPZN\s*[:\-]?\s*(\d{7,8})\b/i)?.[1] || '');
 
-  // 2. Brand
-  let brand = extraMeta.brand || '';
+  // 2. Brand & Manufacturer
+  let brand = extraMeta.brand || specs['Marke'] || '';
   if (!brand) {
-    const storeM = text.match(/Besuche den\s+([^\n]{2,45}?)-Store/i) || text.match(/Marke\s*[:\t]\s*([^\n]{2,45})/i) || text.match(/Hersteller\s*[:\t]\s*([^\n]{2,45})/i);
+    const storeM = text.match(/Besuche den\s+([^\n]{2,45}?)-Store/i);
     if (storeM) brand = storeM[1].trim();
   }
   if (!brand) {
     for (const b of KNOWN_BRANDS) {
-      if (new RegExp('\\b' + b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(text)) {
-        brand = b;
-        break;
-      }
+      if (new RegExp('\\b' + b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(text)) { brand = b; break; }
     }
   }
+  const manufacturer = extraMeta.manufacturer || specs['Hersteller'] || brand;
 
   // 3. Product Name
   let name = extraMeta.name || '';
   if (!name) {
     const navJunk = /^(amazon\.de|liefern an|alle kategorien|hallo|anmelden|konto|warenkorb|rücksendungen|bestellungen|prime|bestseller|neuerscheinungen|angebote|suche|hauptinhalt|weiter|zurück|teilergebnisse|gesponsert|anzeige|in den einkaufswagen|jetzt kaufen|kundenservice|menü|sprache|de\b|€|\d+[.,]\d+\s*€)/i;
-    // Try line directly before "Besuche den ...-Store" or "Marke:" or "von 5 Sternen"
-    for (let i = 1; i < Math.min(lines.length, 80); i++) {
+    for (let i = 1; i < Math.min(lines.length, 90); i++) {
       if (/^Besuche den\s+.+-Store|^Marke:|\d[.,]\d\s*von\s*5\s*Sternen/i.test(lines[i])) {
         for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
-          if (lines[j].length >= 10 && lines[j].length <= 220 && !navJunk.test(lines[j])) {
-            name = lines[j];
-            break;
-          }
+          if (lines[j].length >= 10 && lines[j].length <= 220 && !navJunk.test(lines[j])) { name = lines[j]; break; }
         }
         if (name) break;
       }
@@ -1247,147 +1456,203 @@ function parseAmazonDump(rawText, extraMeta = {}) {
     }
   }
   name = name.replace(/\s*:\s*Amazon\.de.*$/i, '').replace(/^\s*Produktname\s*:\s*/i, '').trim();
-  if (name.length > 140) name = name.slice(0, 137) + '...';
+  if (name.length > 160) name = name.slice(0, 157) + '...';
 
-  // 4. Price & Pack Size
+  // 4. Price, Unit Price, Quantity, Pack Size, Servings
   const priceM = text.match(/(\d{1,3},\d{2}\s*€|€\s*\d{1,3},\d{2})/);
-  const packM = text.match(/(\d{1,4}\s*(?:Kapseln|Tabletten|Softgels|Presslinge|Stück|Tropfen|ml|g)\b)/i);
-  const packSize = [packM ? packM[1] : '', extraMeta.price || (priceM ? priceM[1] : '')].filter(Boolean).join(' · ');
+  const unitPriceM = text.match(/\(\s*\d{1,3},\d{2}\s*€\s*\/\s*[^)]{1,20}\)/);
+  const price = [extraMeta.price || (priceM ? priceM[1] : ''), extraMeta.unitPrice || (unitPriceM ? unitPriceM[0] : '')].filter(Boolean).join(' ');
 
-  // 5. Description ("Info zu diesem Artikel" or bullet points)
+  const qtyFromSpecs = specs['Netto-Stückzahl'] || specs['Stückzahl'] || specs['Netto-Volumen'] || specs['Einheiten'] || specs['Nettogewicht'] || '';
+  const qtyFromText = text.match(/(\d{1,4}\s*(?:Kapseln|Tabletten|Softgels|Presslinge|Stück|Tropfen|ml|g)\b)/i)?.[1] || '';
+  const quantity = extraMeta.quantity || qtyFromSpecs || qtyFromText;
+
+  const supplyM = text.match(/(\d{1,3}\s*(?:Tage|Monate|Wochen|Portionen|Tagesdosen)\b)/i);
+  const packSize = extraMeta.packSize || [specs['Verpackungsinformationen'] || specs['Artikelform'] || '', quantity, supplyM ? supplyM[1] : ''].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' · ');
+  const servings = extraMeta.servings || (supplyM ? supplyM[1] : '');
+
+  // 5. Description ("Info zu diesem Artikel")
   let description = extraMeta.description || '';
   if (!description) {
     const infoIdx = lines.findIndex(l => /^Info zu diesem Artikel|^Über diesen Artikel|^Produktbeschreibung/i.test(l));
     if (infoIdx >= 0) {
-      const descLines = [];
-      for (let i = infoIdx + 1; i < Math.min(lines.length, infoIdx + 14); i++) {
+      const dLines = [];
+      for (let i = infoIdx + 1; i < Math.min(lines.length, infoIdx + 16); i++) {
         const l = lines[i];
         if (/^(Weitere Produktdetails|Problem melden|Vergleichen|Kunden, die|Wird oft zusammen|Produktinformationen|Wichtige Informationen|Bewertungen)/i.test(l)) break;
-        if (l.length > 12) descLines.push('• ' + l.replace(/^[•\-–]\s*/, ''));
-        if (descLines.length >= 6) break;
+        if (l.length > 12) dLines.push('• ' + l.replace(/^[•\-–]\s*/, ''));
+        if (dLines.length >= 6) break;
       }
-      description = descLines.join('\n');
-    } else {
-      // Grab meaningful descriptive lines
-      const bulletLines = lines.filter(l => l.length > 35 && l.length < 280 && !/^(amazon|warenkorb|lieferung|kostenlose|versand|preis|rezensiert|verifizierter)/i.test(l)).slice(0, 4);
-      description = bulletLines.map(l => '• ' + l.replace(/^[•\-–]\s*/, '')).join('\n');
+      description = dLines.join('\n');
     }
   }
 
-  // 6. Dosage / Verzehrempfehlung
+  // 6. Dosage (Verzehrempfehlung / Gebrauchsanweisung)
   let dose = extraMeta.dose || '';
-  const doseRx = /(?:Verzehrempfehlung|Dosierung|Einnahmeempfehlung|Gebrauchsanweisung|Anwendungsempfehlung|Tagesdosis)\s*[:\-]?\s*([^\n]{5,180}(?:\n[^\n]{5,120})?)/i;
+  const doseRx = /(?:Verzehrempfehlung|Dosierung|Einnahmeempfehlung|Gebrauchsanweisung|Anwendungsempfehlung|Tagesdosis)\s*[:\-]?\s*([^\n]{5,220}(?:\n[^\n]{5,120})?)/i;
   const dm = text.match(doseRx);
-  if (dm) {
-    dose = dm[1].replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
-    if (dose.length > 140) dose = dose.slice(0, 137) + '...';
-  }
+  if (dm) dose = dm[1].replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
   if (!dose) {
-    const dailyM = text.match(/((?:Täglich|1x täglich|2x täglich|Einmal täglich|Nehmen Sie täglich)[^.\n]{4,110})/i);
+    const dailyM = text.match(/((?:Täglich|1x täglich|2x täglich|Einmal täglich|Nehmen Sie täglich)[^.\n]{4,130})/i);
     if (dailyM) dose = dailyM[1].trim();
   }
 
-  // 7. Ingredients & Concentrations
-  const ingredients = extractIngredientsSmart(text);
+  // 7. IngredientsList (Zutatenliste) & UsageHints (Anwendungshinweise + Sicherheitshinweise)
+  let ingredientsList = extraMeta.ingredientsList || '';
+  if (!ingredientsList) {
+    const zM = text.match(/(?:Zutaten(?:liste)?|Inhaltsstoffe\s*\/\s*Zutaten)\s*[:\-]?\s*\n?\s*([^\n]{10,600})/i);
+    if (zM) ingredientsList = zM[1].trim();
+  }
 
-  // 8. Nutrition & Zutatenliste
-  let nutrition = extraMeta.nutrition || '';
-  if (!nutrition) {
-    const nutParts = [];
-    const nutFields = [
-      ['Brennwert', /(?:Brennwert|Energie)\s*[:\t\s]+([^\n,;|]{3,35})/i],
-      ['Fett', /\bFett\s*[:\t\s]+(\d+(?:[.,]\d+)?\s*g|\<\s*\d+(?:[.,]\d+)?\s*g)/i],
-      ['Kohlenhydrate', /Kohlenhydrate\s*[:\t\s]+(\d+(?:[.,]\d+)?\s*g|\<\s*\d+(?:[.,]\d+)?\s*g)/i],
-      ['Eiweiß', /(?:Eiweiß|Protein)\s*[:\t\s]+(\d+(?:[.,]\d+)?\s*g|\<\s*\d+(?:[.,]\d+)?\s*g)/i],
-      ['Salz', /\bSalz\s*[:\t\s]+(\d+(?:[.,]\d+)?\s*g|\<\s*\d+(?:[.,]\d+)?\s*g)/i]
+  let usageHints = extraMeta.usageHints || '';
+  if (!usageHints) {
+    const hintChunks = [];
+    const secRx = [
+      ['Anwendung', /(?:Gebrauchsanweisung|Anwendungshinweise?|Einnahmehinweise?)\s*[:\-]?\s*\n?\s*([^\n]{10,360})/i],
+      ['Sicherheit', /(?:Sicherheitshinweise?|Warnhinweise?|Rechtliche Hinweise)\s*[:\-]?\s*\n?\s*([^\n]{10,360})/i],
+      ['Lagerung', /(?:Lagerung|Aufbewahrung)\s*[:\-]?\s*\n?\s*([^\n]{8,220})/i]
     ];
-    nutFields.forEach(([lbl, rx]) => {
+    secRx.forEach(([lbl, rx]) => {
       const m = text.match(rx);
-      if (m) nutParts.push(`${lbl}: ${m[1].trim()}`);
+      if (m) hintChunks.push(`${lbl}: ${m[1].trim()}`);
     });
-    if (nutParts.length) nutrition = nutParts.join(', ');
+    usageHints = hintChunks.join('\n');
   }
 
-  let notes = extraMeta.notes || '';
-  const zutM = text.match(/(?:Zutaten|Inhaltsstoffe)\s*[:\-]\s*([^\n]{10,450})/i);
-  if (zutM && !notes.includes(zutM[1].slice(0, 30))) {
-    notes = (notes ? notes + '\n' : '') + 'Zutaten: ' + zutM[1].trim();
+  // 8. Structured Nutrition Facts (Nährwertangaben)
+  const nObj = { per: '', energy: '', fat: '', satFat: '', carb: '', sugar: '', protein: '', salt: '', extra: '' };
+  const perM = text.match(/Nährwert(?:angaben|e)?\s*(?:pro|je)\s*([^\n:]{2,35})/i);
+  if (perM) nObj.per = 'pro ' + perM[1].trim();
+  const pickNut = (rx) => { const m = text.match(rx); return m ? m[1].trim() : ''; };
+  nObj.energy = pickNut(/(?:Brennwert|Energie)\s*[:\t\s]+([^\n,;|]{3,35})/i);
+  nObj.fat = pickNut(/\bFett\s*[:\t\s]+(<?\s*\d+(?:[.,]\d+)?\s*g)/i);
+  nObj.satFat = pickNut(/gesättigte\s*Fettsäuren\s*[:\t\s]+(<?\s*\d+(?:[.,]\d+)?\s*g)/i);
+  nObj.carb = pickNut(/Kohlenhydrate\s*[:\t\s]+(<?\s*\d+(?:[.,]\d+)?\s*g)/i);
+  nObj.sugar = pickNut(/(?:davon\s*)?Zucker\s*[:\t\s]+(<?\s*\d+(?:[.,]\d+)?\s*g)/i);
+  nObj.protein = pickNut(/(?:Eiweiß|Protein)\s*[:\t\s]+(<?\s*\d+(?:[.,]\d+)?\s*g)/i);
+  nObj.salt = pickNut(/\bSalz\s*[:\t\s]+(<?\s*\d+(?:[.,]\d+)?\s*g)/i);
+
+  // 9. Ingredients, Concentrations & I.E.
+  const { ingredients, ieAmount, ieText } = extractIngredientsAndIE(text);
+
+  // 10. Form (Kapseln vs Flüssigkeit) & Smart Slot (Robert Franz)
+  const form = inferForm({ name, dose, packSize, quantity, form: extraMeta.form });
+  let liquidHint = extraMeta.liquidHint || '';
+  if (form === 'liquid' && !liquidHint) {
+    const lh = [];
+    if (/schütteln/i.test(text)) lh.push('Vor Gebrauch schütteln');
+    if (/kühlschrank|kühl\s+lagern/i.test(text)) lh.push('Nach Öffnung kühl lagern');
+    if (/mct|öl|oel/i.test(text)) lh.push('Öl-Basis: ideal zum fetthaltigen Frühstück');
+    liquidHint = lh.length ? lh.join(' · ') : 'Flüssig / Tropfen: auf Löffel oder direkt zur Mahlzeit einnehmen.';
   }
 
-  // 9. Form (Kapseln vs Flüssigkeit) & Smart Slot Recommendation (Robert Franz)
-  const form = inferForm({ name, dose, packSize });
-  let liquidHint = '';
-  if (form === 'liquid') {
-    const lHints = [];
-    if (/schütteln/i.test(text)) lHints.push('Vor Gebrauch schütteln');
-    if (/kühlschrank|kühl\s+lagern/i.test(text)) lHints.push('Nach Öffnung kühl lagern');
-    if (/mct|öl|oel/i.test(text)) lHints.push('Öl-Basis: ideal zum fetthaltigen Frühstück');
-    liquidHint = lHints.length ? lHints.join(' · ') : 'Flüssig / Tropfen: auf Löffel oder direkt zur Mahlzeit einnehmen.';
-  }
-
-  // Smart default slot based on Robert Franz rules
   const allTxt = (name + ' ' + ingredients.map(i => i.name).join(' ')).toLowerCase();
   let slot = 'morning';
   if (/magnesium|melatonin|ashwagandha|schwarzer\s*knoblauch|baldrian|zink/.test(allTxt) && !/vitamin\s*d|q10|opc|msm|vitamin\s*b/.test(allTxt)) {
     slot = 'evening';
   }
 
-  // 10. Amazon Rating & Comments
+  // 11. Amazon Rating & Reviews
   let rating = extraMeta.rating || '';
   const rM = text.match(/(\d[.,]\d)\s*von\s*5\s*Sternen/i);
   if (!rating && rM) rating = rM[1].replace('.', ',');
-
   let reviewCount = extraMeta.reviewCount || '';
   const cM = text.match(/([\d.]+)\s*(?:globale\s*)?(?:Bewertungen|Sternebewertungen|Kundenrezensionen)/i);
   if (!reviewCount && cM) reviewCount = cM[1];
 
   const reviewComments = Array.isArray(extraMeta.reviewComments) ? [...extraMeta.reviewComments] : [];
   if (!reviewComments.length) {
-    for (let i = 0; i < lines.length && reviewComments.length < 5; i++) {
+    for (let i = 0; i < lines.length && reviewComments.length < 6; i++) {
       if (/Rezensiert in Deutschland|Verifizierter Kauf/i.test(lines[i])) {
         const body = lines[i + 1] && lines[i + 1].length > 20 ? lines[i + 1] : (lines[i + 2] || '');
         if (body && body.length > 20 && !/Rezensiert in|Nützlich|Missbrauch/i.test(body)) {
-          reviewComments.push({ author: 'Amazon-Kunde', rating: '', date: '', text: body.slice(0, 300) });
+          reviewComments.push({ author: 'Amazon-Kunde', rating: '', date: '', text: body.slice(0, 320) });
         }
       }
     }
   }
 
   return {
-    name, brand, asin, amazonUrl, packSize, form, liquidHint, slot,
-    dose, description, nutrition, notes, ingredients,
-    rating, reviewCount, reviewComments
+    name, brand, manufacturer, asin, amazonUrl, code,
+    quantity, packSize, price, servings, form, liquidHint, slot,
+    dose, ieAmount, ieText, ingredients, ingredientsList, usageHints,
+    nutritionObj: nObj, description, allSpecs: specs,
+    imageUrl: extraMeta.imageUrl || '',
+    rating, reviewCount, reviewPros: extraMeta.reviewPros || '', reviewCons: extraMeta.reviewCons || '',
+    reviewComments
   };
 }
 
 // ============================================================
-// 3. BOOKMARKLET GENERATOR & INCOMING IMPORT RECEIVER (#amz= & Android Share)
+// 3. SUPERCHARGED 1-CLICK BOOKMARKLET WITH FLOATING OVERLAY
 // ============================================================
 function getBookmarkletHref() {
   const appBase = location.origin + location.pathname;
   const code = `(function(){
-    if(!/amazon\\./i.test(location.hostname)){alert('Bitte zuerst eine Produktseite auf Amazon.de öffnen!');return;}
-    var t=function(s){var e=document.querySelector(s);return e?e.innerText.replace(/\\s+/g,' ').trim():'';};
-    var bullets=Array.from(document.querySelectorAll('#feature-bullets li span.a-list-item')).map(function(e){return e.innerText.trim();}).filter(function(x){return x.length>8&&!/passt sicher/i.test(x);}).slice(0,6);
-    var imp=t('#important-information')+'\\n'+t('#productDetails_techSpec_section_1')+'\\n'+t('#detailBullets_feature_div')+'\\n'+t('#productDescription');
-    var revs=Array.from(document.querySelectorAll('[data-hook="review-body"]')).slice(0,4).map(function(e){return{author:'Amazon-Kunde',text:e.innerText.replace(/\\s+/g,' ').trim().slice(0,260)};}).filter(function(r){return r.text.length>15;});
-    var asin=(location.pathname.match(/\\/(?:dp|gp\\/product)\\/([A-Z0-9]{10})/i)||[])[1]||'';
+    if(!/amazon\\./i.test(location.hostname)){alert('Bitte öffne zuerst eine Produktseite auf Amazon.de!');return;}
+    var clean=function(s){return (s||'').replace(/[\\u200E\\u200F]/g,'').replace(/\\s+/g,' ').trim();};
+    var txt=function(sel){var e=document.querySelector(sel);return e?clean(e.innerText):'';};
+    var rawTxt=function(sel){var e=document.querySelector(sel);return e?e.innerText.replace(/[\\u200E\\u200F]/g,'').trim():'';};
+    var bullets=Array.from(document.querySelectorAll('#feature-bullets li span.a-list-item')).map(function(e){return clean(e.innerText);}).filter(function(x){return x.length>8&&!/passt sicher|modellnummer/i.test(x);}).slice(0,8);
+    var specs={};
+    document.querySelectorAll('#productOverview_feature_div tr,#productDetails_techSpec_section_1 tr,#productDetails_detailBullets_sections1 tr,.prodDetTable tr').forEach(function(tr){
+      var th=tr.querySelector('th,td:first-child'),td=tr.querySelector('td:last-child');
+      if(th&&td&&th!==td){var k=clean(th.innerText).replace(/:$/,''),v=clean(td.innerText);if(k&&v&&k.length<55&&v.length<240)specs[k]=v;}
+    });
+    document.querySelectorAll('#detailBullets_feature_div li').forEach(function(li){
+      var sp=li.querySelectorAll('span span');
+      if(sp.length>=2){var k=clean(sp[0].innerText).replace(/:$/,''),v=clean(sp[1].innerText);if(k&&v&&k.length<55)specs[k]=v;}
+    });
+    var revs=Array.from(document.querySelectorAll('[data-hook="review"]')).slice(0,6).map(function(el){
+      var rt=el.querySelector('[data-hook="review-body"]'),st=el.querySelector('[data-hook="review-star-rating"],[data-hook="cmps-review-star-rating"]'),au=el.querySelector('.a-profile-name');
+      return{author:au?clean(au.innerText):'Amazon-Kunde',rating:st?(clean(st.innerText).match(/\\d[.,]\\d/)||[''])[0]:'',text:rt?clean(rt.innerText).slice(0,300):''};
+    }).filter(function(r){return r.text.length>15;});
+    var imgEl=document.querySelector('#landingImage,#imgBlkFront');
+    var asin=(location.pathname.match(/\\/(?:dp|gp\\/product|product)\\/([B0-9][A-Z0-9]{9})/i)||[])[1]||specs['ASIN']||'';
+    var price=txt('#corePriceDisplay_desktop_feature_div .a-price .a-offscreen')||txt('.apexPriceToPay .a-offscreen')||txt('.a-price .a-offscreen');
+    var unitPrice=txt('#corePriceDisplay_desktop_feature_div .pricePerUnit')||txt('.pricePerUnit');
+    var fullRaw=[rawTxt('#important-information'),rawTxt('#productDescription'),rawTxt('#aplus'),rawTxt('#aplus3p_feature_div')].filter(Boolean).join('\\n\\n').slice(0,12000);
     var payload={
-      name:t('#productTitle'),
-      brand:t('#bylineInfo').replace(/^Besuche den\\s+/i,'').replace(/-Store$/i,'').replace(/^Marke:\\s*/i,''),
-      price:t('.a-price .a-offscreen'),
-      asin:asin,
-      amazonUrl:asin?'https://www.amazon.de/dp/'+asin:location.href.split('?')[0],
-      rating:(t('#acrPopover').match(/\\d[.,]\\d/)||[''])[0],
-      reviewCount:t('#acrCustomerReviewText').replace(/[^\\d.]/g,''),
+      _vp:8,
+      name:txt('#productTitle'),
+      brand:txt('#bylineInfo').replace(/^Besuche den\\s+/i,'').replace(/-Store$/i,'').replace(/^Marke:\\s*/i,'')||specs['Marke']||'',
+      manufacturer:specs['Hersteller']||specs['Marke']||'',
+      asin:asin.toUpperCase(),
+      amazonUrl:asin?'https://www.amazon.de/dp/'+asin.toUpperCase():location.href.split('?')[0],
+      price:price,unitPrice:unitPrice,
+      imageUrl:imgEl?(imgEl.getAttribute('data-old-hires')||imgEl.src||''):'',
+      rating:(txt('#acrPopover').match(/\\d[.,]\\d/)||[''])[0],
+      reviewCount:txt('#acrCustomerReviewText').replace(/[^\\d.]/g,''),
+      reviewPros:txt('#cr-product-insights-cards'),
       description:bullets.map(function(b){return '• '+b;}).join('\\n'),
-      rawText:imp.slice(0,4500),
+      allSpecs:specs,
+      rawText:fullRaw,
       reviewComments:revs
     };
-    var b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-    window.open('${appBase}#amz='+encodeURIComponent(b64),'_blank');
+    var jsonStr=JSON.stringify(payload);
+    var clipPacket='VITALPLAN_AMZ_V8:'+jsonStr;
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(clipPacket).catch(function(){});}
+    var old=document.getElementById('vp-amz-overlay');if(old)old.remove();
+    var box=document.createElement('div');box.id='vp-amz-overlay';
+    box.style.cssText='position:fixed;top:16px;right:16px;z-index:2147483647;width:340px;max-width:92vw;background:#fff;border:3px solid #0f766e;border-radius:16px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,0.32);font-family:system-ui,sans-serif;color:#0f172a;font-size:13px;';
+    var b64=btoa(unescape(encodeURIComponent(jsonStr)));
+    var targetUrl='${appBase}#amz_v8='+encodeURIComponent(b64);
+    box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="color:#0f766e;font-size:15px;">💊 VitalPlan Pro-Transfer</strong><button id="vp-x" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:4px 8px;font-weight:800;cursor:pointer;">✕</button></div>'
+      +'<div style="font-weight:700;margin-bottom:6px;">'+(payload.name||'Produkt erkannt').slice(0,95)+'</div>'
+      +'<div style="font-size:12px;color:#475569;margin-bottom:10px;">ASIN: <b>'+(payload.asin||'–')+'</b> · Preis: <b>'+(payload.price||'–')+'</b><br>Details: <b>'+Object.keys(specs).length+'</b> · Bewertungen: <b>'+revs.length+'</b> · Volltext: <b>'+fullRaw.length+'</b> Zeichen<br><span style="color:#15803d;">✅ Komplett-Paket bereits in Zwischenablage!</span></div>'
+      +'<button id="vp-send" style="width:100%;padding:10px;border:none;border-radius:10px;background:#0f766e;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;margin-bottom:6px;">🚀 Direkt in VitalPlan öffnen</button>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
+      +'<button id="vp-copy" style="padding:8px;border:none;border-radius:9px;background:#ea580c;color:#fff;font-weight:700;font-size:12px;cursor:pointer;">📋 Paket kopieren</button>'
+      +'<button id="vp-dl" style="padding:8px;border:none;border-radius:9px;background:#e2e8f0;color:#0f172a;font-weight:700;font-size:12px;cursor:pointer;">💾 .json laden</button>'
+      +'</div>';
+    document.body.appendChild(box);
+    document.getElementById('vp-x').onclick=function(){box.remove();};
+    document.getElementById('vp-send').onclick=function(){window.open(targetUrl,'_blank');};
+    document.getElementById('vp-copy').onclick=function(){navigator.clipboard.writeText(clipPacket).then(function(){alert('Datenpaket kopiert! In VitalPlan auf "Aus Zwischenablage einfügen" klicken.');});};
+    document.getElementById('vp-dl').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([jsonStr],{type:'application/json'}));a.download='VitalPlan_'+(payload.asin||'Amazon')+'.json';a.click();};
+    window.open(targetUrl,'_blank');
   })();`;
-  return 'javascript:' + code.replace(/\s+/g, ' ');
+  return 'javascript:' + code.replace(/\n\s*/g, '');
 }
 
 function initBookmarklet() {
@@ -1399,32 +1664,41 @@ async function copyBookmarkletCode() {
   const href = getBookmarkletHref();
   try {
     await navigator.clipboard.writeText(href);
-    showToast('Lesezeichen-Code kopiert! Jetzt als URL in einem Chrome-Lesezeichen speichern.');
+    showToast('Lesezeichen-Code kopiert! In Chrome als Lesezeichen-URL speichern.');
   } catch (e) {
-    prompt('Diesen Code kopieren und als Lesezeichen-URL speichern:', href);
+    prompt('Code kopieren und als Lesezeichen-URL speichern:', href);
   }
 }
 
+function importStructuredAmazonPayload(payload, titleLabel = 'Direkt von Amazon.de übernommen!') {
+  resetForm();
+  const combined = [
+    payload.name, payload.brand, payload.manufacturer,
+    payload.description, payload.rawText, payload.importantText, payload.aplusText,
+    Object.entries(payload.allSpecs || {}).map(([k, v]) => `${k}: ${v}`).join('\n')
+  ].filter(Boolean).join('\n\n');
+  const parsed = parseAmazonDump(combined, payload);
+  applyParsedToForm(parsed, titleLabel);
+  switchView('import');
+}
+
 function checkIncomingImports() {
-  // 1. From Bookmarklet (#amz=...)
-  if (location.hash && location.hash.startsWith('#amz=')) {
+  // 1. Bookmarklet v8 or v7 hash
+  if (location.hash && (location.hash.startsWith('#amz_v8=') || location.hash.startsWith('#amz='))) {
     try {
-      const encoded = decodeURIComponent(location.hash.slice(5));
+      const prefixLen = location.hash.startsWith('#amz_v8=') ? 8 : 5;
+      const encoded = decodeURIComponent(location.hash.slice(prefixLen));
       const jsonStr = decodeURIComponent(escape(atob(encoded)));
       const payload = JSON.parse(jsonStr);
       history.replaceState(null, '', location.pathname);
-      resetForm();
-      const combined = [payload.name, payload.brand, payload.description, payload.rawText].filter(Boolean).join('\n');
-      const parsed = parseAmazonDump(combined, payload);
-      applyParsedToForm(parsed, 'Direkt per 1-Klick von Amazon.de übernommen!');
-      switchView('import');
+      importStructuredAmazonPayload(payload, 'Verlustfrei per 1-Klick von Amazon.de übertragen!');
       return;
     } catch (e) {
-      showToast('Import-Daten konnten nicht gelesen werden.');
+      showToast('URL-Transfer konnte nicht gelesen werden – nutze einfach "Aus Zwischenablage einfügen"!');
     }
   }
 
-  // 2. From Android Web Share Target (?share_title=...&share_text=...&share_url=...)
+  // 2. Android Share Target
   const params = new URLSearchParams(location.search);
   const sTitle = params.get('share_title') || '';
   const sText = params.get('share_text') || '';
@@ -1438,23 +1712,21 @@ function checkIncomingImports() {
     if (urlInText) {
       switchImportTab('link');
       document.getElementById('amazonLinkInput').value = urlInText;
-      if (sTitle || sText) {
-        const quickParsed = parseAmazonDump(fullShared);
-        applyParsedToForm(quickParsed, 'Aus der Amazon-App geteilt – lade Details...');
-      }
+      if (sTitle || sText) applyParsedToForm(parseAmazonDump(fullShared), 'Aus Amazon-App geteilt – lade Details...');
       fetchFromAmazonLink();
     } else {
+      switchImportTab('paste');
       document.getElementById('amazonPasteBox').value = fullShared;
-      runSmartAmazonTextParse();
+      runUniversalPasteImport();
     }
   }
 }
 
 // ============================================================
-// 4. IMPORT ACTIONS (CLIPBOARD, PASTE, LINK, AI REFINE)
+// 4. IMPORT ACTIONS (CLIPBOARD, PASTE, LINK, JSON FILE, SYNC)
 // ============================================================
 function switchImportTab(tab) {
-  ['paste', 'bookmarklet', 'link'].forEach(t => {
+  ['bookmarklet', 'paste', 'link', 'file'].forEach(t => {
     document.getElementById('itab-' + t).classList.toggle('active', t === tab);
     document.getElementById('ipanel-' + t).classList.toggle('active', t === tab);
   });
@@ -1462,160 +1734,196 @@ function switchImportTab(tab) {
 
 async function pasteFromClipboardAndParse() {
   if (!navigator.clipboard || !navigator.clipboard.readText) {
-    showToast('Bitte in das Textfeld tippen und "Einfügen" wählen.');
+    showToast('Tippe ins Textfeld und wähle "Einfügen".');
     document.getElementById('amazonPasteBox').focus();
     return;
   }
   try {
     const txt = await navigator.clipboard.readText();
-    if (!txt || !txt.trim()) {
-      showToast('Zwischenablage ist leer – zuerst Text auf Amazon.de kopieren!');
-      return;
-    }
-    // Check if clipboard is ONLY a pure Amazon URL
-    if (/^https?:\/\/(www\.)?(amazon\.|amzn\.)\S+$/i.test(txt.trim())) {
-      switchImportTab('link');
-      document.getElementById('amazonLinkInput').value = txt.trim();
-      fetchFromAmazonLink();
-      return;
-    }
+    if (!txt || !txt.trim()) { showToast('Zwischenablage ist leer!'); return; }
     document.getElementById('amazonPasteBox').value = txt;
-    runSmartAmazonTextParse();
-  } catch (err) {
-    showToast('Browser fragt nach Einfügen: Tippe kurz ins Textfeld und füge den Text dort ein.');
+    runUniversalPasteImport();
+  } catch (e) {
+    showToast('Bitte kurz ins Textfeld tippen und den Inhalt einfügen.');
     document.getElementById('amazonPasteBox').focus();
   }
 }
 
+function runUniversalPasteImport() {
+  const raw = document.getElementById('amazonPasteBox').value.trim();
+  if (!raw) { showToast('Bitte zuerst Daten oder Amazon-Text einfügen'); return; }
+
+  // Case A: Lossless Bookmarklet Packet
+  if (raw.startsWith('VITALPLAN_AMZ_V8:')) {
+    try {
+      const payload = JSON.parse(raw.slice('VITALPLAN_AMZ_V8:'.length));
+      importStructuredAmazonPayload(payload, 'Verlustfreies Amazon-Datenpaket geladen!');
+      showToast('Komplett-Paket erfolgreich übernommen!');
+      return;
+    } catch (e) { showToast('Datenpaket unvollständig.'); return; }
+  }
+
+  // Case B: PC <-> Handy Sync Packet
+  if (raw.startsWith('VITALPLAN_SYNC_V8:')) {
+    try {
+      const data = JSON.parse(raw.slice('VITALPLAN_SYNC_V8:'.length));
+      importProductsMerge(data.products || []);
+      return;
+    } catch (e) { showToast('Transfer-Code ungültig.'); return; }
+  }
+
+  // Case C: Raw JSON object (single product or backup)
+  if (raw.startsWith('{')) {
+    try {
+      const obj = JSON.parse(raw);
+      if (Array.isArray(obj.products)) { importProductsMerge(obj.products); return; }
+      if (obj._vp || obj.name) { importStructuredAmazonPayload(obj, 'JSON-Produktdaten geladen!'); return; }
+    } catch (e) {}
+  }
+
+  // Case D: Pure Amazon URL
+  if (/^https?:\/\/(www\.)?(amazon\.|amzn\.)\S+$/i.test(raw)) {
+    switchImportTab('link');
+    document.getElementById('amazonLinkInput').value = raw;
+    fetchFromAmazonLink();
+    return;
+  }
+
+  // Case E: Full Amazon page text (Strg+A, Strg+C)
+  const parsed = parseAmazonDump(raw);
+  applyParsedToForm(parsed, 'Amazon-Text vollständig ausgewertet!');
+  showToast(`${parsed.ingredients.length} Inhaltsstoffe, I.E., Zutaten & Nährwerte erfasst!`);
+}
+
+function importProductsMerge(incomingList) {
+  if (!Array.isArray(incomingList) || !incomingList.length) { showToast('Keine Produkte im Paket.'); return; }
+  let added = 0, updated = 0;
+  incomingList.map(normalizeProduct).forEach(np => {
+    const idx = products.findIndex(x => (np.asin && x.asin === np.asin && x.person === np.person) || x.id === np.id);
+    if (idx >= 0) { products[idx] = np; updated++; }
+    else { products.push(np); added++; }
+  });
+  saveAll(); renderProducts(); renderToday();
+  showToast(`Synchronisiert: ${added} neu, ${updated} aktualisiert!`);
+  switchView('products');
+}
+
+function handleAnyJsonFile(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (Array.isArray(d.products)) {
+        if (d.logs) logs = { ...logs, ...d.logs };
+        if (Array.isArray(d.bookmarks) && d.bookmarks.length) bookmarks = d.bookmarks;
+        importProductsMerge(d.products);
+      } else if (d.name || d._vp) {
+        importStructuredAmazonPayload(d, 'Aus Produkt-Datei (.json) geladen!');
+        showToast('Produktdatei in Formular geladen!');
+      } else {
+        alert('Unbekanntes JSON-Format.');
+      }
+    } catch (e) { alert('Datei konnte nicht gelesen werden.'); }
+  };
+  r.readAsText(file);
+  ev.target.value = '';
+}
+
+async function copyFullSyncCode() {
+  // Compact copy without bulky base64 photos so it fits cleanly in WhatsApp/Telegram!
+  const slim = products.map(p => ({ ...p, photo: '' }));
+  const packet = 'VITALPLAN_SYNC_V8:' + JSON.stringify({ version: 8, products: slim });
+  try {
+    await navigator.clipboard.writeText(packet);
+    showToast(`${slim.length} Produkte als Transfer-Code kopiert! Per WhatsApp ans Handy senden & dort einfügen.`);
+  } catch (e) {
+    exportBackup();
+  }
+}
+
+async function copySingleProductCode(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const packet = 'VITALPLAN_SYNC_V8:' + JSON.stringify({ version: 8, products: [{ ...p, photo: '' }] });
+  try {
+    await navigator.clipboard.writeText(packet);
+    showToast(`"${p.name}" als Transfer-Code kopiert!`);
+  } catch (e) {
+    showToast('Kopieren nicht möglich – nutze Backup (.json).');
+  }
+}
+
 function loadDemoAmazonText() {
-  const sample = `Robert Franz Vitamin D3 + K2 Tropfen 50ml - 1000 IE D3 + 20 µg K2 MK7 pro Tropfen in MCT-Öl
+  const sample = `Robert Franz Vitamin D3 + K2 Tropfen 50ml - 1.000 I.E. D3 + 20 µg K2 all-trans MK7 pro Tropfen in MCT-Öl
 Besuche den Robert Franz-Store
 4,8 von 5 Sternen   3.840 globale Bewertungen
 19,95 € (399,00 € / l)
+Marke: Robert Franz
+Hersteller: Robert Franz Naturversand GmbH, Mainzer Str. 3, 97277 Neubrunn
+Artikelform: Tropfen
+Netto-Volumen: 50 ml (ca. 1.700 Tropfen)
+Besondere Merkmale: Ohne Magnesiumstearat, Vegetarisch, Laborgeprüft
+Ursprungsland: Deutschland
+ASIN: B07DEMO123
+EAN: 4260341720019
 Info zu diesem Artikel
-• HOCHDOSIERT & REIN: 5 Tropfen liefern 5.000 IE (125 µg) Vitamin D3 und 200 µg Vitamin K2 (all-trans MK-7) gelöst in hochwertigem MCT-Öl aus Kokos.
-• OPTIMALE BIOVERFÜGBARKEIT: Flüssige Tropfen mit praktischer Glas-Pipette – ideal zur individuellen Dosierung für die ganze Familie.
-• OHNE ZUSÄTZE: Frei von Magnesiumstearat, Aromen, Farbstoffen und Konservierungsstoffen.
-Verzehrempfehlung: Täglich 5 Tropfen zum fetthaltigen Frühstück auf einem Löffel einnehmen. Vor Gebrauch leicht schütteln und nach Öffnung kühl und dunkel lagern.
-Zutaten: MCT-Öl (Kokos), Vitamin D3 (Cholecalciferol), Vitamin K2 (all-trans MK-7).
-Nährwerte pro 5 Tropfen: Brennwert: 1,4 kcal, Fett: 0,15 g, Kohlenhydrate: 0 g, Eiweiß: 0 g, Salz: 0 g.
-ASIN : B07DEMO123
+• HOCHDOSIERT & REIN: 5 Tropfen liefern 125 µg (5.000 I.E.) Vitamin D3 (2500% NRV) und 200 µg Vitamin K2 all-trans MK-7 (267% NRV) gelöst in reinem MCT-Öl aus Kokos.
+• FLÜSSIGE BIOVERFÜGBARKEIT: Mit praktischer Glas-Pipette – 50 ml reichen für ca. 340 Tagesdosen.
+• OHNE ZUSÄTZE: Frei von Aromen, Farbstoffen und Konservierungsstoffen.
+Verzehrempfehlung: Täglich 5 Tropfen zum fetthaltigen Frühstück auf einem Löffel einnehmen.
+Anwendungshinweise: Vor Gebrauch leicht schütteln. Zusammen mit etwas Fett zum Frühstück einnehmen.
+Sicherheitshinweise: Die empfohlene tägliche Verzehrmenge darf nicht überschritten werden. Außerhalb der Reichweite von Kindern aufbewahren.
+Lagerung: Kühl, trocken und lichtgeschützt lagern.
+Zutaten: MCT-Öl (Kokos), Cholecalciferol (Vitamin D3), Menachinon-7 (Vitamin K2, all-trans MK-7).
+Nährwertangaben pro 5 Tropfen: Brennwert: 6 kJ / 1,4 kcal, Fett: 0,15 g, davon gesättigte Fettsäuren: 0,14 g, Kohlenhydrate: 0 g, davon Zucker: 0 g, Eiweiß: 0 g, Salz: 0 g.
 Rezensiert in Deutschland am 12. Oktober 2026 · Verifizierter Kauf
 Sehr gute Qualität, geschmacksneutral und leicht zu dosieren. Nehmen wir seit Monaten morgens zum Frühstück!`;
+  switchImportTab('paste');
   document.getElementById('amazonPasteBox').value = sample;
-  runSmartAmazonTextParse();
-}
-
-function applyParsedToForm(p, bannerTitle = 'Automatisch aus Amazon-Daten ausgelesen') {
-  if (p.name) document.getElementById('fName').value = p.name;
-  if (p.brand) document.getElementById('fBrand').value = p.brand;
-  if (p.asin) document.getElementById('fAsin').value = p.asin;
-  if (p.amazonUrl) document.getElementById('fAmazonUrl').value = p.amazonUrl;
-  if (p.packSize) document.getElementById('fPack').value = p.packSize;
-  if (p.dose) document.getElementById('fDose').value = p.dose;
-  if (p.description) document.getElementById('fDescription').value = p.description;
-  if (p.nutrition) document.getElementById('fNutrition').value = p.nutrition;
-  if (p.notes) document.getElementById('fNotes').value = p.notes;
-  if (p.form) selectProductForm(p.form);
-  if (p.liquidHint) document.getElementById('fLiquidHint').value = p.liquidHint;
-  if (p.slot) document.getElementById('fSlot').value = p.slot;
-  if (p.rating) document.getElementById('fRating').value = String(p.rating);
-  if (p.reviewCount) document.getElementById('fReviewCount').value = String(p.reviewCount);
-  if (p.reviewPros) document.getElementById('fReviewPros').value = p.reviewPros;
-  if (p.reviewCons) document.getElementById('fReviewCons').value = p.reviewCons;
-
-  if (Array.isArray(p.ingredients) && p.ingredients.length) {
-    document.getElementById('ingContainer').innerHTML = '';
-    p.ingredients.forEach(i => addIngredientRow(i.name, i.amount, i.unit || 'mg'));
-  }
-  if (Array.isArray(p.reviewComments) && p.reviewComments.length) {
-    currentComments = p.reviewComments;
-    renderCommentsEditor();
-  }
-
-  document.getElementById('formAutoBadge').style.display = 'inline-flex';
-  const box = document.getElementById('extractResultBox');
-  box.style.display = 'block';
-  const summaryParts = [
-    p.name ? `<strong>${esc(p.name)}</strong>` : 'Name bitte prüfen',
-    p.form === 'liquid' ? '💧 Flüssigkeit' : '💊 Kapseln',
-    `${(p.ingredients || []).length} Inhaltsstoff(e)`,
-    p.dose ? 'Dosierung erkannt' : 'Dosierung ggf. ergänzen',
-    p.rating ? `⭐ ${esc(p.rating)}` : ''
-  ].filter(Boolean);
-  box.innerHTML = `<div class="alert-box alert-ok" style="margin-bottom:0;"><div class="alert-title">✅ ${esc(bannerTitle)}</div>${summaryParts.join(' · ')}<br><span class="small-muted">Unten kurz prüfen, Person wählen (Christian / Elke / Beide) und auf <strong>💾 Speichern</strong> tippen.</span></div>`;
-  document.getElementById('productFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function runSmartAmazonTextParse() {
-  const raw = document.getElementById('amazonPasteBox').value.trim();
-  if (!raw) { showToast('Bitte zuerst Text von Amazon.de einfügen'); return; }
-  const parsed = parseAmazonDump(raw);
-  applyParsedToForm(parsed, 'Amazon-Text erfolgreich ausgewertet');
-  showToast(`Erfasst: ${parsed.ingredients.length} Inhaltsstoffe & Produktdaten!`);
+  runUniversalPasteImport();
 }
 
 async function fetchFromAmazonLink() {
   const input = document.getElementById('amazonLinkInput').value.trim();
-  if (!input) { showToast('Bitte einen Amazon-Link oder eine ASIN eingeben'); return; }
-
+  if (!input) { showToast('Bitte Amazon-Link oder ASIN eingeben'); return; }
   const asinDirect = extractAsin(input);
-  let targetUrl = input;
-  if (!/^https?:\/\//i.test(targetUrl) && asinDirect) {
-    targetUrl = 'https://www.amazon.de/dp/' + asinDirect;
-  }
-  if (asinDirect) {
-    document.getElementById('fAsin').value = asinDirect;
-    document.getElementById('fAmazonUrl').value = targetUrl;
-  }
+  let targetUrl = (!/^https?:\/\//i.test(input) && asinDirect) ? ('https://www.amazon.de/dp/' + asinDirect) : input;
+  if (asinDirect) { document.getElementById('fAsin').value = asinDirect; document.getElementById('fAmazonUrl').value = targetUrl; }
 
   const box = document.getElementById('extractResultBox');
   box.style.display = 'block';
-  box.innerHTML = `<div class="alert-box alert-info" style="margin-bottom:0;">⏳ Rufe Amazon.de-Daten ab (${esc(asinDirect || targetUrl)})...</div>`;
+  box.innerHTML = `<div class="alert-box alert-info" style="margin-bottom:0;">⏳ Lade Produktdaten von Amazon.de (${esc(asinDirect || targetUrl)})...</div>`;
 
-  // 1. Try Cloudflare Pages Function /api/amazon (works when deployed on Cloudflare Pages!)
-  let serverData = null;
   if (navigator.onLine && location.protocol.startsWith('http')) {
     try {
       const r = await fetch('./api/amazon?url=' + encodeURIComponent(targetUrl));
       if (r.ok) {
         const j = await r.json();
-        if (j && j.asin) {
-          document.getElementById('fAsin').value = j.asin;
-          document.getElementById('fAmazonUrl').value = j.amazonUrl || ('https://www.amazon.de/dp/' + j.asin);
-        }
+        if (j && j.asin) { document.getElementById('fAsin').value = j.asin; document.getElementById('fAmazonUrl').value = j.amazonUrl || ('https://www.amazon.de/dp/' + j.asin); }
         if (j && j.ok && j.name) {
-          serverData = j;
+          importStructuredAmazonPayload(j, 'Direkt über Server-Schnittstelle von Amazon.de geladen!');
+          showToast('Amazon-Produkt erfolgreich geladen!');
+          return;
         }
       }
     } catch (e) {}
   }
 
-  if (serverData) {
-    const combined = [serverData.name, serverData.brand, serverData.description, serverData.importantText].filter(Boolean).join('\n');
-    const parsed = parseAmazonDump(combined, serverData);
-    applyParsedToForm(parsed, 'Direkt von Amazon.de abgerufen!');
-    showToast('Amazon-Produkt erfolgreich geladen!');
-    return;
-  }
-
-  // 2. Try Gemini AI with Google Search if API key is configured
-  const currentAsin = document.getElementById('fAsin').value.trim() || asinDirect;
   if (settings.apiKey && navigator.onLine) {
-    const aiData = await fetchAmazonViaGemini({ asin: currentAsin, amazonUrl: targetUrl, name: document.getElementById('fName').value.trim() });
-    if (aiData && aiData.name) {
-      applyParsedToForm(aiData, 'Über KI-Suche auf Amazon.de gefunden!');
+    const ai = await callGeminiJSON(`Suche auf amazon.de nach diesem Nahrungsergänzungsmittel (ASIN: ${asinDirect}, URL: ${targetUrl}). Antworte NUR als reines JSON:
+{"name":"","brand":"","manufacturer":"","asin":"","amazonUrl":"","quantity":"","packSize":"","price":"","servings":"","form":"liquid oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","ieAmount":0,"ieText":"","description":"","ingredientsList":"","usageHints":"","nutritionObj":{"per":"","energy":"","fat":"","satFat":"","carb":"","sugar":"","protein":"","salt":"","extra":""},"rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"","text":""}],"ingredients":[{"name":"","amount":0,"unit":"mg","ie":"","nrv":""}],"allSpecs":{}}`, true);
+    if (ai && ai.name) {
+      applyParsedToForm(ai, 'Über KI-Live-Suche von Amazon.de geladen!');
       showToast('Produktdaten per KI geladen!');
       return;
     }
   }
 
-  // 3. Honest, actionable fallback if Amazon blocked server fetch and no API key is set
   box.innerHTML = `<div class="alert-box alert-warn" style="margin-bottom:0;">
-    <div class="alert-title">ℹ️ Amazon blockiert direkte Link-Abrufe ohne Browser</div>
-    Amazon.de schützt Produktseiten vor direkten Server-Abfragen. So klappt es in <strong>5 Sekunden zu 100 %</strong>:<br>
-    1. <a href="${esc(targetUrl)}" target="_blank" rel="noopener" style="font-weight:800;color:#c2410c;">Produkt auf Amazon.de öffnen ↗</a><br>
-    2. Dort entweder das <strong>⚡ 1-Klick-Lesezeichen</strong> anklicken ODER Text kopieren (<code>Strg+A</code>, <code>Strg+C</code>) und im Tab <strong>📋 Text einfügen</strong> einfügen!
+    <div class="alert-title">ℹ️ Direkter Server-Abruf von Amazon blockiert</div>
+    Öffne <a href="${esc(targetUrl)}" target="_blank" rel="noopener" style="font-weight:800;color:#c2410c;">die Seite auf Amazon.de ↗</a> und klicke dort einmal auf dein <strong>⚡ VitalPlan Pro-Import</strong> Lesezeichen (oder drücke <code>Strg+A</code>, <code>Strg+C</code> und füge im Tab <strong>📋 Zwischenablage</strong> ein) – das übernimmt 100 % aller Daten ohne Blockade!
   </div>`;
 }
 
@@ -1637,35 +1945,124 @@ async function callGeminiJSON(promptText, useSearch = false) {
 
 async function refinePastedTextWithAI() {
   const raw = document.getElementById('amazonPasteBox').value.trim();
-  if (!raw) { showToast('Bitte zuerst Amazon-Text einfügen'); return; }
-  if (!settings.apiKey) {
-    showToast('Kein Gemini API-Key hinterlegt – der lokale Parser läuft bereits ohne Key!');
-    runSmartAmazonTextParse();
-    return;
+  if (!raw) { showToast('Bitte zuerst Text einfügen'); return; }
+  if (!settings.apiKey) { showToast('Kein API-Key – lokaler Parser wird ausgeführt'); runUniversalPasteImport(); return; }
+  showToast('KI strukturiert alle Amazon-Daten...');
+  const ai = await callGeminiJSON(`Extrahiere ALLE Produktinfos aus diesem Amazon.de-Text als reines JSON:
+{"name":"","brand":"","manufacturer":"","asin":"","quantity":"","packSize":"","price":"","servings":"","form":"liquid oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","ieAmount":"","ieText":"","description":"","ingredientsList":"","usageHints":"","nutritionObj":{"per":"","energy":"","fat":"","satFat":"","carb":"","sugar":"","protein":"","salt":"","extra":""},"rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"","text":""}],"ingredients":[{"name":"","amount":0,"unit":"mg","ie":"","nrv":""}],"allSpecs":{}}
+Text:\n${raw.slice(0, 9000)}`, false);
+  if (ai && ai.name) { applyParsedToForm(ai, 'Mit Gemini-KI vollständig strukturiert!'); showToast('Fertig!'); }
+  else runUniversalPasteImport();
+}
+
+function autoCalcD3IE() {
+  const ieInput = document.getElementById('fIeAmount');
+  let curIE = parseFloat(ieInput.value);
+  const rows = [...document.querySelectorAll('#ingContainer .ing-row')];
+  const d3Row = rows.find(r => /vitamin\s*d/i.test(r.querySelector('.ing-name').value));
+  if (d3Row) {
+    const amtEl = d3Row.querySelector('.ing-amt');
+    const unitEl = d3Row.querySelector('.ing-unit');
+    const rowIeEl = d3Row.querySelector('.ing-ie');
+    const amt = parseFloat(amtEl.value);
+    if (unitEl.value === 'µg' && amt > 0) {
+      const calcIE = Math.round(amt * 40);
+      rowIeEl.value = calcIE;
+      ieInput.value = calcIE;
+      if (!document.getElementById('fIeText').value) document.getElementById('fIeText').value = `${calcIE.toLocaleString('de-DE')} I.E. (= ${amt} µg Vitamin D3)`;
+      showToast(`Berechnet: ${amt} µg = ${calcIE.toLocaleString('de-DE')} I.E.`);
+      return;
+    }
+    if ((unitEl.value === 'IE' && amt > 0) || curIE > 0) {
+      const ieVal = curIE || amt;
+      const ug = +(ieVal / 40).toFixed(1);
+      amtEl.value = ug; unitEl.value = 'µg'; rowIeEl.value = ieVal; ieInput.value = ieVal;
+      if (!document.getElementById('fIeText').value) document.getElementById('fIeText').value = `${ieVal.toLocaleString('de-DE')} I.E. (= ${ug} µg Vitamin D3)`;
+      showToast(`Berechnet: ${ieVal.toLocaleString('de-DE')} I.E. = ${ug} µg`);
+      return;
+    }
   }
-  showToast('KI liest Amazon-Text fein aus...');
-  const res = await callGeminiJSON(`Extrahiere aus diesem Amazon.de-Produkttext alle Details als reines JSON (ohne Markdown):
-{"name":"","brand":"","asin":"","packSize":"","form":"liquid oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","description":"Kompakte Produktbeschreibung","nutrition":"Nährwertangaben","notes":"Zutaten & Hinweise","rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"","text":""}],"ingredients":[{"name":"Wirkstoff","amount":0,"unit":"mg"}]}.
-Erlaubte Einheiten: "mg","µg","IE","g","ml","Tropfen","%".
-Text:\n${raw.slice(0, 7000)}`, false);
-  if (res && res.name) {
-    applyParsedToForm(res, 'Mit Gemini-KI fein ausgelesen!');
-    showToast('KI-Auswertung fertig!');
+  if (curIE > 0) {
+    const ug = +(curIE / 40).toFixed(1);
+    document.getElementById('fIeText').value = `${curIE.toLocaleString('de-DE')} I.E. (entspricht ${ug} µg Vitamin D3)`;
+    showToast(`${curIE.toLocaleString('de-DE')} I.E. = ${ug} µg`);
   } else {
-    runSmartAmazonTextParse();
+    showToast('Bitte zuerst eine I.E.-Zahl oder Vitamin D3 in µg eintragen');
   }
 }
 
-async function fetchAmazonViaGemini({ name = '', brand = '', asin = '', amazonUrl = '' }) {
-  const hint = [asin && `ASIN: ${asin}`, amazonUrl && `URL: ${amazonUrl}`, brand && `Marke: ${brand}`, name && `Produkt: ${name}`].filter(Boolean).join(' | ');
-  return await callGeminiJSON(`Suche auf amazon.de nach diesem Nahrungsergänzungsmittel: ${hint}.
-Antworte NUR mit reinem JSON:
-{"name":"","brand":"","asin":"","amazonUrl":"","packSize":"","form":"liquid oder capsule","liquidHint":"","dose":"","slot":"morning oder evening","description":"Produktbeschreibung","nutrition":"Nährwerte","notes":"Zutaten & Hinweise","rating":"","reviewCount":"","reviewPros":"","reviewCons":"","reviewComments":[{"author":"Kunde","rating":"5/5","text":""}],"ingredients":[{"name":"Wirkstoff","amount":0,"unit":"mg"}]}.
-Einheiten nur aus ["mg","µg","IE","g","ml","Tropfen","%"].`, true);
+function applyParsedToForm(p, bannerTitle = 'Automatisch übernommen') {
+  if (p.name) document.getElementById('fName').value = p.name;
+  if (p.brand) document.getElementById('fBrand').value = p.brand;
+  if (p.manufacturer) document.getElementById('fManufacturer').value = p.manufacturer;
+  if (p.asin) document.getElementById('fAsin').value = p.asin;
+  if (p.amazonUrl) document.getElementById('fAmazonUrl').value = p.amazonUrl;
+  if (p.code) document.getElementById('fCode').value = p.code;
+  if (p.quantity) document.getElementById('fQuantity').value = p.quantity;
+  if (p.packSize) document.getElementById('fPack').value = p.packSize;
+  if (p.price) document.getElementById('fPrice').value = p.price;
+  if (p.servings) document.getElementById('fServings').value = p.servings;
+  if (p.dose) document.getElementById('fDose').value = p.dose;
+  if (p.ieAmount !== '' && p.ieAmount !== undefined) document.getElementById('fIeAmount').value = p.ieAmount;
+  if (p.ieText) document.getElementById('fIeText').value = p.ieText;
+  if (p.description) document.getElementById('fDescription').value = p.description;
+  if (p.ingredientsList) document.getElementById('fIngredientsList').value = p.ingredientsList;
+  if (p.usageHints) document.getElementById('fUsageHints').value = p.usageHints;
+  if (p.form) selectProductForm(p.form);
+  if (p.liquidHint) document.getElementById('fLiquidHint').value = p.liquidHint;
+  if (p.slot) document.getElementById('fSlot').value = p.slot;
+  if (p.imageUrl) { document.getElementById('fImageUrl').value = p.imageUrl; previewImageUrl(); }
+  if (p.rating) document.getElementById('fRating').value = String(p.rating);
+  if (p.reviewCount) document.getElementById('fReviewCount').value = String(p.reviewCount);
+  if (p.reviewPros) document.getElementById('fReviewPros').value = p.reviewPros;
+  if (p.reviewCons) document.getElementById('fReviewCons').value = p.reviewCons;
+
+  const n = p.nutritionObj || {};
+  document.getElementById('nPer').value = n.per || '';
+  document.getElementById('nEnergy').value = n.energy || '';
+  document.getElementById('nFat').value = n.fat || '';
+  document.getElementById('nSatFat').value = n.satFat || '';
+  document.getElementById('nCarb').value = n.carb || '';
+  document.getElementById('nSugar').value = n.sugar || '';
+  document.getElementById('nProtein').value = n.protein || '';
+  document.getElementById('nSalt').value = n.salt || '';
+  document.getElementById('fNutritionExtra').value = n.extra || '';
+
+  if (Array.isArray(p.ingredients) && p.ingredients.length) {
+    document.getElementById('ingContainer').innerHTML = '';
+    p.ingredients.forEach(i => addIngredientRow(i.name, i.amount, i.unit || 'mg', i.ie || '', i.nrv || ''));
+  }
+
+  document.getElementById('specsContainer').innerHTML = '';
+  const specEntries = Object.entries(p.allSpecs || {});
+  specEntries.forEach(([k, v]) => addSpecRow(k, v));
+  updateSpecCount();
+
+  if (Array.isArray(p.reviewComments) && p.reviewComments.length) {
+    currentComments = p.reviewComments;
+    renderCommentsEditor();
+  }
+
+  document.getElementById('formAutoBadge').style.display = 'inline-flex';
+  const box = document.getElementById('extractResultBox');
+  box.style.display = 'block';
+  const tags = [
+    p.name ? `<strong>${esc(p.name)}</strong>` : '',
+    p.brand ? `Marke: ${esc(p.brand)}` : '',
+    p.form === 'liquid' ? '💧 Flüssigkeit' : '💊 Kapseln',
+    `${(p.ingredients || []).length} Inhaltsstoff(e)`,
+    p.ieAmount ? `☀️ ${formatNum(Number(p.ieAmount))} I.E.` : '',
+    p.dose ? '✅ Dosierung' : '',
+    p.ingredientsList ? '✅ Zutatenliste' : '',
+    p.usageHints ? '✅ Anwendungshinweise' : '',
+    specEntries.length ? `✅ ${specEntries.length} Detail-Felder` : ''
+  ].filter(Boolean);
+  box.innerHTML = `<div class="alert-box alert-ok" style="margin-bottom:0;"><div class="alert-title">✅ ${esc(bannerTitle)}</div>${tags.join(' · ')}<br><span class="small-muted">Unten kurz prüfen, Person wählen und auf <strong>💾 Komplett speichern</strong> klicken.</span></div>`;
+  document.getElementById('productFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // ============================================================
-// 5. NAVIGATION, PERSON & TODAY VIEW
+// 5. NAVIGATION, TODAY VIEW & AI PLAN
 // ============================================================
 function setPerson(person) {
   activePerson = person;
@@ -1730,22 +2127,24 @@ function renderToday() {
     }
     let done = 0;
     el.innerHTML = list.map(p => {
-      const logKey = p.id + '_' + slotKey;
-      const isDone = !!personLog[logKey];
+      const isDone = !!personLog[p.id + '_' + slotKey];
       if (isDone) done++;
-      const chips = (p.ingredients || []).map(i => `<span class="chip chip-teal">${esc(i.name)}: ${i.amount} ${esc(i.unit)}</span>`).join('');
+      const chips = (p.ingredients || []).map(i => {
+        const ieTag = i.ie && i.unit !== 'IE' ? ` (${formatNum(Number(i.ie))} I.E.)` : '';
+        return `<span class="chip chip-teal">${esc(i.name)}: ${i.amount} ${esc(i.unit)}${ieTag}</span>`;
+      }).join('');
+      const ieBadge = p.ieAmount ? `<span class="chip chip-ie">☀️ ${formatNum(Number(p.ieAmount))} I.E.</span>` : '';
       const hintLine = p.form === 'liquid' && p.liquidHint ? `<div class="small-muted" style="color:var(--liquid);margin-top:3px;">💧 ${esc(p.liquidHint)}</div>` : '';
       return `
         <div class="intake-item form-${p.form} ${isDone ? 'done' : ''}" onclick="toggleIntake('${p.id}','${slotKey}')">
           <div class="check-box">${isDone ? '✓' : ''}</div>
           <div class="intake-body">
-            <div class="intake-name"><span>${esc(p.name)}</span> ${formBadge(p.form)} ${p.rating ? `<span class="rating-badge">⭐ ${esc(p.rating)}</span>` : ''}</div>
+            <div class="intake-name"><span>${esc(p.name)}</span> ${formBadge(p.form)} ${ieBadge}</div>
             <div class="intake-meta">${esc(p.dose || '1 Portion')}${p.brand ? ' · ' + esc(p.brand) : ''}</div>
             ${hintLine}
             <div class="ing-chips">${chips}</div>
           </div>
-        </div>
-      `;
+        </div>`;
     }).join('');
     const sub = [liqCount ? `💧${liqCount}` : '', capCount ? `💊${capCount}` : ''].filter(Boolean).join(' · ');
     document.getElementById(statsId).textContent = `${done}/${list.length}` + (sub ? ` (${sub})` : '');
@@ -1771,23 +2170,32 @@ function toggleIntake(prodId, slotKey) {
 
 function renderTotals(activeList) {
   const map = {};
+  const ieMap = {};
   activeList.forEach(p => {
     const mult = p.slot === 'both' ? 2 : 1;
     (p.ingredients || []).forEach(i => {
       const k = i.name.trim().toLowerCase() + '|' + (i.unit || 'mg').trim().toLowerCase();
       if (!map[k]) map[k] = { name: i.name.trim(), unit: (i.unit || 'mg').trim(), sum: 0 };
       map[k].sum += (parseFloat(i.amount) || 0) * mult;
+      const ieNum = parseFloat(i.ie || (i.unit === 'IE' ? i.amount : 0));
+      if (ieNum > 0) {
+        const ik = i.name.trim().toLowerCase();
+        if (!ieMap[ik]) ieMap[ik] = { name: i.name.trim(), sum: 0 };
+        ieMap[ik].sum += ieNum * mult;
+      }
     });
   });
-  const entries = Object.values(map).sort((a, b) => a.name.localeCompare(b.name));
-  document.getElementById('totalsGrid').innerHTML = entries.length
-    ? entries.map(e => `<div class="total-tile"><div class="t-name">${esc(e.name)}</div><div class="t-val">${formatNum(e.sum)} ${esc(e.unit)}</div></div>`).join('')
-    : '<div class="small-muted">Keine aktiven Inhaltsstoffe.</div>';
+
+  const ieTiles = Object.values(ieMap).map(e =>
+    `<div class="total-tile ie-tile"><div class="t-name">☀️ ${esc(e.name)} (I.E.)</div><div class="t-val">${formatNum(e.sum)} I.E.</div></div>`
+  );
+  const stdTiles = Object.values(map).sort((a, b) => a.name.localeCompare(b.name)).map(e =>
+    `<div class="total-tile"><div class="t-name">${esc(e.name)}</div><div class="t-val">${formatNum(e.sum)} ${esc(e.unit)}</div></div>`
+  );
+  const allTiles = [...ieTiles, ...stdTiles];
+  document.getElementById('totalsGrid').innerHTML = allTiles.length ? allTiles.join('') : '<div class="small-muted">Keine aktiven Inhaltsstoffe.</div>';
 }
 
-// ============================================================
-// 6. AI-OPTIMIZED PLAN FOR CHRISTIAN & ELKE
-// ============================================================
 function toggleCompareMode() {
   compareMode = !compareMode;
   document.getElementById('aiPlanCompareBox').style.display = compareMode ? 'block' : 'none';
@@ -1802,17 +2210,19 @@ function renderCompareTable() {
       const mult = p.slot === 'both' ? 2 : 1;
       (p.ingredients || []).forEach(i => {
         const k = i.name.trim().toLowerCase() + '|' + (i.unit || 'mg').trim();
-        if (!m[k]) m[k] = { name: i.name.trim(), unit: i.unit || 'mg', sum: 0 };
+        if (!m[k]) m[k] = { name: i.name.trim(), unit: i.unit || 'mg', sum: 0, ie: 0 };
         m[k].sum += (parseFloat(i.amount) || 0) * mult;
+        m[k].ie += (parseFloat(i.ie || 0)) * mult;
       });
     });
     return m;
   };
   const cMap = sumFor('christian'), eMap = sumFor('elke');
   const allKeys = [...new Set([...Object.keys(cMap), ...Object.keys(eMap)])].sort();
+  const fmtCell = (obj) => obj ? `${formatNum(obj.sum)} ${esc(obj.unit)}${obj.ie && obj.unit !== 'IE' ? ` <span class="small-muted">(${formatNum(obj.ie)} I.E.)</span>` : ''}` : '–';
   const rows = allKeys.map(k => {
     const item = cMap[k] || eMap[k];
-    return `<tr><td><strong>${esc(item.name)}</strong></td><td>${cMap[k] ? formatNum(cMap[k].sum) + ' ' + esc(item.unit) : '–'}</td><td>${eMap[k] ? formatNum(eMap[k].sum) + ' ' + esc(item.unit) : '–'}</td></tr>`;
+    return `<tr><td><strong>${esc(item.name)}</strong></td><td>${fmtCell(cMap[k])}</td><td>${fmtCell(eMap[k])}</td></tr>`;
   }).join('');
   document.getElementById('aiPlanCompareBox').innerHTML = `
     <div class="card">
@@ -1850,7 +2260,7 @@ function buildSmartPlanHTMLForPerson(person) {
 
   const alerts = [];
   has(evening, /vitamin\s*d3?|d3|q10|ubiquinol|vitamin\s*b|b12|msm/i).forEach(p => {
-    alerts.push(`<div class="alert-box alert-warn"><div class="alert-title">☀️ Optimierung (${personLabel(person)}): ${esc(p.name)}</div>Wirkt aktivierend – nach Robert Franz morgens zum Frühstück besser geeignet.<br><button class="btn btn-amber btn-sm" style="margin-top:6px;" onclick="moveProductSlot('${p.id}','morning')">Auf Morgens umstellen</button></div>`);
+    alerts.push(`<div class="alert-box alert-warn"><div class="alert-title">☀️ Optimierung (${personLabel(person)}): ${esc(p.name)}</div>Wirkt aktivierend – nach Robert Franz morgens zum Frühstück besser.<br><button class="btn btn-amber btn-sm" style="margin-top:6px;" onclick="moveProductSlot('${p.id}','morning')">Auf Morgens umstellen</button></div>`);
   });
   if (has(morning, /zink/i).length && has(morning, /eisen|ferro/i).length) alerts.push(`<div class="alert-box alert-err"><div class="alert-title">⚠️ Konflikt (Morgens): Zink &amp; Eisen</div>Zeitlich auf Morgens &amp; Abends trennen.</div>`);
   if (has(evening, /zink/i).length && has(evening, /eisen|ferro/i).length) alerts.push(`<div class="alert-box alert-err"><div class="alert-title">⚠️ Konflikt (Abends): Zink &amp; Eisen</div>Zeitlich auf Morgens &amp; Abends trennen.</div>`);
@@ -1860,7 +2270,7 @@ function buildSmartPlanHTMLForPerson(person) {
     if (!has(list, /magnesium/i).length) miss.push('Magnesium');
     alerts.push(miss.length
       ? `<div class="alert-box alert-warn"><div class="alert-title">💡 Robert-Franz-Hinweis (${personLabel(person)})</div>Zu Vitamin D3 fehlt noch: <strong>${miss.join(' &amp; ')}</strong>.</div>`
-      : `<div class="alert-box alert-ok"><div class="alert-title">✅ Basis-Trias optimal (${personLabel(person)})</div>Vitamin D3 + K2 + Magnesium sind vollständig abgedeckt.</div>`);
+      : `<div class="alert-box alert-ok"><div class="alert-title">✅ Basis-Trias optimal (${personLabel(person)})</div>Vitamin D3 + K2 + Magnesium vollständig abgedeckt.</div>`);
   }
 
   const buckets = {
@@ -1870,7 +2280,6 @@ function buildSmartPlanHTMLForPerson(person) {
     e1_liq: { title: '4️⃣ Abends zur Mahlzeit – 💧 Flüssigkeiten / Öle', items: [] },
     e2_cap: { title: '5️⃣ Abends – 💊 Kapseln', items: [] }
   };
-
   list.forEach(p => {
     (p.slot === 'both' ? ['morning', 'evening'] : [p.slot]).forEach(sl => {
       const c = classifyStepForProduct({ ...p, slot: sl });
@@ -1882,11 +2291,10 @@ function buildSmartPlanHTMLForPerson(person) {
     <div class="ai-step-card">
       <div class="ai-step-head">${b.title}</div>
       ${b.items.map(({ prod, hint }) => {
-        const ings = (prod.ingredients || []).map(i => `${esc(i.name)} ${i.amount} ${esc(i.unit)}`).join(' · ');
-        return `<div class="ai-item-row"><div style="flex:1;"><div><strong>${esc(prod.name)}</strong> ${formBadge(prod.form)}</div><div class="small-muted">${esc(prod.dose || '1 Portion')}${ings ? ' · ' + ings : ''}</div><div style="font-size:12px;color:#0f766e;margin-top:2px;">→ ${esc(hint)}</div></div></div>`;
+        const ings = (prod.ingredients || []).map(i => `${esc(i.name)} ${i.amount} ${esc(i.unit)}${i.ie && i.unit !== 'IE' ? ` (${formatNum(Number(i.ie))} I.E.)` : ''}`).join(' · ');
+        return `<div class="ai-item-row"><div style="flex:1;"><div><strong>${esc(prod.name)}</strong> ${formBadge(prod.form)} ${prod.ieAmount ? `<span class="chip chip-ie">☀️ ${formatNum(Number(prod.ieAmount))} I.E.</span>` : ''}</div><div class="small-muted">${esc(prod.dose || '1 Portion')}${ings ? ' · ' + ings : ''}</div><div style="font-size:12px;color:#0f766e;margin-top:2px;">→ ${esc(hint)}</div></div></div>`;
       }).join('')}
-    </div>
-  `).join('');
+    </div>`).join('');
 
   return `
     <div class="card">
@@ -1915,21 +2323,22 @@ function generateSmartAIPlan(silent = false) {
 async function generateDeepGeminiPlan() {
   if (!navigator.onLine) { showToast('Internetverbindung benötigt'); return; }
   if (!settings.apiKey) {
-    showToast('Bitte unter "🛒 Amazon → Optionales Produktfoto & KI-Einstellungen" Gemini API-Key hinterlegen');
-    switchView('import');
-    return;
+    showToast('Bitte unter "🛒 Amazon → Produktbild & KI-Einstellungen" Gemini API-Key hinterlegen');
+    switchView('import'); return;
   }
   const box = document.getElementById('aiDeepResultBox');
-  box.innerHTML = '<div class="alert-box alert-info">🤖 Gemini-KI erstellt deinen optimierten Einnahmeplan für Christian &amp; Elke...</div>';
+  box.innerHTML = '<div class="alert-box alert-info">🤖 Gemini-KI erstellt den Tiefenplan für Christian &amp; Elke...</div>';
   const pack = (person) => getActiveProductsFor(person).map(p => ({
-    name: p.name, form: p.form === 'liquid' ? 'Flüssigkeit' : 'Kapseln', slot: p.slot,
-    dose: p.dose, ingredients: p.ingredients, description: p.description, nutrition: p.nutrition, rating: p.rating, cons: p.reviewCons
+    name: p.name, brand: p.brand, form: p.form === 'liquid' ? 'Flüssigkeit' : 'Kapseln',
+    slot: p.slot, dose: p.dose, ieAmount: p.ieAmount, ieText: p.ieText,
+    ingredients: p.ingredients, ingredientsList: p.ingredientsList,
+    usageHints: p.usageHints, nutrition: p.nutrition, rating: p.rating, cons: p.reviewCons
   }));
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(settings.apiKey)}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `Erstelle eine klare, KI-optimierte tägliche Einnahmeliste für Christian und Elke auf Deutsch. Berücksichtige Morgens zum Frühstück & Abends, unterscheide 💧 Flüssigkeit vs. 💊 Kapseln, beachte die Anwendungshinweise von Robert Franz, prüfe Überschneidungen/Dosierungen und Kundenhinweise. Klartext ohne Markdown.\nDaten:\n${JSON.stringify({ christian: pack('christian'), elke: pack('elke') })}` }] }]
+        contents: [{ parts: [{ text: `Erstelle eine KI-optimierte tägliche Einnahmeliste für Christian und Elke auf Deutsch. Berücksichtige Morgens/Abends, unterscheide 💧 Flüssigkeit vs. 💊 Kapseln, prüfe I.E.-Werte, Gesamtdosierungen, Zutaten, Anwendungshinweise, Robert-Franz-Regeln und Amazon-Kundenhinweise. Klartext ohne Markdown.\nDaten:\n${JSON.stringify({ christian: pack('christian'), elke: pack('elke') })}` }] }]
       })
     });
     const j = await r.json();
@@ -1938,13 +2347,11 @@ async function generateDeepGeminiPlan() {
     localStorage.setItem(LS_AIPLAN_CACHE, JSON.stringify(aiPlanCache));
     generateSmartAIPlan(true);
     showToast('Gemini KI-Plan gespeichert!');
-  } catch (e) {
-    box.innerHTML = `<div class="alert-box alert-err">Fehler: ${esc(e.message)}</div>`;
-  }
+  } catch (e) { box.innerHTML = `<div class="alert-box alert-err">Fehler: ${esc(e.message)}</div>`; }
 }
 
 // ============================================================
-// 7. PRODUCTS, DEACTIVATION & FORM HANDLING
+// 6. PRODUCT LIBRARY, FULL DETAIL VIEW & FORM CONTROLS
 // ============================================================
 function setProdStatusFilter(st) {
   prodStatusFilter = st;
@@ -1972,15 +2379,12 @@ function toggleProductActive(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
   if (p.active) {
-    const reason = prompt(`"${p.name}" deaktivieren (verschwindet aus Tages- & KI-Plan, Daten bleiben im Archiv).\nGrund (optional):`, p.deactivatedReason || 'Ersetzt / pausiert');
+    const reason = prompt(`"${p.name}" deaktivieren (verschwindet aus Tages- & KI-Plan, alle Daten bleiben im Archiv).\nGrund (optional):`, p.deactivatedReason || 'Ersetzt / pausiert');
     if (reason === null) return;
-    p.active = false;
-    p.deactivatedAt = new Date().toISOString();
-    p.deactivatedReason = reason.trim() || 'Deaktiviert';
+    p.active = false; p.deactivatedAt = new Date().toISOString(); p.deactivatedReason = reason.trim() || 'Deaktiviert';
     showToast(`"${p.name}" deaktiviert`);
   } else {
-    p.active = true;
-    p.deactivatedAt = '';
+    p.active = true; p.deactivatedAt = '';
     showToast(`"${p.name}" wieder aktiviert!`);
   }
   saveAll(); renderProducts(); renderToday();
@@ -1996,9 +2400,15 @@ function renderProducts() {
     if (prodStatusFilter === 'active' && !p.active) return false;
     if (prodStatusFilter === 'inactive' && p.active) return false;
     if (prodFormFilter !== 'all' && p.form !== prodFormFilter) return false;
-    return !q || p.name.toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q) ||
-      (p.description || '').toLowerCase().includes(q) || (p.asin || '').toLowerCase().includes(q) ||
-      (p.dose || '').toLowerCase().includes(q) || (p.ingredients || []).some(i => i.name.toLowerCase().includes(q));
+    if (!q) return true;
+    const blob = [
+      p.name, p.brand, p.manufacturer, p.asin, p.code, p.dose, p.quantity, p.packSize, p.price,
+      p.ieText, String(p.ieAmount), p.description, p.ingredientsList, p.usageHints, p.nutrition,
+      p.reviewPros, p.reviewCons,
+      Object.entries(p.allSpecs || {}).map(([k, v]) => k + ' ' + v).join(' '),
+      (p.ingredients || []).map(i => `${i.name} ${i.amount} ${i.unit} ${i.ie}`).join(' ')
+    ].join(' ').toLowerCase();
+    return blob.includes(q);
   });
 
   document.getElementById('prodCount').textContent = filtered.length;
@@ -2007,14 +2417,16 @@ function renderProducts() {
 
   const slotLabel = { morning: '☀️ Morgens', evening: '🌙 Abends', both: '☀️+🌙 Morgens & Abends' };
   list.innerHTML = filtered.map(p => {
-    const thumb = p.photo ? `<img class="prod-thumb" src="${p.photo}" alt="Foto" />` : `<div class="prod-thumb">${p.form === 'liquid' ? '💧' : '💊'}</div>`;
-    const chips = (p.ingredients || []).map(i => `<span class="chip chip-teal">${esc(i.name)}: ${i.amount} ${esc(i.unit)}</span>`).join('');
+    const imgSrc = p.photo || p.imageUrl || '';
+    const thumb = imgSrc ? `<img class="prod-thumb" src="${esc(imgSrc)}" alt="Bild" />` : `<div class="prod-thumb">${p.form === 'liquid' ? '💧' : '💊'}</div>`;
+    const chips = (p.ingredients || []).map(i => {
+      const iePart = i.ie && i.unit !== 'IE' ? ` · ${formatNum(Number(i.ie))} I.E.` : '';
+      const nrvPart = i.nrv ? ` (${esc(i.nrv)})` : '';
+      return `<span class="chip chip-teal">${esc(i.name)}: ${i.amount} ${esc(i.unit)}${iePart}${nrvPart}</span>`;
+    }).join('');
     const amzUrl = buildAmazonUrl(p);
     const inactiveBanner = !p.active ? `<div class="alert-box alert-warn" style="margin:0 0 8px;padding:7px 10px;font-size:12px;">⏸️ <strong>Deaktiviert</strong>${p.deactivatedReason ? ': ' + esc(p.deactivatedReason) : ''}</div>` : '';
-    const descBlock = p.description ? `<div class="desc-box"><strong>Beschreibung:</strong>\n${esc(p.description)}</div>` : '';
-    const reviewBlock = (p.rating || p.reviewPros || p.reviewCons || (p.reviewComments || []).length)
-      ? `<div class="review-box"><strong>⭐ ${esc(p.rating || '–')} / 5</strong>${p.reviewCount ? ` (${esc(p.reviewCount)} Bewertungen)` : ''}${p.reviewPros ? `<div>👍 ${esc(p.reviewPros)}</div>` : ''}${p.reviewCons ? `<div>👎 ${esc(p.reviewCons)}</div>` : ''}${(p.reviewComments || []).slice(0, 2).map(c => `<div class="comment-item">💬 ${esc(c.text)}</div>`).join('')}</div>`
-      : '';
+    const specRows = Object.entries(p.allSpecs || {}).map(([k, v]) => `<div class="detail-kv"><b>${esc(k)}:</b><span>${esc(v)}</span></div>`).join('');
 
     return `
       <div class="prod-card form-${p.form} ${p.active ? '' : 'is-inactive'}">
@@ -2026,21 +2438,48 @@ function renderProducts() {
               <div style="font-weight:800;font-size:15px;">${esc(p.name)}</div>
               <div class="switch-wrap" onclick="toggleProductActive('${p.id}')"><div class="switch ${p.active ? 'on' : ''}"></div><span>${p.active ? 'Aktiv' : 'Aus'}</span></div>
             </div>
-            <div class="small-muted">${esc(p.brand || 'Hersteller')}${p.packSize ? ' · ' + esc(p.packSize) : ''} · <strong>Dosierung:</strong> ${esc(p.dose || '–')}</div>
+            <div class="small-muted">
+              ${esc(p.brand || 'Marke')}${p.manufacturer && p.manufacturer !== p.brand ? ' · ' + esc(p.manufacturer) : ''}
+              ${p.quantity ? ' · <strong>Menge:</strong> ' + esc(p.quantity) : ''}
+              ${p.price ? ' · <strong>Preis:</strong> ' + esc(p.price) : ''}
+            </div>
+            <div class="small-muted" style="margin-top:2px;"><strong>Dosierung:</strong> ${esc(p.dose || '–')}${p.servings ? ' (' + esc(p.servings) + ')' : ''}</div>
             <div style="margin-top:5px;display:flex;gap:4px;flex-wrap:wrap;">
               ${formBadge(p.form)} ${personBadge(p.person)} <span class="chip chip-amber">${slotLabel[p.slot] || p.slot}</span>
+              ${p.ieAmount ? `<span class="chip chip-ie">☀️ ${formatNum(Number(p.ieAmount))} I.E.</span>` : ''}
               ${p.asin ? `<span class="chip chip-amz">ASIN: ${esc(p.asin)}</span>` : ''}
+              ${p.rating ? `<span class="rating-badge">⭐ ${esc(p.rating)}${p.reviewCount ? ' (' + esc(p.reviewCount) + ')' : ''}</span>` : ''}
             </div>
           </div>
         </div>
-        ${p.form === 'liquid' && p.liquidHint ? `<div class="small-muted" style="color:var(--liquid);margin-top:6px;">💧 ${esc(p.liquidHint)}</div>` : ''}
+
         <div class="ing-chips" style="margin-top:8px;">${chips}</div>
-        ${descBlock}
-        ${p.nutrition ? `<div class="small-muted" style="margin-top:6px;">🥗 <strong>Nährwerte:</strong> ${esc(p.nutrition)}</div>` : ''}
-        ${reviewBlock}
+
+        <details style="margin-top:8px;">
+          <summary>📋 Alle gespeicherten Produktdetails (Zutaten, Hinweise, Nährwerte, I.E., Beschreibung)</summary>
+          <div class="detail-box">
+            ${p.ieText ? `<div class="detail-kv"><b>I.E. Details:</b><span>${esc(p.ieText)}</span></div>` : ''}
+            ${p.packSize ? `<div class="detail-kv"><b>Packung:</b><span>${esc(p.packSize)}</span></div>` : ''}
+            ${p.code ? `<div class="detail-kv"><b>EAN / PZN:</b><span>${esc(p.code)}</span></div>` : ''}
+            ${p.form === 'liquid' && p.liquidHint ? `<div class="detail-kv"><b>Flüssigkeit:</b><span>${esc(p.liquidHint)}</span></div>` : ''}
+            ${p.ingredientsList ? `<div class="detail-kv"><b>Zutatenliste:</b><span>${esc(p.ingredientsList)}</span></div>` : ''}
+            ${p.usageHints ? `<div class="detail-kv"><b>Anwendung:</b><span style="white-space:pre-line;">${esc(p.usageHints)}</span></div>` : ''}
+            ${p.nutrition ? `<div class="detail-kv"><b>Nährwerte:</b><span>${esc(p.nutrition)}</span></div>` : ''}
+            ${p.description ? `<div class="detail-kv"><b>Beschreibung:</b><span style="white-space:pre-line;">${esc(p.description)}</span></div>` : ''}
+            ${specRows}
+          </div>
+          ${(p.reviewPros || p.reviewCons || (p.reviewComments || []).length) ? `
+            <div class="review-box">
+              ${p.reviewPros ? `<div><strong>👍 Lob:</strong> ${esc(p.reviewPros)}</div>` : ''}
+              ${p.reviewCons ? `<div><strong>👎 Kritik:</strong> ${esc(p.reviewCons)}</div>` : ''}
+              ${(p.reviewComments || []).map(c => `<div class="comment-item"><strong>${esc(c.author || 'Kunde')}</strong>${c.rating ? ' ⭐' + esc(c.rating) : ''}: ${esc(c.text)}</div>`).join('')}
+            </div>` : ''}
+        </details>
+
         <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
           <a class="btn btn-amz btn-sm" href="${esc(amzUrl)}" target="_blank" rel="noopener">🛒 Amazon.de</a>
           <button type="button" class="btn btn-secondary btn-sm" onclick="editProduct('${p.id}')">✏️ Bearbeiten</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copySingleProductCode('${p.id}')">📲 Teilen</button>
           <button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">🗑️</button>
         </div>
       </div>`;
@@ -2060,16 +2499,40 @@ function openFormAmazonUrl() {
   const u = document.getElementById('fAmazonUrl').value.trim() || ('https://www.amazon.de/s?k=' + encodeURIComponent(document.getElementById('fName').value.trim() || 'Nahrungsergänzung'));
   window.open(u, '_blank', 'noopener');
 }
-function addIngredientRow(name = '', amount = '', unit = 'mg') {
+function previewImageUrl() {
+  const u = document.getElementById('fImageUrl').value.trim();
+  const prev = document.getElementById('photoPreview');
+  if (u) { prev.src = u; prev.style.display = 'block'; }
+  else if (!currentPhotoData) { prev.style.display = 'none'; }
+}
+
+function addIngredientRow(name = '', amount = '', unit = 'mg', ie = '', nrv = '') {
   const div = document.createElement('div');
   div.className = 'ing-row';
   div.innerHTML = `
-    <input type="text" class="ing-name" placeholder="Inhaltsstoff" value="${esc(name)}" />
+    <input type="text" class="ing-name" placeholder="Wirkstoff" value="${esc(name)}" />
     <input type="number" step="any" class="ing-amt" placeholder="Menge" value="${esc(amount)}" />
-    <select class="ing-unit">${['mg','µg','IE','g','ml','Tropfen','%'].map(u => `<option value="${u}" ${u===unit?'selected':''}>${u}</option>`).join('')}</select>
-    <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>`;
+    <select class="ing-unit">${['mg','µg','IE','g','ml','FU','Tropfen','%'].map(u => `<option value="${u}" ${u===unit?'selected':''}>${u}</option>`).join('')}</select>
+    <input type="text" class="ing-ie" placeholder="I.E." value="${esc(ie)}" />
+    <input type="text" class="ing-nrv" placeholder="% NRV" value="${esc(nrv)}" />
+    <button type="button" class="btn btn-danger btn-sm" style="padding:6px;" onclick="this.parentElement.remove()">✕</button>`;
   document.getElementById('ingContainer').appendChild(div);
 }
+
+function addSpecRow(k = '', v = '') {
+  const div = document.createElement('div');
+  div.className = 'spec-row';
+  div.innerHTML = `
+    <input type="text" class="spec-k" placeholder="Feld (z.B. Ursprungsland)" value="${esc(k)}" />
+    <input type="text" class="spec-v" placeholder="Wert (z.B. Deutschland)" value="${esc(v)}" />
+    <button type="button" class="btn btn-danger btn-sm" style="padding:6px;" onclick="this.parentElement.remove();updateSpecCount();">✕</button>`;
+  document.getElementById('specsContainer').appendChild(div);
+  updateSpecCount();
+}
+function updateSpecCount() {
+  document.getElementById('specCountBadge').textContent = document.querySelectorAll('#specsContainer .spec-row').length;
+}
+
 function renderCommentsEditor() {
   document.getElementById('formReviewBadge').textContent = currentComments.length;
   const el = document.getElementById('commentsEditorList');
@@ -2080,15 +2543,14 @@ function renderCommentsEditor() {
 function addCommentFromInput() {
   const t = document.getElementById('newCommentInput').value.trim();
   if (!t) return;
-  currentComments.unshift({ author: 'Kunde', text: t });
+  currentComments.unshift({ author: 'Kunde', rating: '', text: t });
   document.getElementById('newCommentInput').value = '';
   renderCommentsEditor();
 }
 function removeComment(idx) { currentComments.splice(idx, 1); renderCommentsEditor(); }
 
 function handleSimplePhotoAttach(ev) {
-  const file = ev.target.files[0];
-  if (!file) return;
+  const file = ev.target.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = (e) => {
     const img = new Image();
@@ -2099,49 +2561,35 @@ function handleSimplePhotoAttach(ev) {
       c.getContext('2d').drawImage(img, 0, 0, w, h);
       currentPhotoData = c.toDataURL('image/jpeg', 0.75);
       const prev = document.getElementById('photoPreview'); prev.src = currentPhotoData; prev.style.display = 'block';
-      showToast('Produktfoto angehängt');
+      showToast('Foto angehängt');
     };
     img.src = e.target.result;
   };
-  reader.readAsDataURL(file);
-  ev.target.value = '';
+  reader.readAsDataURL(file); ev.target.value = '';
 }
 
 function openAddForm() { resetForm(); document.getElementById('fPerson').value = activePerson; switchView('import'); }
 
 function resetForm() {
-  document.getElementById('formTitle').textContent = '🛒 Direkt von Amazon.de einfügen';
+  document.getElementById('formTitle').textContent = '🛒 Amazon Pro-Transfer';
   document.getElementById('editId').value = '';
   document.getElementById('amazonPasteBox').value = '';
   document.getElementById('amazonLinkInput').value = '';
   document.getElementById('extractResultBox').style.display = 'none';
   document.getElementById('formAutoBadge').style.display = 'none';
   selectProductForm('capsule');
-  document.getElementById('fLiquidHint').value = '';
-  document.getElementById('fName').value = '';
+  ['fLiquidHint','fName','fBrand','fManufacturer','fDeactReason','fAsin','fQuantity','fPack','fPrice','fAmazonUrl','fCode','fDose','fServings','fIeAmount','fIeText','fIngredientsList','fUsageHints','nPer','nEnergy','nFat','nSatFat','nCarb','nSugar','nProtein','nSalt','fNutritionExtra','fDescription','fRating','fReviewCount','fReviewPros','fReviewCons','fImageUrl'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
   document.getElementById('fPerson').value = activePerson;
   document.getElementById('fSlot').value = 'morning';
   document.getElementById('fActive').value = 'true';
-  document.getElementById('fDeactReason').value = '';
   toggleDeactReasonField();
-  document.getElementById('fDose').value = '';
-  document.getElementById('fBrand').value = '';
-  document.getElementById('fAsin').value = '';
-  document.getElementById('fPack').value = '';
-  document.getElementById('fAmazonUrl').value = '';
-  document.getElementById('fDescription').value = '';
-  document.getElementById('fNutrition').value = '';
-  document.getElementById('fNotes').value = '';
-  document.getElementById('fRating').value = '';
-  document.getElementById('fReviewCount').value = '';
-  document.getElementById('fReviewPros').value = '';
-  document.getElementById('fReviewCons').value = '';
-  currentPhotoData = '';
-  currentComments = [];
+  currentPhotoData = ''; currentComments = [];
   renderCommentsEditor();
   const prev = document.getElementById('photoPreview'); prev.style.display = 'none'; prev.src = '';
-  document.getElementById('ingContainer').innerHTML = '';
-  addIngredientRow();
+  document.getElementById('ingContainer').innerHTML = ''; addIngredientRow();
+  document.getElementById('specsContainer').innerHTML = ''; updateSpecCount();
 }
 
 function editProduct(id) {
@@ -2153,37 +2601,59 @@ function editProduct(id) {
   selectProductForm(p.form);
   document.getElementById('fLiquidHint').value = p.liquidHint || '';
   document.getElementById('fName').value = p.name || '';
+  document.getElementById('fBrand').value = p.brand || '';
+  document.getElementById('fManufacturer').value = p.manufacturer || '';
   document.getElementById('fPerson').value = p.person || 'both';
   document.getElementById('fSlot').value = p.slot || 'morning';
   document.getElementById('fActive').value = p.active ? 'true' : 'false';
   document.getElementById('fDeactReason').value = p.deactivatedReason || '';
   toggleDeactReasonField();
-  document.getElementById('fDose').value = p.dose || '';
-  document.getElementById('fBrand').value = p.brand || '';
   document.getElementById('fAsin').value = p.asin || '';
+  document.getElementById('fQuantity').value = p.quantity || '';
   document.getElementById('fPack').value = p.packSize || '';
+  document.getElementById('fPrice').value = p.price || '';
   document.getElementById('fAmazonUrl').value = p.amazonUrl || '';
+  document.getElementById('fCode').value = p.code || '';
+  document.getElementById('fDose').value = p.dose || '';
+  document.getElementById('fServings').value = p.servings || '';
+  document.getElementById('fIeAmount').value = p.ieAmount ?? '';
+  document.getElementById('fIeText').value = p.ieText || '';
+  document.getElementById('fIngredientsList').value = p.ingredientsList || '';
+  document.getElementById('fUsageHints').value = p.usageHints || '';
+  const n = p.nutritionObj || {};
+  document.getElementById('nPer').value = n.per || '';
+  document.getElementById('nEnergy').value = n.energy || '';
+  document.getElementById('nFat').value = n.fat || '';
+  document.getElementById('nSatFat').value = n.satFat || '';
+  document.getElementById('nCarb').value = n.carb || '';
+  document.getElementById('nSugar').value = n.sugar || '';
+  document.getElementById('nProtein').value = n.protein || '';
+  document.getElementById('nSalt').value = n.salt || '';
+  document.getElementById('fNutritionExtra').value = n.extra || '';
   document.getElementById('fDescription').value = p.description || '';
-  document.getElementById('fNutrition').value = p.nutrition || '';
-  document.getElementById('fNotes').value = p.notes || '';
   document.getElementById('fRating').value = p.rating || '';
   document.getElementById('fReviewCount').value = p.reviewCount || '';
   document.getElementById('fReviewPros').value = p.reviewPros || '';
   document.getElementById('fReviewCons').value = p.reviewCons || '';
+  document.getElementById('fImageUrl').value = p.imageUrl || '';
   currentPhotoData = p.photo || '';
+  const prev = document.getElementById('photoPreview');
+  if (currentPhotoData || p.imageUrl) { prev.src = currentPhotoData || p.imageUrl; prev.style.display = 'block'; }
   currentComments = JSON.parse(JSON.stringify(p.reviewComments || []));
   renderCommentsEditor();
-  if (currentPhotoData) { const prev = document.getElementById('photoPreview'); prev.src = currentPhotoData; prev.style.display = 'block'; }
   document.getElementById('ingContainer').innerHTML = '';
-  (p.ingredients || []).forEach(i => addIngredientRow(i.name, i.amount, i.unit));
+  (p.ingredients || []).forEach(i => addIngredientRow(i.name, i.amount, i.unit, i.ie || '', i.nrv || ''));
   if (!(p.ingredients || []).length) addIngredientRow();
+  document.getElementById('specsContainer').innerHTML = '';
+  Object.entries(p.allSpecs || {}).forEach(([k, v]) => addSpecRow(k, v));
+  updateSpecCount();
   switchView('import');
 }
 
 function deleteProduct(id) {
-  if (!confirm('Endgültig löschen? (Tipp: Zum Aufbewahren einfach oben rechts auf "Aus" stellen.)')) return;
+  if (!confirm('Endgültig löschen? (Tipp: Zum Aufbewahren einfach auf "Aus" stellen.)')) return;
   products = products.filter(p => p.id !== id);
-  saveAll(); renderProducts(); renderToday(); showToast('Gelöscht');
+  saveAll(); renderProducts(); renderToday(); showToast('Produkt gelöscht');
 }
 
 function saveProduct(silent = false) {
@@ -2194,7 +2664,14 @@ function saveProduct(silent = false) {
     const n = row.querySelector('.ing-name').value.trim();
     const a = parseFloat(row.querySelector('.ing-amt').value);
     const u = row.querySelector('.ing-unit').value;
-    if (n && !isNaN(a)) ings.push({ name: n, amount: a, unit: u });
+    const ie = row.querySelector('.ing-ie').value.trim();
+    const nrv = row.querySelector('.ing-nrv').value.trim();
+    if (n && (!isNaN(a) || ie)) ings.push({ name: n, amount: isNaN(a) ? '' : a, unit: u, ie, nrv });
+  });
+  const specs = {};
+  document.querySelectorAll('#specsContainer .spec-row').forEach(row => {
+    const k = row.querySelector('.spec-k').value.trim(), v = row.querySelector('.spec-v').value.trim();
+    if (k && v) specs[k] = v;
   });
   const editId = document.getElementById('editId').value;
   const isAct = document.getElementById('fActive').value === 'true';
@@ -2209,15 +2686,35 @@ function saveProduct(silent = false) {
     liquidHint: document.getElementById('fLiquidHint').value.trim(),
     name,
     brand: document.getElementById('fBrand').value.trim(),
+    manufacturer: document.getElementById('fManufacturer').value.trim(),
     slot: document.getElementById('fSlot').value,
     dose: document.getElementById('fDose').value.trim() || (document.getElementById('fForm').value === 'liquid' ? '5 Tropfen täglich' : '1 Kapsel täglich'),
+    servings: document.getElementById('fServings').value.trim(),
+    quantity: document.getElementById('fQuantity').value.trim(),
+    packSize: document.getElementById('fPack').value.trim(),
+    price: document.getElementById('fPrice').value.trim(),
     asin,
     amazonUrl: document.getElementById('fAmazonUrl').value.trim() || (asin ? 'https://www.amazon.de/dp/' + asin : ''),
-    packSize: document.getElementById('fPack').value.trim(),
+    code: document.getElementById('fCode').value.trim(),
     photo: currentPhotoData,
+    imageUrl: document.getElementById('fImageUrl').value.trim(),
+    ieAmount: document.getElementById('fIeAmount').value.trim(),
+    ieText: document.getElementById('fIeText').value.trim(),
     description: document.getElementById('fDescription').value.trim(),
-    nutrition: document.getElementById('fNutrition').value.trim(),
-    notes: document.getElementById('fNotes').value.trim(),
+    ingredientsList: document.getElementById('fIngredientsList').value.trim(),
+    usageHints: document.getElementById('fUsageHints').value.trim(),
+    nutritionObj: {
+      per: document.getElementById('nPer').value.trim(),
+      energy: document.getElementById('nEnergy').value.trim(),
+      fat: document.getElementById('nFat').value.trim(),
+      satFat: document.getElementById('nSatFat').value.trim(),
+      carb: document.getElementById('nCarb').value.trim(),
+      sugar: document.getElementById('nSugar').value.trim(),
+      protein: document.getElementById('nProtein').value.trim(),
+      salt: document.getElementById('nSalt').value.trim(),
+      extra: document.getElementById('fNutritionExtra').value.trim()
+    },
+    allSpecs: specs,
     rating: document.getElementById('fRating').value.trim(),
     reviewCount: document.getElementById('fReviewCount').value.trim(),
     reviewPros: document.getElementById('fReviewPros').value.trim(),
@@ -2230,7 +2727,7 @@ function saveProduct(silent = false) {
   if (idx >= 0) products[idx] = obj;
   else { products.push(obj); document.getElementById('editId').value = obj.id; }
   saveAll();
-  if (!silent) { resetForm(); showToast('Produkt gespeichert!'); switchView('products'); }
+  if (!silent) { resetForm(); showToast('Alle Produktdaten komplett gespeichert!'); switchView('products'); }
   return obj;
 }
 
@@ -2241,80 +2738,15 @@ function saveAndGoAIPlan() {
   switchView('aiplan');
 }
 
-// ============================================================
-// 8. BATCH UPDATE, BACKUP, VIDEOS & UTILS
-// ============================================================
-function stopBatchUpdate() { batchAbort = true; }
-
-async function startBatchUpdate(onlyActive = true) {
-  if (batchRunning) return;
-  if (!navigator.onLine) { showToast('Internetverbindung benötigt'); return; }
-  if (!settings.apiKey) {
-    showToast('Für automatisches Batch-Update bitte Gemini API-Key in den Einstellungen hinterlegen');
-    switchView('import'); return;
-  }
-  const targets = products.map((p, idx) => ({ p, idx })).filter(({ p }) => !onlyActive || p.active);
-  if (!targets.length) return;
-  batchRunning = true; batchAbort = false;
-  const panel = document.getElementById('syncPanel');
-  const bar = document.getElementById('syncBar');
-  const sub = document.getElementById('syncSubtitle');
-  const log = document.getElementById('syncLog');
-  const stopBtn = document.getElementById('btnStopSync');
-  panel.style.display = 'block'; stopBtn.textContent = 'Abbrechen'; stopBtn.onclick = stopBatchUpdate;
-  log.innerHTML = ''; bar.style.width = '0%';
-
-  for (let i = 0; i < targets.length; i++) {
-    if (batchAbort) break;
-    const { p, idx } = targets[i];
-    sub.textContent = `Prüfe (${i + 1}/${targets.length}): ${p.name}...`;
-    const fresh = await fetchAmazonViaGemini({ name: p.name, brand: p.brand, asin: p.asin, amazonUrl: p.amazonUrl });
-    if (fresh) {
-      const cur = products[idx];
-      if (fresh.asin) cur.asin = fresh.asin;
-      if (fresh.amazonUrl) cur.amazonUrl = fresh.amazonUrl;
-      if (fresh.rating) cur.rating = String(fresh.rating);
-      if (fresh.reviewCount) cur.reviewCount = String(fresh.reviewCount);
-      if (fresh.reviewPros) cur.reviewPros = fresh.reviewPros;
-      if (fresh.reviewCons) cur.reviewCons = fresh.reviewCons;
-      if (fresh.description && !cur.description) cur.description = fresh.description;
-      if (fresh.nutrition && !cur.nutrition) cur.nutrition = fresh.nutrition;
-      if (Array.isArray(fresh.reviewComments) && fresh.reviewComments.length) cur.reviewComments = fresh.reviewComments;
-      cur.updatedAt = new Date().toISOString();
-      saveAll();
-      log.innerHTML += `<div>✅ <strong>${esc(cur.name)}</strong>${cur.rating ? ' ⭐' + esc(cur.rating) : ''} aktualisiert</div>`;
-    } else {
-      log.innerHTML += `<div>⚠️ ${esc(p.name)} – keine neuen Daten</div>`;
-    }
-    bar.style.width = Math.round(((i + 1) / targets.length) * 100) + '%';
-  }
-  batchRunning = false;
-  stopBtn.textContent = 'Schließen';
-  stopBtn.onclick = () => { panel.style.display = 'none'; };
-  sub.textContent = 'Aktualisierung abgeschlossen.';
-  renderProducts(); renderToday();
-}
-
 function exportBackup() {
-  const blob = new Blob([JSON.stringify({ version: 7, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'VitalPlan_v7_Backup_' + getDateKey(0) + '.json'; a.click();
-  showToast('Backup gespeichert');
-}
-function importBackup(ev) {
-  const file = ev.target.files[0]; if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
-    try {
-      const d = JSON.parse(r.result);
-      if (Array.isArray(d.products)) products = d.products.map(normalizeProduct);
-      if (d.logs) logs = d.logs;
-      if (Array.isArray(d.bookmarks)) bookmarks = d.bookmarks;
-      saveAll(); renderProducts(); renderToday(); showToast('Backup geladen!');
-    } catch (e) { alert('Ungültige Datei'); }
-  };
-  r.readAsText(file); ev.target.value = '';
+  const blob = new Blob([JSON.stringify({ version: 8, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'VitalPlan_v8_Backup_' + getDateKey(0) + '.json'; a.click();
+  showToast('Vollständiges Backup (.json) gespeichert');
 }
 
+// ============================================================
+// 7. YOUTUBE, ROBERT FRANZ GUIDE & SYSTEM INIT
+// ============================================================
 function openYouTubeQuery(q) { window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), '_blank', 'noopener'); }
 function searchYouTube() { const q = document.getElementById('ytQuery').value.trim(); if (q) openYouTubeQuery(q.toLowerCase().includes('robert franz') ? q : 'Robert Franz ' + q); }
 function renderVideos() {
@@ -2341,11 +2773,11 @@ function renderRFGuide() {
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function escAttr(s) { return String(s ?? '').replace(/'/g, "\\'"); }
-function formatNum(n) { return Number.isInteger(n) ? n.toLocaleString('de-DE') : n.toLocaleString('de-DE', { maximumFractionDigits: 2 }); }
+function formatNum(n) { return isNaN(n) ? '' : (Number.isInteger(n) ? n.toLocaleString('de-DE') : n.toLocaleString('de-DE', { maximumFractionDigits: 2 })); }
 
 function updateNetStatus() {
   const dot = document.getElementById('netDot'), txt = document.getElementById('netText');
-  if (navigator.onLine) { dot.classList.remove('offline'); txt.textContent = 'Online · Amazon-Import bereit'; }
+  if (navigator.onLine) { dot.classList.remove('offline'); txt.textContent = 'Online · Pro-Transfer bereit'; }
   else { dot.classList.add('offline'); txt.textContent = 'Offline · Lokaler Speicher'; }
 }
 window.addEventListener('online', updateNetStatus);
@@ -2367,6 +2799,7 @@ document.getElementById('geminiApiKey').value = settings.apiKey || '';
 initBookmarklet();
 addIngredientRow();
 renderCommentsEditor();
+updateSpecCount();
 updateNetStatus();
 setPerson(activePerson);
 renderRFGuide();

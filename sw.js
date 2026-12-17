@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalplan-v7-amazon-direct';
+const CACHE_NAME = 'vitalplan-v8-amazon-pro';
 const ASSETS = [
   './',
   './index.html',

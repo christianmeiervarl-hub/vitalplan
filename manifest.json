@@ -1,7 +1,7 @@
 {
   "name": "VitalPlan AI – Christian & Elke",
   "short_name": "VitalPlan AI",
-  "description": "Direkter Amazon.de-Import, Inhaltsstoffe & Konzentrationen, Kapseln vs. Flüssigkeiten, Deaktivierung und KI-Einnahmeplan für Christian & Elke.",
+  "description": "Vollständiger Amazon.de-Datentransfer (Marke, Hersteller, ASIN, Preis, Menge, Inhaltsstoffe, I.E., Zutaten, Anwendungshinweise, Nährwerte, Bewertungen) & KI-Einnahmeplan.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
