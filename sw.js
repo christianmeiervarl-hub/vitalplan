@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalplan-v10-0-smart-cockpit';
+const CACHE_NAME = 'vitalplan-v10-1-couple-dosing';
 const ASSETS = [
   './',
   './index.html',

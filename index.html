@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan AI v10.0 – Smart-Cockpit (Morgens & Abends auf einen Blick)</title>
+  <title>VitalPlan AI v10.1 – Gemeinsame Dosier-Übersicht (Christian & Elke)</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -625,6 +625,105 @@
     .tpc-details { margin-top: 7px; }
     .tpc-details summary { font-size: 11.5px; color: var(--muted); font-weight: 700; }
 
+    /* ============================================================ */
+    /* v10.1 GEMEINSAME DOSIER- & ABFÜLL-ÜBERSICHT (BEIDE PRO PROD) */
+    /* ============================================================ */
+    .dosing-cockpit-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px;
+    }
+    @media (max-width: 500px) { .dosing-cockpit-grid { grid-template-columns: 1fr; } }
+    .dosing-person-summary {
+      border-radius: 14px; padding: 10px 11px; border: 1.5px solid var(--border);
+    }
+    .dosing-person-summary.is-christian {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+      border-color: #5eead4; color: #115e59;
+    }
+    .dosing-person-summary.is-elke {
+      background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+      border-color: #c4b5fd; color: #5b21b6;
+    }
+    .dosing-sum-line {
+      font-size: 12px; font-weight: 700; margin-top: 3px; line-height: 1.38;
+    }
+    .dosing-days-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap; margin-top: 10px; padding: 8px 10px; border-radius: 12px;
+      background: #f8fafc; border: 1.5px solid #cbd5e1;
+    }
+    .dosing-card {
+      background: #ffffff; border-radius: 18px; padding: 13px 14px;
+      margin-bottom: 11px; border: 1.5px solid var(--border);
+      border-left: 5px solid var(--capsule);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+      transition: all 0.18s;
+    }
+    .dosing-card.form-liquid { border-left-color: var(--liquid); }
+    .dosing-card.form-powder { border-left-color: var(--powder); }
+    .dosing-card.is-packed {
+      background: #f0fdf4; border-color: #86efac; border-left-color: #16a34a;
+      opacity: 0.88;
+    }
+    .dosing-pack-btn {
+      border: 2px solid #cbd5e1; background: #fff; color: #334155;
+      border-radius: 12px; padding: 7px 11px; font-size: 12px; font-weight: 800;
+      cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.14s;
+    }
+    .dosing-pack-btn:active { transform: scale(0.96); }
+    .dosing-pack-btn.is-packed {
+      background: #16a34a; border-color: #16a34a; color: #fff;
+    }
+    .dosing-couple-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 8px;
+    }
+    @media (max-width: 560px) { .dosing-couple-grid { grid-template-columns: 1fr; } }
+    .dosing-person-panel {
+      border-radius: 14px; padding: 10px 11px; border: 2px solid var(--border);
+    }
+    .dosing-person-panel.panel-c {
+      background: #f0fdfa; border-color: #5eead4;
+    }
+    .dosing-person-panel.panel-e {
+      background: #f5f3ff; border-color: #c4b5fd;
+    }
+    .dosing-person-panel.panel-off {
+      background: #f8fafc; border: 1.5px dashed #cbd5e1; opacity: 0.72;
+    }
+    .dosing-panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-weight: 900; font-size: 13px; margin-bottom: 7px;
+    }
+    .dosing-slots-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .dosing-slot-pill {
+      border-radius: 11px; padding: 7px 9px; border: 1.5px solid var(--border);
+      background: #fff;
+    }
+    .dosing-slot-pill.has-m {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #f59e0b; color: #78350f;
+    }
+    .dosing-slot-pill.has-e {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+      border-color: #6366f1; color: #312e81;
+    }
+    .dosing-slot-pill.is-zero {
+      background: #f8fafc; border-style: dashed; border-color: #cbd5e1; color: #94a3b8;
+    }
+    .dosing-slot-k {
+      display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .dosing-slot-v {
+      display: block; font-size: 15.5px; font-weight: 900; margin-top: 1px; line-height: 1.15;
+    }
+    .dosing-week-total {
+      margin-top: 6px; padding: 4px 8px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.06); font-size: 11.5px; font-weight: 800; color: #0f172a;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+
     /* Sub-Tab Bar inside Franz Hub (Sprechstunde / Videos & Wissen) */
     .sub-hub-bar {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
@@ -879,7 +978,7 @@
     <div class="brand">
       <div class="brand-logo">💊💧</div>
       <div>
-        <h1>VitalPlan AI <span class="ver-pill">v10.0 · Smart</span></h1>
+        <h1>VitalPlan AI <span class="ver-pill">v10.1 · Dosieren</span></h1>
         <small>Kapseln · Tropfen · Pulver (Fülllöffel) · Christian &amp; Elke</small>
       </div>
     </div>
@@ -891,9 +990,10 @@
 </header>
 
 <div class="top-bar">
-  <div class="seg-group" role="group" aria-label="Person wählen">
+  <div class="seg-group" role="group" aria-label="Person oder Beide dosieren wählen">
     <button type="button" class="seg-btn active" id="btnPerson-christian" onclick="setPerson('christian')">👨 Christian</button>
     <button type="button" class="seg-btn" id="btnPerson-elke" onclick="setPerson('elke')">👩 Elke</button>
+    <button type="button" class="seg-btn" id="btnPerson-both" onclick="openCoupleDosingMode()">💑 Dosieren</button>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;">
     <button type="button" class="btn btn-secondary btn-sm" onclick="openInfoBoard()">📋 Infotafel</button>
@@ -926,7 +1026,8 @@
       </div>
       <div class="progress-wrap"><div class="progress-fill" id="progressBar"></div></div>
 
-      <!-- MORGENS & ABENDS GESAMT-COCKPIT MIT 1-KLICK-ABHAKEN -->
+      <!-- EINZEL-COCKPIT (CHRISTIAN ODER ELKE) -->
+      <div id="todaySingleCockpitWrap">
       <div class="cockpit-summary-grid">
         <div class="cockpit-slot-tile is-morning">
           <div class="cockpit-slot-top">
@@ -952,6 +1053,41 @@
         </div>
       </div>
 
+      </div>
+
+      <!-- GEMEINSAMES DOSIER- & ABFÜLL-COCKPIT (CHRISTIAN & ELKE ZUSAMMEN!) -->
+      <div id="todayCoupleCockpitWrap" style="display:none;">
+        <div class="dosing-cockpit-grid">
+          <div class="dosing-person-summary is-christian">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13.5px;">
+              <span>👨 Christian</span>
+              <span class="chip chip-teal" id="dosingCountC">0 Prod.</span>
+            </div>
+            <div class="dosing-sum-line" id="dosingSumC">–</div>
+          </div>
+          <div class="dosing-person-summary is-elke">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13.5px;">
+              <span>👩 Elke</span>
+              <span class="chip chip-capsule" id="dosingCountE">0 Prod.</span>
+            </div>
+            <div class="dosing-sum-line" id="dosingSumE">–</div>
+          </div>
+        </div>
+        <div class="dosing-days-bar">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:800;color:#334155;">🗓️ Dosier-Zeitraum:</span>
+            <div class="seg-group" style="padding:2px;">
+              <button type="button" class="seg-btn active" id="dosingDays-1" style="padding:4px 9px;font-size:11.5px;" onclick="setDosingDays(1)">1 Tag</button>
+              <button type="button" class="seg-btn" id="dosingDays-7" style="padding:4px 9px;font-size:11.5px;" onclick="setDosingDays(7)">7 Tage (Wochenbox)</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openCoupleDosingPrintModal()">🖨️ Dosier-Liste drucken / PDF</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetPackedToday()">🔄 Haken leeren</button>
+          </div>
+        </div>
+      </div>
+
       <!-- PRODUKT IN DER HAND? SOFORT FINDEN -->
       <div class="today-search-row">
         <input type="search" id="todaySearchInput" placeholder="🔍 Produkt in der Hand? Namen eingeben (z.B. Magnesium, D3, OPC)..." oninput="renderToday()" />
@@ -959,9 +1095,10 @@
 
       <!-- ANSICHT & FILTER -->
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;align-items:center;justify-content:space-between;">
-        <div class="seg-group" role="group" aria-label="Ansicht Heute" style="padding:2px;">
-          <button type="button" class="seg-btn active" id="todayMode-product" style="padding:5px 10px;font-size:12px;" onclick="setTodayViewMode('product')">📦 Pro Produkt (Morgens &amp; Abends)</button>
-          <button type="button" class="seg-btn" id="todayMode-time" style="padding:5px 10px;font-size:12px;" onclick="setTodayViewMode('time')">⏰ Nach Tageszeit</button>
+        <div class="seg-group" role="group" aria-label="Ansicht Heute" style="padding:2px;flex-wrap:wrap;">
+          <button type="button" class="seg-btn" id="todayMode-dosieren" style="padding:5px 10px;font-size:12px;" onclick="setTodayViewMode('dosieren')">💑 Beide dosieren</button>
+          <button type="button" class="seg-btn active" id="todayMode-product" style="padding:5px 10px;font-size:12px;" onclick="setTodayViewMode('product')">📦 Einzeln</button>
+          <button type="button" class="seg-btn" id="todayMode-time" style="padding:5px 10px;font-size:12px;" onclick="setTodayViewMode('time')">⏰ Tageszeit</button>
         </div>
         <button type="button" class="chip chip-btn" id="todayOnlyOpenBtn" onclick="toggleTodayOnlyOpen()">⏳ Nur offene</button>
       </div>
@@ -978,7 +1115,12 @@
     <!-- LIVE ROBERT-FRANZ GENEHMIGUNGS-BANNER DIREKT AUF HEUTE -->
     <div id="todayRfStatusBanner"></div>
 
-    <!-- STANDARD-ANSICHT: PRO PRODUKT (MORGENS & ABENDS AUF EINEN BLICK!) -->
+    <!-- GEMEINSAMER DOSIER-MODUS: CHRISTIAN & ELKE NEBENEINANDER PRO PRODUKT! -->
+    <div id="todayCoupleDosingWrap" style="display:none;">
+      <div id="todayCoupleDosingList"></div>
+    </div>
+
+    <!-- EINZEL-ANSICHT: PRO PRODUKT (MORGENS & ABENDS AUF EINEN BLICK!) -->
     <div id="todayProductModeWrap">
       <div id="todayUnifiedProductList"></div>
     </div>
@@ -1830,7 +1972,7 @@
         <li>Öffne dein <strong>Cloudflare Dashboard</strong> → links <strong>Storage &amp; Databases → KV</strong> → <strong>Create a namespace</strong> → Name: <code>VITALPLAN_KV</code> → erstellen.</li>
         <li>Gehe zu <strong>Workers &amp; Pages → vitalplan → Einstellungen (Settings) → Bindungen (Bindings)</strong> → <strong>Hinzufügen → KV-Namespace</strong>.</li>
         <li>Trage als Variablenname exakt <code>VITALPLAN_KV</code> ein, wähle deinen neuen Namespace <code>VITALPLAN_KV</code> und klicke auf <strong>Speichern</strong>.</li>
-        <li>Starte einmal ein Deployment (oder lade diese v10.0-Dateien auf GitHub hoch) – danach meldet <strong>Verbindung testen</strong> sofort <em>Bereit</em>!</li>
+        <li>Starte einmal ein Deployment (oder lade diese v10.1-Dateien auf GitHub hoch) – danach meldet <strong>Verbindung testen</strong> sofort <em>Bereit</em>!</li>
       </ol>
     </details>
   </div>
@@ -1870,6 +2012,10 @@
 
     <label style="margin-top:10px;">📋 Inhalte für Druck &amp; PDF auswählen:</label>
     <div class="print-opt-grid">
+      <label class="print-check-item" style="grid-column: 1 / -1; background: #ecfdf5; border-color: #6ee7b7;">
+        <input type="checkbox" id="poCoupleDosingSheet" checked onchange="refreshPrintPreviewIfOpen()" />
+        <span>💑 Gemeinsame Dosier- &amp; Abfüll-Tabelle (Christian &amp; Elke pro Produkt auf 1 Blatt)</span>
+      </label>
       <label class="print-check-item">
         <input type="checkbox" id="poPlan" checked onchange="refreshPrintPreviewIfOpen()" />
         <span>📅 Einnahmeplan (Anzahl Morgens / Abends)</span>
@@ -2389,6 +2535,7 @@ let currentDateOffset = 0;
 let todayFormFilter = 'all';
 let todayViewMode = localStorage.getItem('vp_today_mode_v10') || 'product';
 let todayOnlyOpen = false;
+let dosingDays = Number(localStorage.getItem('vp_dosing_days_v10_1') || 1) === 7 ? 7 : 1;
 let prodStatusFilter = 'active';
 let prodFormFilter = 'all';
 let prodOnlyActivePerson = false;
@@ -3369,11 +3516,32 @@ function applyParsedToForm(p, bannerTitle = 'Automatisch übernommen') {
 // ============================================================
 // 5. NAVIGATION, TODAY VIEW & AI PLAN
 // ============================================================
+function openCoupleDosingMode() {
+  todayViewMode = 'dosieren';
+  localStorage.setItem('vp_today_mode_v10', 'dosieren');
+  switchView('today');
+  syncTopBarPersonButtons();
+  renderToday();
+}
+
+function syncTopBarPersonButtons() {
+  const isDosing = todayViewMode === 'dosieren' && document.getElementById('view-today').classList.contains('active');
+  const bc = document.getElementById('btnPerson-christian');
+  const be = document.getElementById('btnPerson-elke');
+  const bb = document.getElementById('btnPerson-both');
+  if (bc) bc.classList.toggle('active', !isDosing && activePerson === 'christian');
+  if (be) be.classList.toggle('active', !isDosing && activePerson === 'elke');
+  if (bb) bb.classList.toggle('active', isDosing);
+}
+
 function setPerson(person) {
   activePerson = person;
   localStorage.setItem(LS_PERSON, person);
-  document.getElementById('btnPerson-christian').classList.toggle('active', person === 'christian');
-  document.getElementById('btnPerson-elke').classList.toggle('active', person === 'elke');
+  if (todayViewMode === 'dosieren') {
+    todayViewMode = 'product';
+    localStorage.setItem('vp_today_mode_v10', 'product');
+  }
+  syncTopBarPersonButtons();
   document.getElementById('lblPersonMorning').textContent = personLabel(person);
   document.getElementById('lblPersonEvening').textContent = personLabel(person);
   document.getElementById('lblPersonTotals').textContent = personLabel(person);
@@ -3393,6 +3561,7 @@ function switchView(name) {
   if (name === 'products') renderProducts();
   if (name === 'videos') { renderVideos(); renderRFGuide(); }
   if (name === 'sprechstunde') renderSprechstundeView();
+  syncTopBarPersonButtons();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -3409,17 +3578,244 @@ function changeDay(delta) { currentDateOffset += delta; renderToday(); }
 function getDateObj(offset = 0) { const d = new Date(); d.setDate(d.getDate() + offset); return d; }
 
 function setTodayViewMode(mode) {
-  todayViewMode = mode === 'time' ? 'time' : 'product';
+  todayViewMode = (mode === 'time' || mode === 'dosieren') ? mode : 'product';
   localStorage.setItem('vp_today_mode_v10', todayViewMode);
-  const bp = document.getElementById('todayMode-product');
-  const bt = document.getElementById('todayMode-time');
-  if (bp) bp.classList.toggle('active', todayViewMode === 'product');
-  if (bt) bt.classList.toggle('active', todayViewMode === 'time');
-  const pw = document.getElementById('todayProductModeWrap');
-  const tw = document.getElementById('todayTimeModeWrap');
-  if (pw) pw.style.display = todayViewMode === 'product' ? 'block' : 'none';
-  if (tw) tw.style.display = todayViewMode === 'time' ? 'block' : 'none';
+  syncTopBarPersonButtons();
   renderToday();
+}
+
+function setDosingDays(days) {
+  dosingDays = days === 7 ? 7 : 1;
+  localStorage.setItem('vp_dosing_days_v10_1', String(dosingDays));
+  renderToday();
+}
+
+function toggleProductPacked(prodId) {
+  const key = getDateKey(currentDateOffset);
+  if (!logs[key]) logs[key] = {};
+  if (!logs[key].packed) logs[key].packed = {};
+  logs[key].packed[prodId] = !logs[key].packed[prodId];
+  const nowTs = Date.now();
+  syncMeta.logTimestamps[key + '|packed'] = nowTs;
+  syncMeta.logTimestamps[key] = nowTs;
+  saveAll();
+  renderToday();
+}
+
+function resetPackedToday() {
+  const key = getDateKey(currentDateOffset);
+  if (logs[key] && logs[key].packed) {
+    logs[key].packed = {};
+    const nowTs = Date.now();
+    syncMeta.logTimestamps[key + '|packed'] = nowTs;
+    syncMeta.logTimestamps[key] = nowTs;
+    saveAll();
+    renderToday();
+    showToast('🔄 Abfüll-Haken für diesen Tag zurückgesetzt');
+  }
+}
+
+function openCoupleDosingPrintModal() {
+  saveProfilesFromUI(false);
+  const modal = document.getElementById('printPdfModal');
+  if (!modal) return;
+  const scopeEl = document.getElementById('printPersonScope');
+  if (scopeEl) scopeEl.value = 'both';
+  const cb = document.getElementById('poCoupleDosingSheet');
+  if (cb) cb.checked = true;
+  modal.classList.add('open');
+  updatePrintRfSyncNotice();
+  refreshPrintPreviewIfOpen();
+}
+
+function renderCoupleDosingView(key, curDayOfWeek, searchQ) {
+  const packedLog = (logs[key] && logs[key].packed) || {};
+  const activeBoth = products.filter(p => p.active && (isForPerson(p, 'christian') || isForPerson(p, 'elke')));
+
+  // Update 1 Tag / 7 Tage buttons
+  const d1 = document.getElementById('dosingDays-1');
+  const d7 = document.getElementById('dosingDays-7');
+  if (d1) d1.classList.toggle('active', dosingDays === 1);
+  if (d7) d7.classList.toggle('active', dosingDays === 7);
+
+  // Compute summary totals for Christian & Elke
+  const buildPersonSummary = (person) => {
+    const pProds = activeBoth.filter(p => isForPerson(p, person));
+    const dueProds = dosingDays === 7 ? pProds : pProds.filter(p => {
+      const r = getPersonIntake(p, person);
+      return r.freq === 'daily' || r.weekday === curDayOfWeek;
+    });
+    const mItems = [];
+    const eItems = [];
+    dueProds.forEach(p => {
+      const r = getPersonIntake(p, person);
+      const mult = dosingDays === 7 ? (r.freq === 'weekly' ? 1 : 7) : 1;
+      if (r.morning > 0) mItems.push({ amt: r.morning * mult, rec: r });
+      if (r.evening > 0) eItems.push({ amt: r.evening * mult, rec: r });
+    });
+    return {
+      count: dueProds.length,
+      morningTxt: mItems.length ? summarizeDoseCountsByUnit(mItems) : 'Keine',
+      eveningTxt: eItems.length ? summarizeDoseCountsByUnit(eItems) : 'Keine'
+    };
+  };
+
+  const sumC = buildPersonSummary('christian');
+  const sumE = buildPersonSummary('elke');
+  const lblMode = dosingDays === 7 ? '7 Tage' : 'Tag';
+  const ccEl = document.getElementById('dosingCountC');
+  const ceEl = document.getElementById('dosingCountE');
+  const scEl = document.getElementById('dosingSumC');
+  const seEl = document.getElementById('dosingSumE');
+  if (ccEl) ccEl.textContent = `${sumC.count} Prod.`;
+  if (ceEl) ceEl.textContent = `${sumE.count} Prod.`;
+  if (scEl) scEl.innerHTML = `☀️ Morgens (${lblMode}): <strong>${esc(sumC.morningTxt)}</strong><br>🌙 Abends (${lblMode}): <strong>${esc(sumC.eveningTxt)}</strong>`;
+  if (seEl) seEl.innerHTML = `☀️ Morgens (${lblMode}): <strong>${esc(sumE.morningTxt)}</strong><br>🌙 Abends (${lblMode}): <strong>${esc(sumE.eveningTxt)}</strong>`;
+
+  // Progress bar shows Abfüll-Fortschritt!
+  const packedCount = activeBoth.filter(p => !!packedLog[p.id]).length;
+  const pct = activeBoth.length ? Math.round((packedCount / activeBoth.length) * 100) : 0;
+  document.getElementById('progressText').textContent = `💑 Dosier-Modus (${dosingDays === 7 ? '7-Tage-Wochenbox' : 'Tagesdosierung'}): ${packedCount} von ${activeBoth.length} Produkten abgefüllt (${pct} %)`;
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  // Filter & smart sort (unpacked first, then shared products -> Christian only -> Elke only -> form -> name)
+  const formOrder = { capsule: 0, liquid: 1, powder: 2 };
+  const visible = activeBoth.filter(p => {
+    if (todayFormFilter !== 'all' && p.form !== todayFormFilter) return false;
+    if (todayOnlyOpen && !!packedLog[p.id]) return false;
+    if (searchQ) {
+      const hay = [p.name, p.brand, ...(p.ingredients || []).map(i => i.name)].join(' ').toLowerCase();
+      if (!hay.includes(searchQ)) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    const ap = !!packedLog[a.id], bp = !!packedLog[b.id];
+    if (!searchQ && ap !== bp) return ap ? 1 : -1;
+    const scopeRank = (p) => (isForPerson(p, 'christian') && isForPerson(p, 'elke')) ? 0 : (isForPerson(p, 'christian') ? 1 : 2);
+    const sr = scopeRank(a) - scopeRank(b);
+    if (sr !== 0) return sr;
+    const fo = (formOrder[a.form] ?? 0) - (formOrder[b.form] ?? 0);
+    if (fo !== 0) return fo;
+    return (a.name || '').localeCompare(b.name || '');
+  });
+
+  const listEl = document.getElementById('todayCoupleDosingList');
+  if (!listEl) return;
+  if (!visible.length) {
+    listEl.innerHTML = `<div class="card small-muted" style="text-align:center;padding:18px;">
+      ${todayOnlyOpen ? '🎉 Alle Produkte für Christian &amp; Elke sind bereits fertig dosiert!' : (searchQ ? `Kein aktives Produkt passt zu „${esc(searchQ)}“.` : 'Keine aktiven Produkte vorhanden.')}
+    </div>`;
+    return;
+  }
+
+  const renderPersonPanel = (p, person) => {
+    const rec = getPersonIntake(p, person);
+    const activeForP = isForPerson(p, person);
+    const isC = person === 'christian';
+    const title = isC ? '👨 Christian' : '👩 Elke';
+    const color = isC ? '#0f766e' : '#6d28d9';
+
+    if (!activeForP) {
+      return `<div class="dosing-person-panel panel-off">
+        <div class="dosing-panel-head" style="color:${color};margin-bottom:2px;">
+          <span>${title}</span>
+          <span class="chip chip-muted" style="font-size:10px;">Nimmt nicht</span>
+        </div>
+        <div class="small-muted" style="font-size:11.5px;">Kein Fach für ${isC ? 'Christian' : 'Elke'} befüllen.</div>
+      </div>`;
+    }
+
+    const mAmt = rec.morning || 0;
+    const eAmt = rec.evening || 0;
+    const freqBadge = rec.freq === 'weekly'
+      ? `<span class="chip chip-weekly" style="font-size:10px;">📅 1×/Woche (${WEEKDAY_SHORT[rec.weekday]})</span>`
+      : `<span class="chip" style="font-size:10px;">Täglich</span>`;
+    const notTodayNote = (dosingDays === 1 && rec.freq === 'weekly' && rec.weekday !== curDayOfWeek)
+      ? `<div style="font-size:11px;color:#6d28d9;font-weight:700;margin-top:5px;">ℹ️ Nur jeden ${WEEKDAY_NAMES[rec.weekday]} fällig</div>`
+      : '';
+
+    let multiLine = '';
+    if (dosingDays === 7) {
+      const mult = rec.freq === 'weekly' ? 1 : 7;
+      const totM = mAmt * mult;
+      const totE = eAmt * mult;
+      const totSum = totM + totE;
+      const parts = [];
+      if (totM > 0) parts.push(`☀️ ${formatIntakeAmountLabel(totM, rec.unit)}`);
+      if (totE > 0) parts.push(`🌙 ${formatIntakeAmountLabel(totE, rec.unit)}`);
+      multiLine = `<div class="dosing-week-total">
+        <span>📦 7 Tage gesamt:</span>
+        <span>${esc(formatIntakeAmountLabel(totSum, rec.unit))} (${esc(parts.join(' + '))})</span>
+      </div>`;
+    }
+
+    return `<div class="dosing-person-panel ${isC ? 'panel-c' : 'panel-e'}">
+      <div class="dosing-panel-head" style="color:${color};">
+        <span>${title}</span>
+        ${freqBadge}
+      </div>
+      <div class="dosing-slots-row">
+        <div class="dosing-slot-pill ${mAmt > 0 ? 'has-m' : 'is-zero'}">
+          <span class="dosing-slot-k">☀️ Morgens</span>
+          <span class="dosing-slot-v">${mAmt > 0 ? esc(formatIntakeAmountLabel(mAmt, rec.unit)) : 'Keine'}</span>
+        </div>
+        <div class="dosing-slot-pill ${eAmt > 0 ? 'has-e' : 'is-zero'}">
+          <span class="dosing-slot-k">🌙 Abends</span>
+          <span class="dosing-slot-v">${eAmt > 0 ? esc(formatIntakeAmountLabel(eAmt, rec.unit)) : 'Keine'}</span>
+        </div>
+      </div>
+      ${notTodayNote}
+      ${multiLine}
+    </div>`;
+  };
+
+  listEl.innerHTML = visible.map(p => {
+    const isPacked = !!packedLog[p.id];
+    const hasC = isForPerson(p, 'christian');
+    const hasE = isForPerson(p, 'elke');
+    const scopeBadge = (hasC && hasE)
+      ? '<span class="chip chip-green">💑 Beide</span>'
+      : (hasC ? '<span class="chip chip-teal">👨 Nur Christian</span>' : '<span class="chip chip-capsule">👩 Nur Elke</span>');
+    const imgSrc = p.photo || p.imageUrl || '';
+    const thumb = imgSrc
+      ? `<img class="tpc-thumb" src="${esc(imgSrc)}" alt="" />`
+      : `<div class="tpc-thumb">${p.form === 'liquid' ? '💧' : (p.form === 'powder' ? '🥄' : '💊')}</div>`;
+    const ieBadge = p.ieAmount ? `<span class="chip chip-ie">☀️ ${formatNum(Number(p.ieAmount))} I.E.</span>` : '';
+    const rfBadge = p.rfApproved ? `<span class="tpc-rf-approved-pill">🦁 RF genehmigt</span>` : '';
+    const hintTxt = getSmartShortHintForToday(p, getPersonIntake(p, hasC ? 'christian' : 'elke'), userProfiles[hasC ? 'christian' : 'elke']);
+
+    return `<div class="dosing-card form-${p.form} ${isPacked ? 'is-packed' : ''}">
+      <div class="tpc-head" style="margin-bottom:6px;">
+        ${thumb}
+        <div class="tpc-title-wrap">
+          <div class="tpc-title">
+            <span>${esc(p.name)}</span>
+            ${rfBadge}
+          </div>
+          <div class="tpc-sub">
+            ${scopeBadge} ${formBadge(p.form)} ${ieBadge}
+            ${p.brand ? `<span>· ${esc(p.brand)}</span>` : ''}
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;">
+          <button type="button" class="dosing-pack-btn ${isPacked ? 'is-packed' : ''}" onclick="toggleProductPacked('${p.id}')">
+            ${isPacked ? '✅ Abgefüllt' : '☐ Dosiert'}
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:6px 8px;" title="Menge bearbeiten" onclick="editProduct('${p.id}', true)">✏️</button>
+        </div>
+      </div>
+
+      <div class="dosing-couple-grid">
+        ${renderPersonPanel(p, 'christian')}
+        ${renderPersonPanel(p, 'elke')}
+      </div>
+
+      <div class="tpc-hint-bar">
+        <span>🦁</span>
+        <span>${esc(hintTxt)}</span>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 function toggleTodayOnlyOpen() {
@@ -3534,14 +3930,38 @@ function renderToday() {
   const prof = userProfiles[activePerson] || DEFAULT_PROFILES[activePerson];
 
   // Sync mode UI state
+  const bd = document.getElementById('todayMode-dosieren');
   const bp = document.getElementById('todayMode-product');
   const bt = document.getElementById('todayMode-time');
+  if (bd) bd.classList.toggle('active', todayViewMode === 'dosieren');
   if (bp) bp.classList.toggle('active', todayViewMode === 'product');
   if (bt) bt.classList.toggle('active', todayViewMode === 'time');
+
+  const singleCk = document.getElementById('todaySingleCockpitWrap');
+  const coupleCk = document.getElementById('todayCoupleCockpitWrap');
+  const dw = document.getElementById('todayCoupleDosingWrap');
   const pw = document.getElementById('todayProductModeWrap');
   const tw = document.getElementById('todayTimeModeWrap');
+  const openBtn = document.getElementById('todayOnlyOpenBtn');
+  if (singleCk) singleCk.style.display = todayViewMode === 'dosieren' ? 'none' : 'block';
+  if (coupleCk) coupleCk.style.display = todayViewMode === 'dosieren' ? 'block' : 'none';
+  if (dw) dw.style.display = todayViewMode === 'dosieren' ? 'block' : 'none';
   if (pw) pw.style.display = todayViewMode === 'product' ? 'block' : 'none';
   if (tw) tw.style.display = todayViewMode === 'time' ? 'block' : 'none';
+  if (openBtn) openBtn.textContent = todayViewMode === 'dosieren' ? '⏳ Noch nicht abgefüllt' : '⏳ Nur offene';
+  syncTopBarPersonButtons();
+
+  // Render RF Approval Banner on Today
+  renderTodayRfStatusBanner();
+
+  if (todayViewMode === 'dosieren') {
+    const searchQ0 = (document.getElementById('todaySearchInput') ? document.getElementById('todaySearchInput').value : '').trim().toLowerCase();
+    renderCoupleDosingView(key, curDayOfWeek, searchQ0);
+    const wCard0 = document.getElementById('weeklyOverviewCard');
+    if (wCard0) wCard0.style.display = 'none';
+    renderTotals(allActive);
+    return;
+  }
 
   const isDueToday = (p) => {
     const rec = getPersonIntake(p, activePerson);
@@ -3589,8 +4009,7 @@ function renderToday() {
     btnAllE.textContent = allEDone ? '✓ Abends erledigt' : '✓ Alle abhaken';
   }
 
-  // Render RF Approval Banner on Today
-  renderTodayRfStatusBanner();
+
 
   // Search & Filter
   const searchQ = (document.getElementById('todaySearchInput') ? document.getElementById('todaySearchInput').value : '').trim().toLowerCase();
@@ -5677,7 +6096,7 @@ function saveAndGoAIPlan() {
 }
 
 function exportBackup() {
-  const blob = new Blob([JSON.stringify({ version: 10.0, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache, rfAiCache, userProfiles, rfChatHistory }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ version: 10.1, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache, rfAiCache, userProfiles, rfChatHistory }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'VitalPlan_v8_Backup_' + getDateKey(0) + '.json'; a.click();
   showToast('Vollständiges Backup (.json) gespeichert');
 }
@@ -5876,7 +6295,7 @@ function smartMergeSnapshots(localSnap, remoteSnap) {
   const localLogTs = localSnap.logTimestamps || {};
   Object.keys(localLogs).forEach(dk => {
     if (!mergedLogs[dk]) mergedLogs[dk] = {};
-    ['christian', 'elke'].forEach(person => {
+    ['christian', 'elke', 'packed'].forEach(person => {
       if (!localLogs[dk] || !localLogs[dk][person]) return;
       const pk = dk + '|' + person;
       const lTs = Number(localLogTs[pk] || localLogTs[dk] || 0);
@@ -6083,7 +6502,7 @@ async function testCloudSyncConnection(silent = false) {
     }
   } catch (e) {
     syncState = 'error';
-    syncLastError = 'Sync-Server nicht erreichbar (v10.0 schon auf Cloudflare Pages deployed?).';
+    syncLastError = 'Sync-Server nicht erreichbar (v10.1 schon auf Cloudflare Pages deployed?).';
     renderSyncModalStatus(); updateNetStatus();
     if (!silent) showToast(syncLastError);
   }
@@ -6760,6 +7179,7 @@ function getPrintOptionsFromUI() {
   return {
     scope: scopeEl ? scopeEl.value : 'both',
     mode: modeEl ? modeEl.value : 'rf_optimized',
+    includeCoupleDosingSheet: document.getElementById('poCoupleDosingSheet') ? document.getElementById('poCoupleDosingSheet').checked : true,
     includePlan: document.getElementById('poPlan') ? document.getElementById('poPlan').checked : true,
     includeWeekGrid: document.getElementById('poWeekGrid') ? document.getElementById('poWeekGrid').checked : true,
     includeEffects: document.getElementById('poEffects') ? document.getElementById('poEffects').checked : true,
@@ -6948,7 +7368,7 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
       ${planHtml}
       ${rfHtml}
       <div class="ps-footer">
-        <span>VitalPlan AI v10.0 · Einnahmeplan ${esc(pName)}</span>
+        <span>VitalPlan AI v10.1 · Einnahmeplan ${esc(pName)}</span>
         <span>Stand: ${esc(dateStr)}</span>
       </div>
     </div>`;
@@ -7006,7 +7426,7 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
         ${effectsHtml}
         ${recsHtml}
         <div class="ps-footer">
-          <span>VitalPlan AI v10.0 · Wirkung &amp; Empfehlungen ${esc(pName)}</span>
+          <span>VitalPlan AI v10.1 · Wirkung &amp; Empfehlungen ${esc(pName)}</span>
           <span>Stand: ${esc(dateStr)}</span>
         </div>
       </div>`;
@@ -7015,10 +7435,129 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
   return pagesHtml;
 }
 
+
+function getCoupleDosingTableRows(mode = 'rf_optimized') {
+  const chMapC = new Map();
+  const chMapE = new Map();
+  if (mode === 'rf_optimized') {
+    computeRFOptimizationChangesForPerson('christian').forEach(c => chMapC.set(c.prodId, c.newRec));
+    computeRFOptimizationChangesForPerson('elke').forEach(c => chMapE.set(c.prodId, c.newRec));
+  }
+  const active = products.filter(p => p.active && (isForPerson(p, 'christian') || isForPerson(p, 'elke')));
+  const scopeRank = (p) => (isForPerson(p, 'christian') && isForPerson(p, 'elke')) ? 0 : (isForPerson(p, 'christian') ? 1 : 2);
+  const formOrder = { capsule: 0, liquid: 1, powder: 2 };
+  active.sort((a, b) => {
+    const sr = scopeRank(a) - scopeRank(b);
+    if (sr !== 0) return sr;
+    const fo = (formOrder[a.form] ?? 0) - (formOrder[b.form] ?? 0);
+    if (fo !== 0) return fo;
+    return (a.name || '').localeCompare(b.name || '');
+  });
+
+  const cM = [], cE = [], eM = [], eE = [];
+  const rows = active.map(p => {
+    const recC = chMapC.get(p.id) || getPersonIntake(p, 'christian');
+    const recE = chMapE.get(p.id) || getPersonIntake(p, 'elke');
+    const hasC = !!recC.enabled && ((recC.morning || 0) > 0 || (recC.evening || 0) > 0);
+    const hasE = !!recE.enabled && ((recE.morning || 0) > 0 || (recE.evening || 0) > 0);
+    if (hasC && recC.morning > 0) cM.push({ amt: recC.morning, rec: recC });
+    if (hasC && recC.evening > 0) cE.push({ amt: recC.evening, rec: recC });
+    if (hasE && recE.morning > 0) eM.push({ amt: recE.morning, rec: recE });
+    if (hasE && recE.evening > 0) eE.push({ amt: recE.evening, rec: recE });
+
+    const fmtCell = (has, rec) => {
+      if (!has) return '– (nimmt nicht)';
+      const parts = [];
+      parts.push(`Morgens: ${rec.morning > 0 ? formatIntakeAmountLabel(rec.morning, rec.unit) : '–'}`);
+      parts.push(`Abends: ${rec.evening > 0 ? formatIntakeAmountLabel(rec.evening, rec.unit) : '–'}`);
+      if (rec.freq === 'weekly') parts.push(`(1×/Woche: ${WEEKDAY_SHORT[rec.weekday]})`);
+      return parts.join(' | ');
+    };
+    return {
+      prod: p,
+      hasC, recC, cellC: fmtCell(hasC, recC),
+      hasE, recE, cellE: fmtCell(hasE, recE),
+      hint: getSmartShortHintForToday(p, hasC ? recC : recE, userProfiles[hasC ? 'christian' : 'elke'])
+    };
+  });
+
+  return {
+    rows,
+    sumCM: cM.length ? summarizeDoseCountsByUnit(cM) : 'Keine',
+    sumCE: cE.length ? summarizeDoseCountsByUnit(cE) : 'Keine',
+    sumEM: eM.length ? summarizeDoseCountsByUnit(eM) : 'Keine',
+    sumEE: eE.length ? summarizeDoseCountsByUnit(eE) : 'Keine'
+  };
+}
+
+function buildPrintableCoupleDosingPageHTML(opts, dateStr) {
+  const data = getCoupleDosingTableRows(opts.mode);
+  const modeLabel = opts.mode === 'rf_optimized' ? 'Optimiert nach Robert Franz' : 'Aktueller Ist-Stand';
+  const rowsHtml = data.rows.map(r => {
+    const p = r.prod;
+    const formTxt = p.form === 'liquid' ? 'Flüssig' : (p.form === 'powder' ? 'Pulver' : 'Kapseln');
+    const ieTxt = p.ieAmount ? ` · ${formatNum(Number(p.ieAmount))} I.E.` : '';
+    const renderHtmlCell = (has, rec) => {
+      if (!has) return '<span style="color:#94a3b8;">– (nimmt nicht)</span>';
+      const fTag = rec.freq === 'weekly' ? `<br><span style="font-size:9px;color:#6d28d9;font-weight:800;">1×/Woche (${WEEKDAY_NAMES[rec.weekday]})</span>` : '';
+      return `<div><strong>☀️ Morgens:</strong> ${rec.morning > 0 ? esc(formatIntakeAmountLabel(rec.morning, rec.unit)) : '<span style="color:#94a3b8;">Keine</span>'}</div>` +
+        `<div><strong>🌙 Abends:</strong> ${rec.evening > 0 ? esc(formatIntakeAmountLabel(rec.evening, rec.unit)) : '<span style="color:#94a3b8;">Keine</span>'}</div>${fTag}`;
+    };
+    return `<tr>
+      <td><strong>${esc(p.name)}</strong><br><span style="font-size:9.3px;color:#475569;">${esc(formTxt)}${p.brand ? ' · ' + esc(p.brand) : ''}${ieTxt}</span></td>
+      <td style="background:${r.hasC ? '#f0fdfa' : '#f8fafc'};">${renderHtmlCell(r.hasC, r.recC)}</td>
+      <td style="background:${r.hasE ? '#f5f3ff' : '#f8fafc'};">${renderHtmlCell(r.hasE, r.recE)}</td>
+      <td style="font-size:9.8px;color:#0f766e;">${esc(r.hint)}</td>
+      <td class="ps-cb-cell"><span class="ps-cb-box"></span></td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <div class="ps-page">
+      <div class="ps-header">
+        <div>
+          <h2>VitalPlan AI – Gemeinsame Dosier- &amp; Abfüll-Übersicht</h2>
+          <small>Christian &amp; Elke direkt nebeneinander pro Produkt · ${esc(modeLabel)}</small>
+        </div>
+        <div style="text-align:right;font-size:10.5px;">
+          <div><strong>Stand:</strong> ${esc(dateStr)}</div>
+          <div>Aktive Produkte: <strong>${data.rows.length}</strong></div>
+        </div>
+      </div>
+
+      <div class="ps-sum-strip" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div><strong>👨 Christian gesamt / Tag:</strong><br>☀️ Morgens: ${esc(data.sumCM)}<br>🌙 Abends: ${esc(data.sumCE)}</div>
+        <div style="color:#5b21b6;"><strong>👩 Elke gesamt / Tag:</strong><br>☀️ Morgens: ${esc(data.sumEM)}<br>🌙 Abends: ${esc(data.sumEE)}</div>
+      </div>
+
+      <table class="ps-table">
+        <thead>
+          <tr>
+            <th style="width:28%;">Produkt &amp; Form</th>
+            <th style="width:22%;background:#ccfbf1;color:#115e59;">👨 Christian</th>
+            <th style="width:22%;background:#ede9fe;color:#5b21b6;">👩 Elke</th>
+            <th>Einnahme-Hinweis</th>
+            <th class="ps-cb-cell">✓</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml || '<tr><td colspan="5">Keine aktiven Produkte.</td></tr>'}</tbody>
+      </table>
+
+      <div class="ps-footer">
+        <span>VitalPlan AI v10.1 · Gemeinsame Dosier-Übersicht Christian &amp; Elke</span>
+        <span>Stand: ${esc(dateStr)}</span>
+      </div>
+    </div>`;
+}
+
 function buildPrintableDocumentHTML(opts) {
   const dateStr = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const persons = opts.scope === 'both' ? ['christian', 'elke'] : [opts.scope];
-  let out = persons.map(p => buildPrintablePersonPageHTML(p, opts, dateStr)).join('');
+  let out = '';
+  if (opts.includeCoupleDosingSheet && opts.scope === 'both') {
+    out += buildPrintableCoupleDosingPageHTML(opts, dateStr);
+  }
+  out += persons.map(p => buildPrintablePersonPageHTML(p, opts, dateStr)).join('');
 
   if (opts.includeAiText) {
     const cached = (rfAiCache && rfAiCache.text)
@@ -7036,7 +7575,7 @@ function buildPrintableDocumentHTML(opts) {
           </div>
           <div style="white-space:pre-wrap;font-size:11px;line-height:1.5;">${esc(cached.text)}</div>
           <div class="ps-footer">
-            <span>VitalPlan AI v10.0 · KI-Gutachten</span>
+            <span>VitalPlan AI v10.1 · KI-Gutachten</span>
             <span>Stand: ${esc(dateStr)}</span>
           </div>
         </div>`;
@@ -7426,8 +7965,76 @@ function createVitalPlanPdfBytes(opts) {
     }
   };
 
+  let pdfHasFirstPage = false;
+  if (opts.includeCoupleDosingSheet && opts.scope === 'both') {
+    const cData = getCoupleDosingTableRows(opts.mode);
+    drawRect(M, y, CW, 46, '0.059 0.463 0.431', null);
+    drawText('VitalPlan AI - Gemeinsame Dosier- & Abfüll-Übersicht', M + 12, y - 19, 13.5, true, '1 1 1');
+    drawText(`Christian & Elke direkt nebeneinander pro Produkt  |  ${modeLabel}  |  Stand: ${dateStr}`, M + 12, y - 35, 8.8, false, '0.92 0.99 0.97');
+    y -= 54;
+
+    drawBoxParagraph('', [
+      { t: `CHRISTIAN / TAG:  Morgens: ${cData.sumCM}  |  Abends: ${cData.sumCE}`, b: true },
+      { t: `ELKE / TAG:       Morgens: ${cData.sumEM}  |  Abends: ${cData.sumEE}`, b: true }
+    ], '0.94 0.99 0.98', '0.6 0.96 0.89', '0.059 0.463 0.431', '0.067 0.369 0.349');
+
+    const wProd = 148, wC = 122, wE = 122, wChk = 22, wHint = CW - wProd - wC - wE - wChk;
+    const drawCoupleHead = () => {
+      drawRect(M, y, CW, 17, '0.95 0.96 0.98', '0.8 0.84 0.88', 0.5);
+      drawText('Produkt & Form', M + 4, y - 11.5, 8, true, '0.2 0.25 0.33');
+      drawText('Christian (Morgens / Abends)', M + wProd + 4, y - 11.5, 8, true, '0.059 0.463 0.431');
+      drawText('Elke (Morgens / Abends)', M + wProd + wC + 4, y - 11.5, 8, true, '0.427 0.157 0.851');
+      drawText('Hinweis', M + wProd + wC + wE + 4, y - 11.5, 8, true, '0.2 0.25 0.33');
+      drawText('OK', M + wProd + wC + wE + wHint + 4, y - 11.5, 7.5, true, '0.2 0.25 0.33');
+      y -= 17;
+    };
+    drawCoupleHead();
+
+    cData.rows.forEach(r => {
+      const p = r.prod;
+      const formTxt = p.form === 'liquid' ? 'Flüssig' : (p.form === 'powder' ? 'Pulver' : 'Kapseln');
+      const ieNote = p.ieAmount ? ` | ${formatNum(Number(p.ieAmount))} I.E.` : '';
+      const pNameL = pdfWrapLines(p.name, wProd - 8, 8.3, true);
+      const colP = [...pNameL, ...pdfWrapLines(`${formTxt}${p.brand ? ' | ' + p.brand : ''}${ieNote}`, wProd - 8, 7.3, false)];
+      const fmtPdfSlotLines = (has, rec, maxW) => {
+        if (!has) return ['-- (nimmt nicht)'];
+        const out = [
+          ...pdfWrapLines(`Morgens: ${rec.morning > 0 ? formatIntakeAmountLabel(rec.morning, rec.unit) : 'Keine'}`, maxW, 8.1, rec.morning > 0),
+          ...pdfWrapLines(`Abends: ${rec.evening > 0 ? formatIntakeAmountLabel(rec.evening, rec.unit) : 'Keine'}`, maxW, 8.1, rec.evening > 0)
+        ];
+        if (rec.freq === 'weekly') out.push(`(1x/Woche: ${WEEKDAY_SHORT[rec.weekday]})`);
+        return out;
+      };
+      const colC = fmtPdfSlotLines(r.hasC, r.recC, wC - 8);
+      const colE = fmtPdfSlotLines(r.hasE, r.recE, wE - 8);
+      const colH = pdfWrapLines(r.hint, wHint - 8, 7.4, false);
+      const maxL = Math.max(colP.length, colC.length, colE.length, colH.length, 2);
+      const rowH = Math.max(24, maxL * 10 + 8);
+
+      if (y - rowH < 46) {
+        newPage();
+        drawCoupleHead();
+      }
+      drawRect(M, y, CW, rowH, '1 1 1', '0.8 0.84 0.88', 0.45);
+      if (r.hasC) drawRect(M + wProd, y, wC, rowH, '0.94 0.99 0.98', '0.82 0.86 0.90', 0.4);
+      if (r.hasE) drawRect(M + wProd + wC, y, wE, rowH, '0.96 0.95 1', '0.82 0.86 0.90', 0.4);
+      drawRect(M + wProd, y, 0.4, rowH, '0.82 0.86 0.90', null);
+      drawRect(M + wProd + wC, y, 0.4, rowH, '0.82 0.86 0.90', null);
+      drawRect(M + wProd + wC + wE, y, 0.4, rowH, '0.82 0.86 0.90', null);
+      drawRect(M + wProd + wC + wE + wHint, y, 0.4, rowH, '0.82 0.86 0.90', null);
+
+      colP.forEach((ln, idx) => drawText(ln, M + 4, y - 10.5 - idx * 10, idx < pNameL.length ? 8.3 : 7.2, idx < pNameL.length, idx < pNameL.length ? '0.06 0.09 0.16' : '0.35 0.42 0.52'));
+      colC.forEach((ln, idx) => drawText(ln, M + wProd + 4, y - 10.5 - idx * 10, 8.0, r.hasC && idx < 2, r.hasC ? '0.067 0.369 0.349' : '0.58 0.64 0.72'));
+      colE.forEach((ln, idx) => drawText(ln, M + wProd + wC + 4, y - 10.5 - idx * 10, 8.0, r.hasE && idx < 2, r.hasE ? '0.357 0.129 0.714' : '0.58 0.64 0.72'));
+      colH.forEach((ln, idx) => drawText(ln, M + wProd + wC + wE + 4, y - 10.5 - idx * 10, 7.4, false, '0.059 0.463 0.431'));
+      drawRect(M + wProd + wC + wE + wHint + 6, y - (rowH / 2) + 5, 10, 10, null, '0.45 0.52 0.6', 0.8);
+      y -= rowH;
+    });
+    pdfHasFirstPage = true;
+  }
+
   const persons = opts.scope === 'both' ? ['christian', 'elke'] : [opts.scope];
-  persons.forEach((p, idx) => renderPersonSection(p, idx === 0));
+  persons.forEach((p, idx) => renderPersonSection(p, !pdfHasFirstPage && idx === 0));
 
   // Optional AI Gutachten Page
   if (opts.includeAiText) {
@@ -7455,7 +8062,7 @@ function createVitalPlanPdfBytes(opts) {
   const totalPages = pages.length;
   pages.forEach((pOps, idx) => {
     pOps.push(`q 0.85 0.88 0.92 rg ${M} 32 ${CW} 0.6 re f Q`);
-    pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${M} 20 Td ${pdfHexWinAnsi(`VitalPlan AI v10.0 | Einnahmeplan nach Robert Franz | Stand: ${dateStr}`)} Tj ET Q`);
+    pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${M} 20 Td ${pdfHexWinAnsi(`VitalPlan AI v10.1 | Einnahmeplan nach Robert Franz | Stand: ${dateStr}`)} Tj ET Q`);
     pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${W - M - 48} 20 Td ${pdfHexWinAnsi(`Seite ${idx + 1} / ${totalPages}`)} Tj ET Q`);
   });
 
@@ -8067,7 +8674,7 @@ function printRfChatHistory() {
     </div>
     ${rows}
     <div class="ps-footer">
-      <span>VitalPlan AI v10.0 · Virtuelle Sprechstunde</span>
+      <span>VitalPlan AI v10.1 · Virtuelle Sprechstunde</span>
       <span>Stand: ${esc(dateStr)}</span>
     </div>
   </div>`;

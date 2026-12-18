@@ -1,7 +1,7 @@
 {
   "name": "VitalPlan AI – Christian & Elke",
   "short_name": "VitalPlan AI",
-  "description": "VitalPlan AI v10.0 Smart-Cockpit für Christian & Elke: Morgens & Abends pro Produkt auf einen Blick, genehmigte Robert-Franz-Vorschläge direkt auf Heute, Sprechstunde, Druck/PDF & Cloud-Sync.",
+  "description": "VitalPlan AI v10.1 für Christian & Elke: Gemeinsame Dosier- & Abfüll-Übersicht (beide pro Produkt auf 1 Blick), Wochenbox-Rechner, RF-AutoSave, Sprechstunde, PDF & Cloud-Sync.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
