@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>VitalPlan AI v9.0 – Virtuelle Sprechstunde mit Robert Franz</title>
+  <title>VitalPlan AI v10.0 – Smart-Cockpit (Morgens & Abends auf einen Blick)</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -472,6 +472,172 @@
     .rf-diff-old { color: #64748b; text-decoration: line-through; }
     .rf-diff-new { color: #0f766e; font-weight: 800; }
 
+    /* ============================================================ */
+    /* v10.0 SMART-COCKPIT: PRO-PRODUKT MORGENS & ABENDS AUF 1 BLICK */
+    /* ============================================================ */
+    .cockpit-summary-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px;
+    }
+    @media (max-width: 440px) { .cockpit-summary-grid { grid-template-columns: 1fr; } }
+    .cockpit-slot-tile {
+      border-radius: 14px; padding: 10px 11px; border: 1.5px solid var(--border);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .cockpit-slot-tile.is-morning {
+      background: linear-gradient(135deg, #fffbeb 0%, #ffedd5 100%);
+      border-color: #fcd34d; color: #78350f;
+    }
+    .cockpit-slot-tile.is-evening {
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+      border-color: #c7d2fe; color: #312e81;
+    }
+    .cockpit-slot-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-weight: 800; font-size: 13px;
+    }
+    .cockpit-slot-doses {
+      font-size: 12px; font-weight: 700; opacity: 0.92; line-height: 1.35;
+    }
+    .cockpit-slot-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px;
+    }
+    .cockpit-checkall-btn {
+      border: 1px solid rgba(15, 23, 42, 0.14); background: rgba(255,255,255,0.82);
+      color: var(--text); border-radius: 8px; padding: 4px 8px;
+      font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.12s;
+    }
+    .cockpit-checkall-btn:hover { background: #fff; }
+    .cockpit-checkall-btn.all-done { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+    .today-search-row {
+      display: flex; gap: 7px; align-items: center; margin-top: 10px;
+    }
+    .today-search-row input {
+      padding: 9px 12px; border-radius: 12px; font-size: 13.5px;
+      border: 1.5px solid #cbd5e1; background: #f8fafc;
+    }
+    .today-search-row input:focus { background: #fff; border-color: var(--primary); }
+
+    .today-rf-banner {
+      border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .today-rf-banner.has-pending {
+      background: linear-gradient(135deg, #fffbeb 0%, #ecfdf5 100%);
+      border: 2px solid #f59e0b;
+    }
+    .today-rf-banner.is-approved {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+      border: 1.5px solid #6ee7b7;
+      padding: 9px 13px;
+    }
+
+    /* Unified Product Card on Today: ONE Card shows BOTH Morning & Evening! */
+    .today-prod-card {
+      background: #ffffff; border-radius: 18px; padding: 13px 14px;
+      margin-bottom: 10px; border: 1.5px solid var(--border);
+      border-left: 5px solid var(--capsule);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.2s, background 0.2s, transform 0.1s;
+    }
+    .today-prod-card.form-liquid { border-left-color: var(--liquid); }
+    .today-prod-card.form-powder { border-left-color: var(--powder); }
+    .today-prod-card.is-complete {
+      background: #f0fdf4; border-color: #86efac; border-left-color: #16a34a;
+    }
+    .today-prod-card.is-not-today {
+      background: #faf5ff; border-color: #ddd6fe; border-left-color: #7c3aed; border-style: dashed;
+    }
+    .tpc-head {
+      display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px;
+    }
+    .tpc-thumb {
+      width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
+      border: 1px solid var(--border); background: #f8fafc;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; object-fit: contain; padding: 2px;
+    }
+    .tpc-title-wrap { flex: 1; min-width: 0; }
+    .tpc-title {
+      font-weight: 900; font-size: 15.5px; color: var(--text); line-height: 1.25;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .tpc-sub {
+      font-size: 12px; color: var(--muted); margin-top: 2px;
+      display: flex; gap: 5px; flex-wrap: wrap; align-items: center;
+    }
+
+    /* Big side-by-side Morning / Evening Dose Pills */
+    .tpc-dose-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .tpc-dose-btn {
+      border-radius: 14px; padding: 10px 11px; border: 2px solid var(--border);
+      background: #f8fafc; text-align: left; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: all 0.14s; font-family: inherit; width: 100%;
+    }
+    .tpc-dose-btn:active { transform: scale(0.98); }
+    .tpc-dose-btn.slot-m {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #f59e0b; color: #78350f;
+    }
+    .tpc-dose-btn.slot-e {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+      border-color: #6366f1; color: #312e81;
+    }
+    .tpc-dose-btn.is-done {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+      border-color: #16a34a !important; color: #14532d !important;
+    }
+    .tpc-dose-btn.is-empty {
+      background: #f8fafc; border: 1.5px dashed #cbd5e1; color: #94a3b8;
+      cursor: default; opacity: 0.78;
+    }
+    .tpc-dose-btn.is-empty:active { transform: none; }
+    .tpc-dose-lbl {
+      display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.35px; opacity: 0.85;
+    }
+    .tpc-dose-val {
+      display: block; font-size: 16px; font-weight: 900; line-height: 1.15; margin-top: 2px;
+    }
+    .tpc-dose-check {
+      width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+      border: 2px solid rgba(15, 23, 42, 0.22); background: rgba(255,255,255,0.85);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 900; color: transparent;
+    }
+    .tpc-dose-btn.is-done .tpc-dose-check {
+      background: #16a34a; border-color: #16a34a; color: #ffffff;
+    }
+    .tpc-hint-bar {
+      margin-top: 8px; padding: 6px 9px; border-radius: 10px;
+      background: #f0fdfa; border: 1px solid #ccfbf1;
+      font-size: 12px; color: #115e59; line-height: 1.4;
+      display: flex; align-items: flex-start; gap: 6px;
+    }
+    .tpc-rf-approved-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: #dcfce7; color: #166534; border: 1px solid #86efac;
+    }
+    .tpc-details { margin-top: 7px; }
+    .tpc-details summary { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+
+    /* Sub-Tab Bar inside Franz Hub (Sprechstunde / Videos & Wissen) */
+    .sub-hub-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #e2e8f0; padding: 4px; border-radius: 14px; margin-bottom: 12px;
+    }
+    .sub-hub-btn {
+      border: none; background: transparent; padding: 9px 10px; border-radius: 10px;
+      font-weight: 800; font-size: 13px; color: #334155; cursor: pointer; transition: all 0.15s;
+    }
+    .sub-hub-btn.active {
+      background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
     /* Virtuelle Sprechstunde (Robert Franz Chat) */
     .rf-chat-hero {
       background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 42%, #f0fdfa 100%);
@@ -713,7 +879,7 @@
     <div class="brand">
       <div class="brand-logo">💊💧</div>
       <div>
-        <h1>VitalPlan AI <span class="ver-pill">v9.0 · Sprechstunde</span></h1>
+        <h1>VitalPlan AI <span class="ver-pill">v10.0 · Smart</span></h1>
         <small>Kapseln · Tropfen · Pulver (Fülllöffel) · Christian &amp; Elke</small>
       </div>
     </div>
@@ -730,10 +896,9 @@
     <button type="button" class="seg-btn" id="btnPerson-elke" onclick="setPerson('elke')">👩 Elke</button>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;">
-    <button type="button" class="btn btn-amber btn-sm" onclick="openSprechstunde()">🦁 Sprechstunde</button>
-    <button type="button" class="btn btn-liquid btn-sm" onclick="openSyncModal()">☁️ Cloud-Sync</button>
     <button type="button" class="btn btn-secondary btn-sm" onclick="openInfoBoard()">📋 Infotafel</button>
-    <button type="button" class="btn btn-amz btn-sm" onclick="openAddForm()">🛒 Amazon</button>
+    <button type="button" class="btn btn-primary btn-sm" onclick="openPrintPdfModal()">🖨️ PDF</button>
+    <button type="button" class="btn btn-liquid btn-sm" onclick="openSyncModal()">☁️ Sync</button>
   </div>
 </div>
 
@@ -749,53 +914,105 @@
   <!-- VIEW 1: HEUTE                                            -->
   <!-- ======================================================== -->
   <section id="view-today" class="view active">
-    <div class="card">
+    <!-- SMART TAGES-COCKPIT -->
+    <div class="card" style="padding:14px;">
       <div class="date-bar">
-        <button class="date-btn" onclick="changeDay(-1)">◀</button>
+        <button type="button" class="date-btn" onclick="changeDay(-1)">◀</button>
         <div style="text-align:center;">
-          <div id="dateLabel" style="font-weight:800;font-size:15px;">Heute</div>
+          <div id="dateLabel" style="font-weight:900;font-size:16px;letter-spacing:-0.2px;">Heute</div>
           <div id="progressText" class="small-muted">0 von 0 eingenommen</div>
         </div>
-        <button class="date-btn" onclick="changeDay(1)">▶</button>
+        <button type="button" class="date-btn" onclick="changeDay(1)">▶</button>
       </div>
       <div class="progress-wrap"><div class="progress-fill" id="progressBar"></div></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;">
-        <span class="small-muted" style="font-weight:700;">Form:</span>
-        <button type="button" class="chip chip-btn chip-teal" id="todayFilter-all" onclick="setTodayFormFilter('all')">Alle aktiven</button>
-        <button type="button" class="chip chip-btn" id="todayFilter-liquid" onclick="setTodayFormFilter('liquid')">💧 Flüssigkeiten</button>
+
+      <!-- MORGENS & ABENDS GESAMT-COCKPIT MIT 1-KLICK-ABHAKEN -->
+      <div class="cockpit-summary-grid">
+        <div class="cockpit-slot-tile is-morning">
+          <div class="cockpit-slot-top">
+            <span>☀️ Morgens</span>
+            <span id="morningStats">0/0</span>
+          </div>
+          <div class="cockpit-slot-doses" id="cockpitMorningDoses">–</div>
+          <div class="cockpit-slot-actions">
+            <span class="small-muted" style="font-size:11px;color:#92400e;">Vor / zum Frühstück</span>
+            <button type="button" class="cockpit-checkall-btn" id="btnCheckAllMorning" onclick="toggleAllSlotToday('morning')">✓ Alle abhaken</button>
+          </div>
+        </div>
+        <div class="cockpit-slot-tile is-evening">
+          <div class="cockpit-slot-top">
+            <span>🌙 Abends</span>
+            <span id="eveningStats">0/0</span>
+          </div>
+          <div class="cockpit-slot-doses" id="cockpitEveningDoses">–</div>
+          <div class="cockpit-slot-actions">
+            <span class="small-muted" style="font-size:11px;color:#3730a3;">Zur Mahlzeit / Ruhe</span>
+            <button type="button" class="cockpit-checkall-btn" id="btnCheckAllEvening" onclick="toggleAllSlotToday('evening')">✓ Alle abhaken</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUKT IN DER HAND? SOFORT FINDEN -->
+      <div class="today-search-row">
+        <input type="search" id="todaySearchInput" placeholder="🔍 Produkt in der Hand? Namen eingeben (z.B. Magnesium, D3, OPC)..." oninput="renderToday()" />
+      </div>
+
+      <!-- ANSICHT & FILTER -->
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;align-items:center;justify-content:space-between;">
+        <div class="seg-group" role="group" aria-label="Ansicht Heute" style="padding:2px;">
+          <button type="button" class="seg-btn active" id="todayMode-product" style="padding:5px 10px;font-size:12px;" onclick="setTodayViewMode('product')">📦 Pro Produkt (Morgens &amp; Abends)</button>
+          <button type="button" class="seg-btn" id="todayMode-time" style="padding:5px 10px;font-size:12px;" onclick="setTodayViewMode('time')">⏰ Nach Tageszeit</button>
+        </div>
+        <button type="button" class="chip chip-btn" id="todayOnlyOpenBtn" onclick="toggleTodayOnlyOpen()">⏳ Nur offene</button>
+      </div>
+
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+        <button type="button" class="chip chip-btn chip-teal" id="todayFilter-all" onclick="setTodayFormFilter('all')">Alle</button>
+        <button type="button" class="chip chip-btn" id="todayFilter-liquid" onclick="setTodayFormFilter('liquid')">💧 Flüssig</button>
         <button type="button" class="chip chip-btn" id="todayFilter-powder" onclick="setTodayFormFilter('powder')">🥄 Pulver</button>
         <button type="button" class="chip chip-btn" id="todayFilter-capsule" onclick="setTodayFormFilter('capsule')">💊 Kapseln</button>
         <button type="button" class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="openPrintPdfModal()">🖨️ Drucken / PDF</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="slot-header slot-morning">
-        <span>☀️ Morgens zum Frühstück (<span id="lblPersonMorning">Christian</span>)</span>
-        <span id="morningStats">0/0</span>
-      </div>
-      <div id="morningList"></div>
+    <!-- LIVE ROBERT-FRANZ GENEHMIGUNGS-BANNER DIREKT AUF HEUTE -->
+    <div id="todayRfStatusBanner"></div>
+
+    <!-- STANDARD-ANSICHT: PRO PRODUKT (MORGENS & ABENDS AUF EINEN BLICK!) -->
+    <div id="todayProductModeWrap">
+      <div id="todayUnifiedProductList"></div>
     </div>
 
-    <div class="card">
-      <div class="slot-header slot-evening">
-        <span>🌙 Abends (<span id="lblPersonEvening">Christian</span>)</span>
-        <span id="eveningStats">0/0</span>
+    <!-- OPTIONALE ANSICHT: NACH TAGESZEIT -->
+    <div id="todayTimeModeWrap" style="display:none;">
+      <div class="card">
+        <div class="slot-header slot-morning">
+          <span>☀️ Morgens zum Frühstück (<span id="lblPersonMorning">Christian</span>)</span>
+          <span id="morningStatsTime">0/0</span>
+        </div>
+        <div id="morningList"></div>
       </div>
-      <div id="eveningList"></div>
+
+      <div class="card">
+        <div class="slot-header slot-evening">
+          <span>🌙 Abends (<span id="lblPersonEvening">Christian</span>)</span>
+          <span id="eveningStatsTime">0/0</span>
+        </div>
+        <div id="eveningList"></div>
+      </div>
     </div>
 
     <div class="card" id="weeklyOverviewCard" style="display:none; border-color:#c4b5fd; background:#faf5ff;">
       <div class="card-title" style="color:#5b21b6; margin-bottom:6px;">
-        <span>📅 Wochen-Einnahmen (1× pro Woche – <span id="lblPersonWeekly">Christian</span>)</span>
+        <span>📅 Weitere Wochen-Präparate (1× pro Woche – <span id="lblPersonWeekly">Christian</span>)</span>
       </div>
       <div id="weeklyOverviewList"></div>
     </div>
 
     <div class="card">
-      <details open>
+      <details>
         <summary>📊 Aktive Tages-Gesamtmengen &amp; I.E. (<span id="lblPersonTotals">Christian</span>)</summary>
-        <p class="small-muted" style="margin:6px 0 10px;">Alle aktiven Wirkstoffe inkl. summierter I.E. (Internationale Einheiten).</p>
+        <p class="small-muted" style="margin:6px 0 10px;">Alle heute fälligen Wirkstoffe inkl. summierter I.E. (Internationale Einheiten).</p>
         <div id="totalsGrid" class="totals-grid"></div>
       </details>
     </div>
@@ -1409,6 +1626,10 @@
   <!-- VIEW 5: VIDEOS & ROBERT-FRANZ-WISSEN                     -->
   <!-- ======================================================== -->
   <section id="view-videos" class="view">
+    <div class="sub-hub-bar">
+      <button type="button" class="sub-hub-btn" onclick="switchView('sprechstunde')">💬 Virtuelle Sprechstunde</button>
+      <button type="button" class="sub-hub-btn active" onclick="switchView('videos')">▶️ Videos &amp; RF-Wissen</button>
+    </div>
     <div class="card">
       <div class="card-title">
         <span>▶️ Robert Franz YouTube-Suche</span>
@@ -1444,6 +1665,10 @@
   <!-- VIEW 6: VIRTUELLE SPRECHSTUNDE MIT ROBERT FRANZ          -->
   <!-- ======================================================== -->
   <section id="view-sprechstunde" class="view">
+    <div class="sub-hub-bar">
+      <button type="button" class="sub-hub-btn active" onclick="switchView('sprechstunde')">💬 Virtuelle Sprechstunde</button>
+      <button type="button" class="sub-hub-btn" onclick="switchView('videos')">▶️ Videos &amp; RF-Wissen</button>
+    </div>
     <div class="card rf-chat-hero">
       <div style="display:flex;gap:12px;align-items:flex-start;">
         <div class="rf-avatar-badge">🦁</div>
@@ -1605,7 +1830,7 @@
         <li>Öffne dein <strong>Cloudflare Dashboard</strong> → links <strong>Storage &amp; Databases → KV</strong> → <strong>Create a namespace</strong> → Name: <code>VITALPLAN_KV</code> → erstellen.</li>
         <li>Gehe zu <strong>Workers &amp; Pages → vitalplan → Einstellungen (Settings) → Bindungen (Bindings)</strong> → <strong>Hinzufügen → KV-Namespace</strong>.</li>
         <li>Trage als Variablenname exakt <code>VITALPLAN_KV</code> ein, wähle deinen neuen Namespace <code>VITALPLAN_KV</code> und klicke auf <strong>Speichern</strong>.</li>
-        <li>Starte einmal ein Deployment (oder lade diese v9.0-Dateien auf GitHub hoch) – danach meldet <strong>Verbindung testen</strong> sofort <em>Bereit</em>!</li>
+        <li>Starte einmal ein Deployment (oder lade diese v10.0-Dateien auf GitHub hoch) – danach meldet <strong>Verbindung testen</strong> sofort <em>Bereit</em>!</li>
       </ol>
     </details>
   </div>
@@ -1706,8 +1931,8 @@
   <button class="nav-btn" data-view="products" onclick="switchView('products')">
     <span class="ico">📦</span><span>Produkte</span>
   </button>
-  <button class="nav-btn" data-view="videos" onclick="switchView('videos')">
-    <span class="ico">▶️</span><span>Videos</span>
+  <button class="nav-btn" data-view="sprechstunde" onclick="openSprechstunde()">
+    <span class="ico">🦁</span><span>Franz</span>
   </button>
 </nav>
 
@@ -2071,6 +2296,9 @@ function normalizeProduct(p) {
     reviewPros: p.reviewPros || '',
     reviewCons: p.reviewCons || '',
     reviewComments: Array.isArray(p.reviewComments) ? p.reviewComments : [],
+    rfApproved: !!p.rfApproved,
+    rfApprovedAt: p.rfApprovedAt || '',
+    rfApprovedNote: p.rfApprovedNote || '',
     updatedAt: p.updatedAt || '',
     ingredients: ings
   };
@@ -2123,7 +2351,8 @@ let syncMeta = loadJSON(LS_SYNC_META, {
   dirty: false,
   deletedIds: {},
   logTimestamps: {},
-  profilesUpdatedAt: 0
+  profilesUpdatedAt: 0,
+  rfPlanApprovedAt: ''
 });
 if (!syncMeta.deviceId) syncMeta.deviceId = 'dev_' + Math.random().toString(36).slice(2, 10);
 if (!syncMeta.deviceLabel) syncMeta.deviceLabel = detectDefaultDeviceLabel();
@@ -2158,6 +2387,8 @@ function normalizeProfiles(raw) {
 
 let currentDateOffset = 0;
 let todayFormFilter = 'all';
+let todayViewMode = localStorage.getItem('vp_today_mode_v10') || 'product';
+let todayOnlyOpen = false;
 let prodStatusFilter = 'active';
 let prodFormFilter = 'all';
 let prodOnlyActivePerson = false;
@@ -3156,7 +3387,7 @@ function setPerson(person) {
 function switchView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + name).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name || (name === 'videos' && b.dataset.view === 'sprechstunde')));
   if (name === 'today') renderToday();
   if (name === 'aiplan') generateSmartAIPlan(true);
   if (name === 'products') renderProducts();
@@ -3177,6 +3408,27 @@ function changeDay(delta) { currentDateOffset += delta; renderToday(); }
 
 function getDateObj(offset = 0) { const d = new Date(); d.setDate(d.getDate() + offset); return d; }
 
+function setTodayViewMode(mode) {
+  todayViewMode = mode === 'time' ? 'time' : 'product';
+  localStorage.setItem('vp_today_mode_v10', todayViewMode);
+  const bp = document.getElementById('todayMode-product');
+  const bt = document.getElementById('todayMode-time');
+  if (bp) bp.classList.toggle('active', todayViewMode === 'product');
+  if (bt) bt.classList.toggle('active', todayViewMode === 'time');
+  const pw = document.getElementById('todayProductModeWrap');
+  const tw = document.getElementById('todayTimeModeWrap');
+  if (pw) pw.style.display = todayViewMode === 'product' ? 'block' : 'none';
+  if (tw) tw.style.display = todayViewMode === 'time' ? 'block' : 'none';
+  renderToday();
+}
+
+function toggleTodayOnlyOpen() {
+  todayOnlyOpen = !todayOnlyOpen;
+  const btn = document.getElementById('todayOnlyOpenBtn');
+  if (btn) btn.className = 'chip chip-btn' + (todayOnlyOpen ? ' chip-amber' : '');
+  renderToday();
+}
+
 function setTodayFormFilter(f) {
   todayFormFilter = f;
   document.getElementById('todayFilter-all').className = 'chip chip-btn' + (f === 'all' ? ' chip-teal' : '');
@@ -3186,44 +3438,329 @@ function setTodayFormFilter(f) {
   renderToday();
 }
 
+function toggleAllSlotToday(slotKey) {
+  const key = getDateKey(currentDateOffset);
+  const curDayOfWeek = getDateObj(currentDateOffset).getDay();
+  const allDue = getActiveProductsFor(activePerson).filter(p => {
+    const rec = getPersonIntake(p, activePerson);
+    const due = rec.freq === 'daily' || rec.weekday === curDayOfWeek;
+    return due && (slotKey === 'morning' ? rec.morning > 0 : rec.evening > 0);
+  });
+  if (!allDue.length) { showToast('Keine Einnahmen für diese Tageszeit.'); return; }
+  if (!logs[key]) logs[key] = {};
+  if (!logs[key][activePerson]) logs[key][activePerson] = {};
+  const pLog = logs[key][activePerson];
+  const allDoneNow = allDue.every(p => !!pLog[p.id + '_' + slotKey]);
+  allDue.forEach(p => { pLog[p.id + '_' + slotKey] = !allDoneNow; });
+  const nowTs = Date.now();
+  syncMeta.logTimestamps[key + '|' + activePerson] = nowTs;
+  syncMeta.logTimestamps[key] = nowTs;
+  saveAll();
+  renderToday();
+  showToast(!allDoneNow
+    ? `✅ Alle ${slotKey === 'morning' ? 'Morgens' : 'Abends'}-Einnahmen für ${personLabel(activePerson)} abgehakt!`
+    : `↩️ ${slotKey === 'morning' ? 'Morgens' : 'Abends'}-Haken zurückgesetzt`);
+}
+
+function getSmartShortHintForToday(p, rec, prof) {
+  const txt = (p.name + ' ' + (p.ingredients || []).map(i => i.name).join(' ')).toLowerCase();
+  const hasDiab = prof && (prof.diabetesType2 === 'ja' || prof.diabetesType2 === 'praediabetes');
+  const medsLow = ((prof && prof.medications) || '').toLowerCase();
+  if (/opc|traubenkern/.test(txt)) return 'Ca. 30 Min. vor dem Frühstück mit stillem Wasser (Abstand zu Milchprodukten).';
+  if (/vitamin\s*d|d3|k2/.test(txt)) return p.liquidHint || 'Morgens direkt zum fetthaltigen Frühstück (mit Öl/Fett optimale Aufnahme).';
+  if (/\bmsm\b|schwefel/.test(txt)) return hasDiab ? 'In stillem Wasser mit Spritzer reinem Zitronensaft (zuckerfrei).' : 'In Wasser mit Spritzer Zitronen- oder Orangensaft (Vitamin-C-Boost).';
+  if (/magnesium/.test(txt)) {
+    if (/thyroxin|euthyrox/i.test(medsLow)) return 'Mind. 2–4 Std. Abstand zu L-Thyroxin – abends ideal für Muskeln & Ruhe.';
+    if (rec.morning > 0 && rec.evening > 0) return 'Nach Robert Franz aufgeteilt: morgens D3-Co-Faktor, abends Entspannung.';
+    return 'Abends mit Wasser für Muskeln, Nerven & ruhigen Schlaf.';
+  }
+  if (/omega-?3|\bepa\b|\bdha\b/.test(txt)) return p.liquidHint || 'Fettlöslich – direkt zur Mahlzeit (idealer Fett-Träger für D3/K2).';
+  if (/q10|ubiquinol/.test(txt)) return 'Fettlöslich & energieliefernd – morgens zum Frühstück.';
+  if (/knoblauch/.test(txt)) return 'Abends zur Mahlzeit mit Wasser – magenfreundlich & geruchsfrei.';
+  if (p.form === 'liquid' && p.liquidHint) return p.liquidHint;
+  if (p.form === 'powder' && p.powderHint) return p.powderHint;
+  return rec.morning > 0 && rec.evening > 0
+    ? 'Morgens und abends mit ausreichend stillem Wasser einnehmen.'
+    : (rec.evening > 0 ? 'Abends zur Mahlzeit mit Wasser einnehmen.' : 'Morgens zum Frühstück mit Wasser einnehmen.');
+}
+
+function renderTodayRfStatusBanner() {
+  const el = document.getElementById('todayRfStatusBanner');
+  if (!el) return;
+  const personChanges = computeRFOptimizationChangesForPerson(activePerson);
+  const allChanges = getAllRFOptimizationChanges();
+
+  if (allChanges.length > 0) {
+    const previewItems = (personChanges.length ? personChanges : allChanges).slice(0, 3).map(ch =>
+      `<div style="font-size:12px;margin-top:3px;">• <strong>${ch.person === 'elke' ? '👩 Elke' : '👨 Christian'} · ${esc(ch.prodName)}:</strong> <span class="rf-diff-old">${stripHtmlTags(formatPersonIntakeShort(ch.oldRec))}</span> → <span class="rf-diff-new">${stripHtmlTags(formatPersonIntakeShort(ch.newRec))}</span></div>`
+    ).join('');
+    const moreCount = (personChanges.length ? personChanges.length : allChanges.length) - 3;
+    el.innerHTML = `
+      <div class="today-rf-banner has-pending">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13.5px;color:#92400e;">🦁 Robert Franz hat ${allChanges.length} Optimierungsvorschlag${allChanges.length > 1 ? 'e' : ''} für euren Plan</strong>
+          <span class="chip chip-amber">Noch nicht genehmigt</span>
+        </div>
+        ${previewItems}
+        ${moreCount > 0 ? `<div class="small-muted" style="margin-top:2px;">+ ${moreCount} weitere Anpassung(en)</div>` : ''}
+        <div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ok btn-sm" onclick="acceptAllRFOptimizationsAndSave(false, true)">✅ Genehmigen &amp; auf Heute übernehmen</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="switchView('aiplan');setTimeout(scrollToRFEval,120);">👀 Details im RF-Plan prüfen</button>
+        </div>
+      </div>`;
+  } else {
+    const dt = syncMeta.rfPlanApprovedAt
+      ? new Date(syncMeta.rfPlanApprovedAt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
+      : '';
+    el.innerHTML = `
+      <div class="today-rf-banner is-approved">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#065f46;">
+          <span>✅ <strong>Robert-Franz-Einnahmeplan aktiv &amp; optimal</strong>${dt ? ` <span class="small-muted">(genehmigt am ${esc(dt)})</span>` : ''}</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${window._lastRfUndoSnapshot ? `<button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px;font-size:11px;" onclick="undoLastRFOptimization()">↩️ Rückgängig</button>` : ''}
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px;font-size:11px;" onclick="openSprechstunde()">🦁 Frage an RF</button>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
 function renderToday() {
   const key = getDateKey(currentDateOffset);
   const curDayOfWeek = getDateObj(currentDateOffset).getDay(); // 0=So..6=Sa
   document.getElementById('dateLabel').textContent = formatDateLabel(currentDateOffset);
   const personLog = (logs[key] && logs[key][activePerson]) || {};
   const allActive = getActiveProductsFor(activePerson);
-  const filtered = todayFormFilter === 'all' ? allActive : allActive.filter(p => p.form === todayFormFilter);
+  const prof = userProfiles[activePerson] || DEFAULT_PROFILES[activePerson];
+
+  // Sync mode UI state
+  const bp = document.getElementById('todayMode-product');
+  const bt = document.getElementById('todayMode-time');
+  if (bp) bp.classList.toggle('active', todayViewMode === 'product');
+  if (bt) bt.classList.toggle('active', todayViewMode === 'time');
+  const pw = document.getElementById('todayProductModeWrap');
+  const tw = document.getElementById('todayTimeModeWrap');
+  if (pw) pw.style.display = todayViewMode === 'product' ? 'block' : 'none';
+  if (tw) tw.style.display = todayViewMode === 'time' ? 'block' : 'none';
 
   const isDueToday = (p) => {
     const rec = getPersonIntake(p, activePerson);
     return rec.freq === 'daily' || rec.weekday === curDayOfWeek;
   };
-  const dueToday = filtered.filter(isDueToday);
+  const allDueToday = allActive.filter(isDueToday);
   const otherWeekly = allActive.filter(p => {
     const rec = getPersonIntake(p, activePerson);
     return rec.freq === 'weekly' && rec.weekday !== curDayOfWeek;
   });
 
+  // Compute Cockpit Totals (Always based on ALL due items for activePerson today!)
+  const allMorningItems = allDueToday
+    .filter(p => getPersonIntake(p, activePerson).morning > 0)
+    .map(p => ({ prod: p, rec: getPersonIntake(p, activePerson), amt: getPersonIntake(p, activePerson).morning }));
+  const allEveningItems = allDueToday
+    .filter(p => getPersonIntake(p, activePerson).evening > 0)
+    .map(p => ({ prod: p, rec: getPersonIntake(p, activePerson), amt: getPersonIntake(p, activePerson).evening }));
+
+  const mDoneAll = allMorningItems.filter(it => !!personLog[it.prod.id + '_morning']).length;
+  const eDoneAll = allEveningItems.filter(it => !!personLog[it.prod.id + '_evening']).length;
+  const totalSlots = allMorningItems.length + allEveningItems.length;
+  const doneSlots = mDoneAll + eDoneAll;
+  const pct = totalSlots ? Math.round((doneSlots / totalSlots) * 100) : 0;
+
+  document.getElementById('progressText').textContent = `${personLabel(activePerson)}: ${doneSlots} von ${totalSlots} Einnahmen erledigt (${pct} %)`;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('morningStats').textContent = `${mDoneAll}/${allMorningItems.length}`;
+  document.getElementById('eveningStats').textContent = `${eDoneAll}/${allEveningItems.length}`;
+  const cmDoses = document.getElementById('cockpitMorningDoses');
+  const ceDoses = document.getElementById('cockpitEveningDoses');
+  if (cmDoses) cmDoses.textContent = allMorningItems.length ? summarizeDoseCountsByUnit(allMorningItems) : 'Keine Einnahme';
+  if (ceDoses) ceDoses.textContent = allEveningItems.length ? summarizeDoseCountsByUnit(allEveningItems) : 'Keine Einnahme';
+
+  const btnAllM = document.getElementById('btnCheckAllMorning');
+  if (btnAllM) {
+    const allMDone = allMorningItems.length > 0 && mDoneAll === allMorningItems.length;
+    btnAllM.className = 'cockpit-checkall-btn' + (allMDone ? ' all-done' : '');
+    btnAllM.textContent = allMDone ? '✓ Morgens erledigt' : '✓ Alle abhaken';
+  }
+  const btnAllE = document.getElementById('btnCheckAllEvening');
+  if (btnAllE) {
+    const allEDone = allEveningItems.length > 0 && eDoneAll === allEveningItems.length;
+    btnAllE.className = 'cockpit-checkall-btn' + (allEDone ? ' all-done' : '');
+    btnAllE.textContent = allEDone ? '✓ Abends erledigt' : '✓ Alle abhaken';
+  }
+
+  // Render RF Approval Banner on Today
+  renderTodayRfStatusBanner();
+
+  // Search & Filter
+  const searchQ = (document.getElementById('todaySearchInput') ? document.getElementById('todaySearchInput').value : '').trim().toLowerCase();
+  const matchesFilter = (p) => {
+    if (todayFormFilter !== 'all' && p.form !== todayFormFilter) return false;
+    if (searchQ) {
+      const hay = [p.name, p.brand, ...(p.ingredients || []).map(i => i.name)].join(' ').toLowerCase();
+      if (!hay.includes(searchQ)) return false;
+    }
+    if (todayOnlyOpen) {
+      const rec = getPersonIntake(p, activePerson);
+      const mOpen = rec.morning > 0 && !personLog[p.id + '_morning'];
+      const eOpen = rec.evening > 0 && !personLog[p.id + '_evening'];
+      if (!mOpen && !eOpen) return false;
+    }
+    return true;
+  };
+
+  // Logical smart sorting for unified cards:
+  // 1) Open products first (or keep natural order if searching), 2) Morning+Evening split & Morning items, 3) Evening-only items, 4) Form (liquid -> powder -> capsule)
   const formOrder = { liquid: 0, powder: 1, capsule: 2 };
+  const sortSmartUnified = (a, b) => {
+    const ra = getPersonIntake(a, activePerson), rb = getPersonIntake(b, activePerson);
+    const aDone = (ra.morning <= 0 || !!personLog[a.id + '_morning']) && (ra.evening <= 0 || !!personLog[a.id + '_evening']);
+    const bDone = (rb.morning <= 0 || !!personLog[b.id + '_morning']) && (rb.evening <= 0 || !!personLog[b.id + '_evening']);
+    if (!searchQ && aDone !== bDone) return aDone ? 1 : -1;
+    const aHasM = ra.morning > 0 ? 0 : 1, bHasM = rb.morning > 0 ? 0 : 1;
+    if (aHasM !== bHasM) return aHasM - bHasM;
+    const fo = (formOrder[a.form] ?? 2) - (formOrder[b.form] ?? 2);
+    if (fo !== 0) return fo;
+    return (a.name || '').localeCompare(b.name || '');
+  };
+
+  // --- MODE 1: UNIFIED PRODUCT-IN-HAND VIEW (MORGENS & ABENDS ON ONE CARD!) ---
+  const unifiedEl = document.getElementById('todayUnifiedProductList');
+  if (unifiedEl) {
+    // If user is actively searching for a product in hand, also include weekly products not due today so they always find it!
+    const sourcePool = searchQ ? allActive : allDueToday;
+    const visibleCards = sourcePool.filter(matchesFilter).sort(sortSmartUnified);
+
+    if (!visibleCards.length) {
+      unifiedEl.innerHTML = `<div class="card small-muted" style="text-align:center;padding:18px;">
+        ${todayOnlyOpen ? '🎉 Alle fälligen Produkte für heute sind bereits erledigt!' : (searchQ ? `Kein aktives Produkt für ${esc(personLabel(activePerson))} passt zu „${esc(searchQ)}“.` : 'Keine aktiven Präparate für diesen Filter.')}
+      </div>`;
+    } else {
+      unifiedEl.innerHTML = visibleCards.map(p => {
+        const rec = getPersonIntake(p, activePerson);
+        const dueNow = isDueToday(p);
+        const mAmt = rec.morning || 0;
+        const eAmt = rec.evening || 0;
+        const mDone = mAmt > 0 && !!personLog[p.id + '_morning'];
+        const eDone = eAmt > 0 && !!personLog[p.id + '_evening'];
+        const isAllDone = dueNow && (mAmt <= 0 || mDone) && (eAmt <= 0 || eDone);
+
+        const imgSrc = p.photo || p.imageUrl || '';
+        const thumb = imgSrc
+          ? `<img class="tpc-thumb" src="${esc(imgSrc)}" alt="" />`
+          : `<div class="tpc-thumb">${p.form === 'liquid' ? '💧' : (p.form === 'powder' ? '🥄' : '💊')}</div>`;
+
+        const freqBadge = rec.freq === 'weekly'
+          ? `<span class="chip chip-weekly">📅 1×/Woche (${WEEKDAY_NAMES[rec.weekday]})</span>`
+          : '';
+        const ieBadge = p.ieAmount ? `<span class="chip chip-ie">☀️ ${formatNum(Number(p.ieAmount))} I.E.</span>` : '';
+        const rfBadge = p.rfApproved ? `<span class="tpc-rf-approved-pill">🦁 RF genehmigt</span>` : '';
+        const completeBadge = isAllDone ? `<span class="chip chip-green">✅ Komplett</span>` : '';
+        const notDueBadge = !dueNow ? `<span class="chip chip-weekly">📅 Nächster Tag: ${WEEKDAY_NAMES[rec.weekday]}</span>` : '';
+
+        const mBtn = mAmt > 0
+          ? `<button type="button" class="tpc-dose-btn slot-m ${mDone ? 'is-done' : ''}" ${dueNow ? `onclick="toggleIntake('${p.id}','morning')"` : 'disabled'}>
+              <div>
+                <span class="tpc-dose-lbl">☀️ Morgens</span>
+                <span class="tpc-dose-val">${esc(formatIntakeAmountLabel(mAmt, rec.unit))}</span>
+              </div>
+              <div class="tpc-dose-check">${mDone ? '✓' : ''}</div>
+            </button>`
+          : `<div class="tpc-dose-btn is-empty">
+              <div>
+                <span class="tpc-dose-lbl">☀️ Morgens</span>
+                <span class="tpc-dose-val" style="font-size:14px;font-weight:700;">Keine</span>
+              </div>
+              <span style="font-size:15px;">–</span>
+            </div>`;
+
+        const eBtn = eAmt > 0
+          ? `<button type="button" class="tpc-dose-btn slot-e ${eDone ? 'is-done' : ''}" ${dueNow ? `onclick="toggleIntake('${p.id}','evening')"` : 'disabled'}>
+              <div>
+                <span class="tpc-dose-lbl">🌙 Abends</span>
+                <span class="tpc-dose-val">${esc(formatIntakeAmountLabel(eAmt, rec.unit))}</span>
+              </div>
+              <div class="tpc-dose-check">${eDone ? '✓' : ''}</div>
+            </button>`
+          : `<div class="tpc-dose-btn is-empty">
+              <div>
+                <span class="tpc-dose-lbl">🌙 Abends</span>
+                <span class="tpc-dose-val" style="font-size:14px;font-weight:700;">Keine</span>
+              </div>
+              <span style="font-size:15px;">–</span>
+            </div>`;
+
+        const shortHint = getSmartShortHintForToday(p, rec, prof);
+        const ingChips = (p.ingredients || []).map(i => {
+          const ieTag = i.ie && i.unit !== 'IE' ? ` (${formatNum(Number(i.ie))} I.E.)` : '';
+          return `<span class="chip chip-teal">${esc(i.name)}: ${i.amount} ${esc(i.unit)}${ieTag}</span>`;
+        }).join('');
+        const effectLine = getProductEffectText(p, prof);
+
+        return `
+          <div class="today-prod-card form-${p.form} ${isAllDone ? 'is-complete' : ''} ${!dueNow ? 'is-not-today' : ''}">
+            <div class="tpc-head">
+              ${thumb}
+              <div class="tpc-title-wrap">
+                <div class="tpc-title">
+                  <span>${esc(p.name)}</span>
+                  ${completeBadge} ${rfBadge} ${notDueBadge}
+                </div>
+                <div class="tpc-sub">
+                  ${p.brand ? `<span>${esc(p.brand)}</span>` : ''}
+                  ${formBadge(p.form)} ${freqBadge} ${ieBadge}
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 8px;flex-shrink:0;" title="Menge bearbeiten" onclick="editProduct('${p.id}', true)">✏️</button>
+            </div>
+
+            <div class="tpc-dose-grid">
+              ${mBtn}
+              ${eBtn}
+            </div>
+
+            <div class="tpc-hint-bar">
+              <span>🦁</span>
+              <span>${esc(shortHint)}</span>
+            </div>
+
+            <details class="tpc-details">
+              <summary>ℹ️ Wirkstoffe &amp; Wirkung anzeigen</summary>
+              <div class="ing-chips" style="margin-top:6px;">${ingChips || '<span class="small-muted">Keine Einzelwirkstoffe hinterlegt.</span>'}</div>
+              <div class="small-muted" style="margin-top:6px;line-height:1.45;color:#334155;"><strong>Wirkung:</strong> ${esc(effectLine)}</div>
+            </details>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  // --- MODE 2: CHRONOLOGICAL TIME-OF-DAY VIEW (OPTIONAL SECONDARY VIEW) ---
   const sortForm = (a, b) => (formOrder[a.form] ?? 2) - (formOrder[b.form] ?? 2);
-  const morning = dueToday.filter(p => getPersonIntake(p, activePerson).morning > 0).sort(sortForm);
-  const evening = dueToday.filter(p => getPersonIntake(p, activePerson).evening > 0).sort(sortForm);
+  const filteredDue = allDueToday.filter(matchesFilter);
+  const morning = filteredDue.filter(p => getPersonIntake(p, activePerson).morning > 0).sort(sortForm);
+  const evening = filteredDue.filter(p => getPersonIntake(p, activePerson).evening > 0).sort(sortForm);
 
   const renderSlot = (list, slotKey, elId, statsId) => {
     const el = document.getElementById(elId);
+    const stEl = document.getElementById(statsId);
+    if (!el) return 0;
     const liqCount = list.filter(p => p.form === 'liquid').length;
     const powCount = list.filter(p => p.form === 'powder').length;
     const capCount = list.filter(p => p.form === 'capsule').length;
     if (!list.length) {
       el.innerHTML = '<div class="small-muted" style="padding:8px 4px;">Keine fälligen Präparate für diese Tageszeit.</div>';
-      document.getElementById(statsId).textContent = '0/0';
+      if (stEl) stEl.textContent = '0/0';
       return 0;
     }
     let done = 0;
     el.innerHTML = list.map(p => {
       const rec = getPersonIntake(p, activePerson);
       const amt = slotKey === 'morning' ? rec.morning : rec.evening;
+      const otherAmt = slotKey === 'morning' ? rec.evening : rec.morning;
       const amtLabel = formatIntakeAmountLabel(amt, rec.unit);
+      const otherHint = otherAmt > 0
+        ? `<span class="chip chip-muted" style="font-size:10px;">+ ${slotKey === 'morning' ? '🌙 Abends' : '☀️ Morgens'}: ${esc(formatIntakeAmountLabel(otherAmt, rec.unit))}</span>`
+        : '';
       const isDone = !!personLog[p.id + '_' + slotKey];
       if (isDone) done++;
       const chips = (p.ingredients || []).map(i => {
@@ -3234,11 +3771,6 @@ function renderToday() {
       const freqBadge = rec.freq === 'weekly'
         ? `<span class="chip chip-weekly">📅 1×/Woche (${WEEKDAY_NAMES[rec.weekday]})</span>`
         : '';
-      const hintLine = p.form === 'liquid' && p.liquidHint
-        ? `<div class="small-muted" style="color:var(--liquid);margin-top:3px;">💧 ${esc(p.liquidHint)}</div>`
-        : (p.form === 'powder' && p.powderHint
-          ? `<div class="small-muted" style="color:var(--powder);margin-top:3px;">🥄 ${esc(p.powderHint)}</div>`
-          : '');
       return `
         <div class="intake-item form-${p.form} ${isDone ? 'done' : ''}" onclick="toggleIntake('${p.id}','${slotKey}')">
           <div class="check-box">${isDone ? '✓' : ''}</div>
@@ -3246,30 +3778,25 @@ function renderToday() {
             <div class="intake-name">
               <span class="chip chip-dose">${slotKey === 'morning' ? '☀️' : '🌙'} ${esc(amtLabel)}</span>
               <span>${esc(p.name)}</span>
-              ${formBadge(p.form)} ${freqBadge} ${ieBadge}
+              ${formBadge(p.form)} ${otherHint} ${freqBadge} ${ieBadge}
             </div>
-            <div class="intake-meta">${p.brand ? esc(p.brand) + ' · ' : ''}${rec.freq === 'weekly' ? 'Einmal die Woche' : 'Täglich'}${p.dose ? ' · ' + esc(p.dose) : ''}</div>
-            ${hintLine}
+            <div class="intake-meta">${esc(getSmartShortHintForToday(p, rec, prof))}</div>
             <div class="ing-chips">${chips}</div>
           </div>
         </div>`;
     }).join('');
     const sub = [liqCount ? `💧${liqCount}` : '', powCount ? `🥄${powCount}` : '', capCount ? `💊${capCount}` : ''].filter(Boolean).join(' · ');
-    document.getElementById(statsId).textContent = `${done}/${list.length}` + (sub ? ` (${sub})` : '');
+    if (stEl) stEl.textContent = `${done}/${list.length}` + (sub ? ` (${sub})` : '');
     return done;
   };
 
-  const mDone = renderSlot(morning, 'morning', 'morningList', 'morningStats');
-  const eDone = renderSlot(evening, 'evening', 'eveningList', 'eveningStats');
-  const total = morning.length + evening.length;
-  const done = mDone + eDone;
-  document.getElementById('progressText').textContent = `${personLabel(activePerson)}: ${done} von ${total} abgehakt`;
-  document.getElementById('progressBar').style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
+  renderSlot(morning, 'morning', 'morningList', 'morningStatsTime');
+  renderSlot(evening, 'evening', 'eveningList', 'eveningStatsTime');
 
   // Weekly overview card for weekly items scheduled on OTHER days
   const wCard = document.getElementById('weeklyOverviewCard');
   const wList = document.getElementById('weeklyOverviewList');
-  if (otherWeekly.length) {
+  if (otherWeekly.length && !searchQ) {
     wCard.style.display = 'block';
     wList.innerHTML = otherWeekly.map(p => {
       const rec = getPersonIntake(p, activePerson);
@@ -3282,7 +3809,7 @@ function renderToday() {
     wCard.style.display = 'none';
   }
 
-  renderTotals(allActive.filter(isDueToday));
+  renderTotals(allDueToday);
 }
 
 function toggleIntake(prodId, slotKey) {
@@ -4268,10 +4795,15 @@ function applySingleRFChangeAndSave(prodId, person) {
   if (idx < 0) return;
 
   const p = products[idx];
+  const nowIso = new Date().toISOString();
   p.intake[person] = { ...ch.newRec };
   p.dose = buildAutoDoseSummaryLine(p) || p.dose;
-  p.updatedAt = new Date().toISOString();
+  p.rfApproved = true;
+  p.rfApprovedAt = nowIso;
+  p.rfApprovedNote = ch.reason || 'Genehmigt nach Robert Franz';
+  p.updatedAt = nowIso;
   products[idx] = normalizeProduct(p);
+  syncMeta.rfPlanApprovedAt = nowIso;
 
   saveAll();
   syncOpenProductFormIfMatching(prodId);
@@ -4279,27 +4811,31 @@ function applySingleRFChangeAndSave(prodId, person) {
   renderProducts();
   generateSmartAIPlan(true);
   refreshPrintPreviewIfOpen();
-  showToast(`✅ "${p.name}" für ${personLabel(person)} aktualisiert & gespeichert!`);
+  showToast(`✅ "${p.name}" genehmigt, gespeichert & auf „Heute“ übernommen!`);
 }
 
-function acceptAllRFOptimizationsAndSave(goToAiPlan = false) {
+function acceptAllRFOptimizationsAndSave(goToAiPlan = false, goToToday = false) {
   const changes = getAllRFOptimizationChanges();
   if (!changes.length) {
-    showToast('✅ Alle Produkte entsprechen bereits dem Robert-Franz-Optimierungsvorschlag!');
-    if (goToAiPlan) { switchView('aiplan'); generateSmartAIPlan(true); }
+    showToast('✅ Alle Produkte sind bereits nach Robert Franz genehmigt & auf „Heute“ aktiv!');
+    if (goToToday) switchView('today');
+    else if (goToAiPlan) { switchView('aiplan'); generateSmartAIPlan(true); }
     return;
   }
 
   // Backup previous state for 1-click Undo if needed
   window._lastRfUndoSnapshot = JSON.parse(JSON.stringify(products));
-
+  const nowIso = new Date().toISOString();
   const touchedIds = new Set();
+  const reasonMap = {};
+
   changes.forEach(ch => {
     const idx = products.findIndex(x => x.id === ch.prodId);
     if (idx < 0) return;
     const p = products[idx];
     p.intake[ch.person] = { ...ch.newRec };
     touchedIds.add(p.id);
+    reasonMap[p.id] = (reasonMap[p.id] ? reasonMap[p.id] + ' | ' : '') + `${personLabel(ch.person)}: ${ch.reason}`;
   });
 
   touchedIds.forEach(id => {
@@ -4307,11 +4843,15 @@ function acceptAllRFOptimizationsAndSave(goToAiPlan = false) {
     if (idx < 0) return;
     const p = products[idx];
     p.dose = buildAutoDoseSummaryLine(p) || p.dose;
-    p.updatedAt = new Date().toISOString();
+    p.rfApproved = true;
+    p.rfApprovedAt = nowIso;
+    p.rfApprovedNote = reasonMap[id] || 'Genehmigt nach Robert Franz';
+    p.updatedAt = nowIso;
     products[idx] = normalizeProduct(p);
     syncOpenProductFormIfMatching(id);
   });
 
+  syncMeta.rfPlanApprovedAt = nowIso;
   saveAll();
   renderToday();
   renderProducts();
@@ -4319,10 +4859,12 @@ function acceptAllRFOptimizationsAndSave(goToAiPlan = false) {
   refreshPrintPreviewIfOpen();
   updatePrintRfSyncNotice();
 
-  const msg = `✅ ${changes.length} Robert-Franz-Optimierung(en) bei ${touchedIds.size} Produkt(en) übernommen & komplett gespeichert!`;
-  showToast(msg);
+  showToast(`✅ ${changes.length} Robert-Franz-Vorschlag/-Vorschläge genehmigt, gespeichert & auf „Heute“ übernommen!`);
 
-  if (goToAiPlan) {
+  if (goToToday) {
+    closePrintPdfModal();
+    switchView('today');
+  } else if (goToAiPlan) {
     closePrintPdfModal();
     switchView('aiplan');
     setTimeout(() => {
@@ -4368,6 +4910,8 @@ function activateInHouseProductForPersonRF(prodId, person) {
     unit
   };
   p.dose = buildAutoDoseSummaryLine(p) || p.dose;
+  p.rfApproved = true;
+  p.rfApprovedAt = new Date().toISOString();
   p.updatedAt = new Date().toISOString();
   products[idx] = normalizeProduct(p);
 
@@ -4473,8 +5017,8 @@ function renderRobertFranzEvaluation() {
         </div>
         ${diffRows}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
-          <button type="button" class="btn btn-ok" onclick="acceptAllRFOptimizationsAndSave(false)">💾 Akzeptieren &amp; Komplett speichern</button>
-          <button type="button" class="btn btn-liquid" onclick="acceptAllRFOptimizationsAndSave(true)">🤖 Akzeptieren, Speichern &amp; KI-Plan</button>
+          <button type="button" class="btn btn-ok" onclick="acceptAllRFOptimizationsAndSave(false, true)">✅ Genehmigen &amp; auf „Heute“ übernehmen</button>
+          <button type="button" class="btn btn-liquid" onclick="acceptAllRFOptimizationsAndSave(true, false)">💾 Genehmigen, Speichern &amp; KI-Plan</button>
         </div>
       </div>`;
   } else {
@@ -5133,7 +5677,7 @@ function saveAndGoAIPlan() {
 }
 
 function exportBackup() {
-  const blob = new Blob([JSON.stringify({ version: 9.0, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache, rfAiCache, userProfiles, rfChatHistory }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ version: 10.0, exportedAt: new Date().toISOString(), products, logs, bookmarks, aiPlanCache, rfAiCache, userProfiles, rfChatHistory }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'VitalPlan_v8_Backup_' + getDateKey(0) + '.json'; a.click();
   showToast('Vollständiges Backup (.json) gespeichert');
 }
@@ -5247,7 +5791,8 @@ function buildLocalSyncSnapshot() {
     rfChatHistory: rfChatHistory.slice(-60),
     deletedIds: syncMeta.deletedIds || {},
     logTimestamps: syncMeta.logTimestamps || {},
-    profilesUpdatedAt: syncMeta.profilesUpdatedAt || 0
+    profilesUpdatedAt: syncMeta.profilesUpdatedAt || 0,
+    rfPlanApprovedAt: syncMeta.rfPlanApprovedAt || ''
   };
 }
 
@@ -5281,6 +5826,7 @@ function applySnapshotLocally(snap, revision, updatedAt) {
   syncMeta.deletedIds = snap.deletedIds || {};
   syncMeta.logTimestamps = snap.logTimestamps || {};
   syncMeta.profilesUpdatedAt = snap.profilesUpdatedAt || Date.now();
+  if (snap.rfPlanApprovedAt) syncMeta.rfPlanApprovedAt = snap.rfPlanApprovedAt;
   syncMeta.lastRevision = revision;
   syncMeta.lastSyncedAt = updatedAt || new Date().toISOString();
   syncMeta.dirty = false;
@@ -5373,7 +5919,8 @@ function smartMergeSnapshots(localSnap, remoteSnap) {
     })(),
     deletedIds: mergedDel,
     logTimestamps: mergedLogTs,
-    profilesUpdatedAt: Math.max(lProfTs, rProfTs)
+    profilesUpdatedAt: Math.max(lProfTs, rProfTs),
+    rfPlanApprovedAt: [localSnap.rfPlanApprovedAt, remoteSnap.rfPlanApprovedAt].filter(Boolean).sort().pop() || ''
   };
 }
 
@@ -5536,7 +6083,7 @@ async function testCloudSyncConnection(silent = false) {
     }
   } catch (e) {
     syncState = 'error';
-    syncLastError = 'Sync-Server nicht erreichbar (v9.0 schon auf Cloudflare Pages deployed?).';
+    syncLastError = 'Sync-Server nicht erreichbar (v10.0 schon auf Cloudflare Pages deployed?).';
     renderSyncModalStatus(); updateNetStatus();
     if (!silent) showToast(syncLastError);
   }
@@ -6401,7 +6948,7 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
       ${planHtml}
       ${rfHtml}
       <div class="ps-footer">
-        <span>VitalPlan AI v9.0 · Einnahmeplan ${esc(pName)}</span>
+        <span>VitalPlan AI v10.0 · Einnahmeplan ${esc(pName)}</span>
         <span>Stand: ${esc(dateStr)}</span>
       </div>
     </div>`;
@@ -6459,7 +7006,7 @@ function buildPrintablePersonPageHTML(person, opts, dateStr) {
         ${effectsHtml}
         ${recsHtml}
         <div class="ps-footer">
-          <span>VitalPlan AI v9.0 · Wirkung &amp; Empfehlungen ${esc(pName)}</span>
+          <span>VitalPlan AI v10.0 · Wirkung &amp; Empfehlungen ${esc(pName)}</span>
           <span>Stand: ${esc(dateStr)}</span>
         </div>
       </div>`;
@@ -6489,7 +7036,7 @@ function buildPrintableDocumentHTML(opts) {
           </div>
           <div style="white-space:pre-wrap;font-size:11px;line-height:1.5;">${esc(cached.text)}</div>
           <div class="ps-footer">
-            <span>VitalPlan AI v9.0 · KI-Gutachten</span>
+            <span>VitalPlan AI v10.0 · KI-Gutachten</span>
             <span>Stand: ${esc(dateStr)}</span>
           </div>
         </div>`;
@@ -6908,7 +7455,7 @@ function createVitalPlanPdfBytes(opts) {
   const totalPages = pages.length;
   pages.forEach((pOps, idx) => {
     pOps.push(`q 0.85 0.88 0.92 rg ${M} 32 ${CW} 0.6 re f Q`);
-    pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${M} 20 Td ${pdfHexWinAnsi(`VitalPlan AI v9.0 | Einnahmeplan nach Robert Franz | Stand: ${dateStr}`)} Tj ET Q`);
+    pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${M} 20 Td ${pdfHexWinAnsi(`VitalPlan AI v10.0 | Einnahmeplan nach Robert Franz | Stand: ${dateStr}`)} Tj ET Q`);
     pOps.push(`q 0.4 0.45 0.55 rg BT /F1 8 Tf ${W - M - 48} 20 Td ${pdfHexWinAnsi(`Seite ${idx + 1} / ${totalPages}`)} Tj ET Q`);
   });
 
@@ -7520,7 +8067,7 @@ function printRfChatHistory() {
     </div>
     ${rows}
     <div class="ps-footer">
-      <span>VitalPlan AI v9.0 · Virtuelle Sprechstunde</span>
+      <span>VitalPlan AI v10.0 · Virtuelle Sprechstunde</span>
       <span>Stand: ${esc(dateStr)}</span>
     </div>
   </div>`;

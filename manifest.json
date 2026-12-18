@@ -1,7 +1,7 @@
 {
   "name": "VitalPlan AI – Christian & Elke",
   "short_name": "VitalPlan AI",
-  "description": "VitalPlan AI v9.0 für Christian & Elke: Virtuelle Sprechstunde mit Robert Franz (kennt euren Hintergrund), RF-AutoSave, Druck/PDF & Multi-Handy Cloud-Sync.",
+  "description": "VitalPlan AI v10.0 Smart-Cockpit für Christian & Elke: Morgens & Abends pro Produkt auf einen Blick, genehmigte Robert-Franz-Vorschläge direkt auf Heute, Sprechstunde, Druck/PDF & Cloud-Sync.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
